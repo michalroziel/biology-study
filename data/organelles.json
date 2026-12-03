@@ -1,0 +1,344 @@
+{
+  "id": "organelles",
+  "title": "Zellorganellen",
+  "description": "Aufbau und Aufgaben der Zellbestandteile in Tier- und Pflanzenzelle, mit Zellskizze zum Erkennen.",
+  "fields": {
+    "name": "Zellbestandteil",
+    "cell": "Skizze",
+    "function": "Aufgabe",
+    "membrane": "Membran",
+    "occurrence": "Vorkommen"
+  },
+  "visualFields": {
+    "cell": "cell"
+  },
+  "explain": "{name}: {function}. {membrane}, {occurrence}. {note}",
+  "questionTypes": [
+    {
+      "id": "name-from-picture",
+      "label": "Skizze → Zellbestandteil",
+      "prompt": "Welcher Zellbestandteil ist markiert?",
+      "show": "cell",
+      "answer": "name"
+    },
+    {
+      "id": "function-from-name",
+      "label": "Zellbestandteil → Aufgabe",
+      "prompt": "Welche Aufgabe hat: {name}?",
+      "answer": "function"
+    },
+    {
+      "id": "name-from-function",
+      "label": "Aufgabe → Zellbestandteil",
+      "prompt": "Welcher Zellbestandteil ist gemeint? „{function}“",
+      "answer": "name"
+    },
+    {
+      "id": "membrane-from-name",
+      "label": "Membranhülle",
+      "prompt": "Von welcher Membran ist dieser Zellbestandteil umgeben: {name}?",
+      "answer": "membrane",
+      "allOptions": true
+    },
+    {
+      "id": "occurrence-from-name",
+      "label": "Tier- oder Pflanzenzelle?",
+      "prompt": "Wo kommt dieser Zellbestandteil vor: {name}?",
+      "answer": "occurrence",
+      "allOptions": true
+    }
+  ],
+  "animations": [
+    {
+      "id": "explore",
+      "title": "Zelle erkunden",
+      "description": "Klicke in der Tier- oder Pflanzenzelle auf einen Bestandteil und lies nach, was er macht.",
+      "type": "cellExplorer",
+      "options": {
+        "field": "cell"
+      }
+    },
+    {
+      "id": "secretory",
+      "title": "Sekretorischer Weg",
+      "type": "secretory",
+      "description": "Verfolge ein Protein vom Gen im Zellkern über ER und Golgi-Apparat bis zur Exozytose."
+    }
+  ],
+  "items": [
+    {
+      "id": "kern",
+      "name": "Zellkern (Nucleus)",
+      "cell": {
+        "diagram": "tier",
+        "part": "kern"
+      },
+      "function": "Speichert die DNA und steuert über die Transkription die Genexpression",
+      "membrane": "Doppelmembran",
+      "occurrence": "Tier- und Pflanzenzelle",
+      "note": "Die Kernhülle hat Kernporen für den Austausch von mRNA und Proteinen."
+    },
+    {
+      "id": "nucleolus",
+      "name": "Kernkörperchen (Nucleolus)",
+      "cell": {
+        "diagram": "tier",
+        "part": "nucleolus"
+      },
+      "function": "Bildet die ribosomale RNA und baut die Ribosomen-Untereinheiten zusammen",
+      "membrane": "keine Membran",
+      "occurrence": "Tier- und Pflanzenzelle",
+      "note": "Liegt im Zellkern und ist kein eigenes membranumhülltes Organell."
+    },
+    {
+      "id": "rer",
+      "name": "Raues endoplasmatisches Retikulum (rER)",
+      "cell": {
+        "diagram": "tier",
+        "part": "rer"
+      },
+      "function": "Synthetisiert an gebundenen Ribosomen Membran- und Sekretproteine",
+      "membrane": "Einfachmembran",
+      "occurrence": "Tier- und Pflanzenzelle",
+      "note": "Die aufsitzenden Ribosomen machen es „rau“; es geht in die Kernhülle über."
+    },
+    {
+      "id": "ser",
+      "name": "Glattes endoplasmatisches Retikulum (gER)",
+      "cell": {
+        "diagram": "tier",
+        "part": "ser"
+      },
+      "function": "Synthetisiert Lipide und Steroide, entgiftet Fremdstoffe und speichert Ca²⁺",
+      "membrane": "Einfachmembran",
+      "occurrence": "Tier- und Pflanzenzelle",
+      "note": "In Leberzellen sitzen hier die Cytochrom-P450-Enzyme, die viele Arzneistoffe verstoffwechseln."
+    },
+    {
+      "id": "golgi",
+      "name": "Golgi-Apparat",
+      "cell": {
+        "diagram": "tier",
+        "part": "golgi"
+      },
+      "function": "Modifiziert Proteine (z. B. Glykosylierung), sortiert sie und verpackt sie in Vesikel",
+      "membrane": "Einfachmembran",
+      "occurrence": "Tier- und Pflanzenzelle",
+      "note": "Stapel aus flachen Zisternen mit einer cis- und einer trans-Seite."
+    },
+    {
+      "id": "mito",
+      "name": "Mitochondrium",
+      "cell": {
+        "diagram": "tier",
+        "part": "mito"
+      },
+      "function": "Bildet bei der Zellatmung ATP durch oxidative Phosphorylierung",
+      "membrane": "Doppelmembran",
+      "occurrence": "Tier- und Pflanzenzelle",
+      "note": "Eigene ringförmige DNA und 70S-Ribosomen; die innere Membran bildet Cristae."
+    },
+    {
+      "id": "chloro",
+      "name": "Chloroplast",
+      "cell": {
+        "diagram": "pflanze",
+        "part": "chloro"
+      },
+      "function": "Betreibt Photosynthese: wandelt Lichtenergie in chemische Energie um",
+      "membrane": "Doppelmembran",
+      "occurrence": "nur Pflanzenzelle",
+      "note": "Eigene DNA und 70S-Ribosomen; Chlorophyll sitzt in den Thylakoidmembranen (Grana)."
+    },
+    {
+      "id": "lyso",
+      "name": "Lysosom",
+      "cell": {
+        "diagram": "tier",
+        "part": "lyso"
+      },
+      "function": "Baut Makromoleküle und Zellbestandteile mit sauren Hydrolasen ab",
+      "membrane": "Einfachmembran",
+      "occurrence": "nur Tierzelle",
+      "note": "Innen pH ≈ 5. In Pflanzenzellen übernimmt die Vakuole diese Aufgabe."
+    },
+    {
+      "id": "perox",
+      "name": "Peroxisom",
+      "cell": {
+        "diagram": "tier",
+        "part": "perox"
+      },
+      "function": "Baut sehr langkettige Fettsäuren ab und entgiftet H₂O₂ mit Katalase",
+      "membrane": "Einfachmembran",
+      "occurrence": "Tier- und Pflanzenzelle",
+      "note": "Enthält oft einen kristallinen Kern aus Enzymen."
+    },
+    {
+      "id": "ribo",
+      "name": "Ribosom",
+      "cell": {
+        "diagram": "tier",
+        "part": "ribo"
+      },
+      "function": "Synthetisiert Proteine nach Vorlage der mRNA (Translation)",
+      "membrane": "keine Membran",
+      "occurrence": "Tier- und Pflanzenzelle",
+      "note": "Im Cytosol 80S, in Mitochondrien und Chloroplasten 70S. Viele Antibiotika hemmen gezielt 70S-Ribosomen von Bakterien."
+    },
+    {
+      "id": "zentriol",
+      "name": "Zentriolen (Zentrosom)",
+      "cell": {
+        "diagram": "tier",
+        "part": "zentriol"
+      },
+      "function": "Organisieren Mikrotubuli und den Spindelapparat bei der Zellteilung",
+      "membrane": "keine Membran",
+      "occurrence": "nur Tierzelle",
+      "note": "Zwei senkrecht zueinander stehende Zylinder aus Mikrotubuli-Tripletts."
+    },
+    {
+      "id": "membran",
+      "name": "Zellmembran (Plasmamembran)",
+      "cell": {
+        "diagram": "tier",
+        "part": "membran"
+      },
+      "function": "Grenzt die Zelle ab, regelt den Stofftransport und nimmt über Rezeptoren Signale auf",
+      "membrane": "Einfachmembran",
+      "occurrence": "Tier- und Pflanzenzelle",
+      "note": "Lipiddoppelschicht mit eingelagerten Proteinen (Flüssig-Mosaik-Modell)."
+    },
+    {
+      "id": "zellwand",
+      "name": "Zellwand",
+      "cell": {
+        "diagram": "pflanze",
+        "part": "zellwand"
+      },
+      "function": "Gibt der Zelle mechanische Stabilität und hält dem Turgor stand",
+      "membrane": "keine Membran",
+      "occurrence": "nur Pflanzenzelle",
+      "note": "Besteht bei Pflanzen vor allem aus Cellulose."
+    },
+    {
+      "id": "vakuole",
+      "name": "Zentralvakuole",
+      "cell": {
+        "diagram": "pflanze",
+        "part": "vakuole"
+      },
+      "function": "Speichert Wasser, Ionen und Stoffwechselprodukte und erzeugt den Turgor",
+      "membrane": "Einfachmembran",
+      "occurrence": "nur Pflanzenzelle",
+      "note": "Ihre Membran heißt Tonoplast; sie kann bis zu 90 % des Zellvolumens einnehmen."
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Welche zwei Organellen besitzen eigene DNA?",
+      "options": ["Mitochondrien und Chloroplasten", "Zellkern und Golgi-Apparat", "Lysosomen und Peroxisomen", "Ribosomen und Zentriolen"],
+      "answer": "Mitochondrien und Chloroplasten",
+      "explanation": "Mitochondrien und Chloroplasten haben eigene ringförmige DNA und 70S-Ribosomen. Das stützt die Endosymbiontentheorie."
+    },
+    {
+      "prompt": "Was besagt die Endosymbiontentheorie?",
+      "options": ["Mitochondrien und Chloroplasten stammen von aufgenommenen Prokaryoten ab", "Der Zellkern ist aus einem Lysosom entstanden", "Ribosomen sind eingewanderte Viren", "Pflanzenzellen sind aus Tierzellen entstanden"],
+      "answer": "Mitochondrien und Chloroplasten stammen von aufgenommenen Prokaryoten ab",
+      "explanation": "Belege sind u. a. die Doppelmembran, eigene DNA, 70S-Ribosomen und die Vermehrung durch Teilung."
+    },
+    {
+      "prompt": "Welchen Weg nimmt ein Protein, das aus der Zelle ausgeschleust (sezerniert) wird?",
+      "options": ["rER → Golgi-Apparat → sekretorisches Vesikel → Zellmembran", "Golgi-Apparat → rER → Lysosom → Zellmembran", "Zellkern → Mitochondrium → Zellmembran", "freies Ribosom → Peroxisom → Zellmembran"],
+      "answer": "rER → Golgi-Apparat → sekretorisches Vesikel → Zellmembran",
+      "explanation": "Sekretproteine werden am rER synthetisiert, im Golgi-Apparat modifiziert und per Exozytose abgegeben."
+    },
+    {
+      "prompt": "Wo werden viele Arzneistoffe in der Leberzelle durch Cytochrom-P450-Enzyme verstoffwechselt?",
+      "options": ["Glattes ER", "Zellkern", "Lysosom", "Golgi-Apparat"],
+      "answer": "Glattes ER",
+      "explanation": "CYP-Enzyme sitzen in der Membran des glatten ER (im Labor als „Mikrosomen“-Fraktion isoliert)."
+    },
+    {
+      "prompt": "Wozu dienen die Cristae der inneren Mitochondrienmembran?",
+      "options": ["Sie vergrößern die Oberfläche für die Atmungskette", "Sie speichern DNA", "Sie bauen Fettsäuren ab", "Sie bilden Ribosomen"],
+      "answer": "Sie vergrößern die Oberfläche für die Atmungskette",
+      "explanation": "Atmungskette und ATP-Synthase sitzen in der inneren Membran. Mehr Fläche heißt mehr ATP-Bildung."
+    },
+    {
+      "prompt": "Warum wirken manche Antibiotika (z. B. Tetracycline) gegen Bakterien, aber kaum gegen menschliche Zellen?",
+      "options": ["Sie hemmen 70S-Ribosomen, menschliche Zellen nutzen im Cytosol 80S-Ribosomen", "Menschliche Zellen haben keine Ribosomen", "Bakterien haben keinen Golgi-Apparat", "Sie greifen nur den Zellkern an"],
+      "answer": "Sie hemmen 70S-Ribosomen, menschliche Zellen nutzen im Cytosol 80S-Ribosomen",
+      "explanation": "Die Unterschiede zwischen 70S und 80S erlauben eine selektive Hemmung. Mitochondriale 70S-Ribosomen erklären einige Nebenwirkungen."
+    },
+    {
+      "prompt": "Welcher Zellbestandteil hat keine Membranhülle?",
+      "options": ["Ribosom", "Lysosom", "Peroxisom", "Golgi-Apparat"],
+      "answer": "Ribosom",
+      "explanation": "Ribosomen bestehen aus rRNA und Proteinen und sind nicht von einer Membran umgeben."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t-label-tier",
+      "label": "Tierzelle beschriften",
+      "type": "label",
+      "diagram": "tier",
+      "n": 4,
+      "count": 4,
+      "field": "cell"
+    },
+    {
+      "id": "t-label-pflanze",
+      "label": "Pflanzenzelle beschriften",
+      "type": "label",
+      "diagram": "pflanze",
+      "n": 4,
+      "count": 4,
+      "field": "cell"
+    },
+    {
+      "id": "t-match-function",
+      "label": "Aufgaben zuordnen",
+      "type": "match",
+      "count": 5,
+      "prompt": "Ordne jedem Zellbestandteil seine Aufgabe zu.",
+      "fromItems": {
+        "left": "name",
+        "right": "function",
+        "n": 4
+      }
+    },
+    {
+      "id": "t-sort-membrane",
+      "label": "Nach Membran einsortieren",
+      "type": "match",
+      "count": 4,
+      "prompt": "Wie ist der Zellbestandteil umhüllt?",
+      "fromItems": {
+        "left": "name",
+        "right": "membrane",
+        "n": 5,
+        "allChoices": true
+      }
+    },
+    {
+      "id": "t-order",
+      "label": "Reihenfolgen",
+      "type": "order",
+      "sets": [
+        {
+          "prompt": "Bringe den Weg eines sezernierten Proteins (z. B. Insulin) in die richtige Reihenfolge.",
+          "steps": ["Transkription im Zellkern", "mRNA verlässt den Kern durch eine Kernpore", "Translation am rauen ER", "Modifikation und Sortierung im Golgi-Apparat", "Transport im sekretorischen Vesikel", "Exozytose an der Zellmembran"],
+          "explanation": "Sekretorischer Weg: Kern → rER → Golgi → Vesikel → Zellmembran."
+        },
+        {
+          "prompt": "Bringe die Phasen der Mitose in die richtige Reihenfolge.",
+          "steps": ["Prophase", "Prometaphase", "Metaphase", "Anaphase", "Telophase", "Zytokinese"],
+          "explanation": "Chromosomen kondensieren (Prophase), Kernhülle zerfällt (Prometaphase), Anordnung in der Äquatorialebene (Metaphase), Trennung der Schwesterchromatiden (Anaphase), neue Kernhüllen (Telophase), Teilung des Cytoplasmas (Zytokinese)."
+        }
+      ]
+    }
+  ]
+}

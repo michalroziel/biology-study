@@ -1,0 +1,38 @@
+[
+  {
+    "id": "amino-acids",
+    "title": "Aminosäuren",
+    "description": "Namen, Codes, Seitenkettenklassen, Essentialität und Strukturen der 20 proteinogenen Aminosäuren.",
+    "file": "data/amino-acids.json",
+    "icon": "⚗️",
+    "color": "#7048e8",
+    "short": "Aminosäuren"
+  },
+  {
+    "id": "organelles",
+    "title": "Zellorganellen",
+    "description": "Aufbau und Aufgaben der Zellbestandteile in Tier- und Pflanzenzelle, mit Zellskizze zum Erkennen und Erkunden.",
+    "file": "data/organelles.json",
+    "icon": "🔬",
+    "color": "#2b8a3e",
+    "short": "Zelle"
+  },
+  {
+    "id": "molecular-biology",
+    "title": "Molekularbiologische Methoden",
+    "description": "PCR, Agarose-Gelelektrophorese und SDS-PAGE, mit Animationen zum PCR-Zyklus und zum Gellauf.",
+    "file": "data/molecular-biology.json",
+    "icon": "🧬",
+    "color": "#1c7ed6",
+    "short": "Methoden"
+  },
+  {
+    "id": "lab-math",
+    "title": "Laborrechnen",
+    "description": "Verdünnungen, Molarität, A₂₆₀-Konzentration und Proteinmassen, mit immer neuen Zahlen.",
+    "file": "data/lab-math.json",
+    "icon": "🧮",
+    "color": "#e8590c",
+    "short": "Rechnen"
+  }
+]

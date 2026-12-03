@@ -1,0 +1,927 @@
+{
+  "id": "amino-acids",
+  "title": "Aminosäuren",
+  "description": "Die 20 proteinogenen Aminosäuren: Namen, Codes, Seitenkettenklassen, Essentialität und Strukturen.",
+  "fields": {
+    "name": "Name",
+    "structure": "Struktur",
+    "three": "Dreibuchstabencode",
+    "one": "Einbuchstabencode",
+    "class": "Seitenkettenklasse",
+    "essential": "Essentialität"
+  },
+  "structureFields": ["structure"],
+  "questionTypes": [
+    {
+      "id": "three-from-name",
+      "label": "Name → Dreibuchstabencode",
+      "prompt": "Wie lautet der Dreibuchstabencode von {name}?",
+      "answer": "three"
+    },
+    {
+      "id": "one-from-name",
+      "label": "Name → Einbuchstabencode",
+      "prompt": "Wie lautet der Einbuchstabencode von {name}?",
+      "answer": "one"
+    },
+    {
+      "id": "name-from-one",
+      "label": "Einbuchstabencode → Name",
+      "prompt": "Welche Aminosäure hat den Einbuchstabencode {one}?",
+      "answer": "name"
+    },
+    {
+      "id": "name-from-three",
+      "label": "Dreibuchstabencode → Name",
+      "prompt": "Welche Aminosäure verbirgt sich hinter {three}?",
+      "answer": "name"
+    },
+    {
+      "id": "class-from-name",
+      "label": "Seitenkettenklasse",
+      "prompt": "Zu welcher Klasse gehört die Seitenkette von {name}?",
+      "answer": "class",
+      "allOptions": true
+    },
+    {
+      "id": "essential-from-name",
+      "label": "Essentiell oder nicht?",
+      "prompt": "Ist {name} für den erwachsenen Menschen essentiell?",
+      "answer": "essential",
+      "allOptions": true
+    },
+    {
+      "id": "name-from-structure",
+      "label": "Struktur → Name",
+      "prompt": "Welche Aminosäure ist hier abgebildet?",
+      "show": "structure",
+      "answer": "name"
+    },
+    {
+      "id": "structure-from-name",
+      "label": "Name → Struktur",
+      "prompt": "Welche Struktur gehört zu {name}?",
+      "answer": "structure"
+    }
+  ],
+  "items": [
+    {
+      "id": "ala",
+      "name": "Alanin",
+      "three": "Ala",
+      "one": "A",
+      "class": "unpolar, aliphatisch",
+      "essential": "nicht essentiell",
+      "smiles": "N[C@@H](C)C(=O)O",
+      "note": "Seitenkette: Methylgruppe. Entsteht im Muskel aus Pyruvat (Glucose-Alanin-Zyklus).",
+      "structure": {
+        "atoms": [
+          [0, 1.3, "C|H3"]
+        ],
+        "bonds": [
+          [0, 1]
+        ]
+      }
+    },
+    {
+      "id": "arg",
+      "name": "Arginin",
+      "three": "Arg",
+      "one": "R",
+      "class": "positiv geladen (basisch)",
+      "essential": "semi-essentiell",
+      "smiles": "N[C@@H](CCCNC(=N)N)C(=O)O",
+      "note": "Guanidinogruppe, stark basisch (pKa ≈ 12,5). Vorstufe von NO; im Wachstum bedingt essentiell.",
+      "structure": {
+        "atoms": [
+          [0, 1.3, "C|H2"],
+          [0, 2.55, "C|H2"],
+          [0, 3.8, "C|H2"],
+          [0, 5.05, "N|H"],
+          [0, 6.3, "C"],
+          [-0.9, 7.35, "H2|N|"],
+          [0.9, 7.35, "N|H2+"]
+        ],
+        "bonds": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4],
+          [4, 5],
+          [5, 6],
+          [5, 7, 2]
+        ]
+      }
+    },
+    {
+      "id": "asn",
+      "name": "Asparagin",
+      "three": "Asn",
+      "one": "N",
+      "class": "polar, ungeladen",
+      "essential": "nicht essentiell",
+      "smiles": "N[C@@H](CC(N)=O)C(=O)O",
+      "note": "Säureamid von Aspartat. Ort der N-Glykosylierung.",
+      "structure": {
+        "atoms": [
+          [0, 1.3, "C|H2"],
+          [0, 2.55, "C"],
+          [-0.9, 3.6, "O"],
+          [0.9, 3.6, "N|H2"]
+        ],
+        "bonds": [
+          [0, 1],
+          [1, 2],
+          [2, 3, 2],
+          [2, 4]
+        ]
+      }
+    },
+    {
+      "id": "asp",
+      "name": "Asparaginsäure (Aspartat)",
+      "three": "Asp",
+      "one": "D",
+      "class": "negativ geladen (sauer)",
+      "essential": "nicht essentiell",
+      "smiles": "N[C@@H](CC(=O)O)C(=O)O",
+      "note": "Carboxylgruppe in der Seitenkette (pKa ≈ 3,9), bei pH 7 deprotoniert.",
+      "structure": {
+        "atoms": [
+          [0, 1.3, "C|H2"],
+          [0, 2.55, "C"],
+          [-0.9, 3.6, "O"],
+          [0.9, 3.6, "O|−"]
+        ],
+        "bonds": [
+          [0, 1],
+          [1, 2],
+          [2, 3, 2],
+          [2, 4]
+        ]
+      }
+    },
+    {
+      "id": "cys",
+      "name": "Cystein",
+      "three": "Cys",
+      "one": "C",
+      "class": "polar, ungeladen",
+      "essential": "nicht essentiell",
+      "smiles": "N[C@@H](CS)C(=O)O",
+      "note": "Thiolgruppe (–SH); zwei Cysteine bilden eine Disulfidbrücke (Cystin).",
+      "structure": {
+        "atoms": [
+          [0, 1.3, "C|H2"],
+          [0, 2.55, "S|H"]
+        ],
+        "bonds": [
+          [0, 1],
+          [1, 2]
+        ]
+      }
+    },
+    {
+      "id": "gln",
+      "name": "Glutamin",
+      "three": "Gln",
+      "one": "Q",
+      "class": "polar, ungeladen",
+      "essential": "nicht essentiell",
+      "smiles": "N[C@@H](CCC(N)=O)C(=O)O",
+      "note": "Säureamid von Glutamat; wichtigster Stickstofftransporter im Blut.",
+      "structure": {
+        "atoms": [
+          [0, 1.3, "C|H2"],
+          [0, 2.55, "C|H2"],
+          [0, 3.8, "C"],
+          [-0.9, 4.85, "O"],
+          [0.9, 4.85, "N|H2"]
+        ],
+        "bonds": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4, 2],
+          [3, 5]
+        ]
+      }
+    },
+    {
+      "id": "glu",
+      "name": "Glutaminsäure (Glutamat)",
+      "three": "Glu",
+      "one": "E",
+      "class": "negativ geladen (sauer)",
+      "essential": "nicht essentiell",
+      "smiles": "N[C@@H](CCC(=O)O)C(=O)O",
+      "note": "Carboxylgruppe in der Seitenkette (pKa ≈ 4,1); erregender Neurotransmitter.",
+      "structure": {
+        "atoms": [
+          [0, 1.3, "C|H2"],
+          [0, 2.55, "C|H2"],
+          [0, 3.8, "C"],
+          [-0.9, 4.85, "O"],
+          [0.9, 4.85, "O|−"]
+        ],
+        "bonds": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4, 2],
+          [3, 5]
+        ]
+      }
+    },
+    {
+      "id": "gly",
+      "name": "Glycin",
+      "three": "Gly",
+      "one": "G",
+      "class": "unpolar, aliphatisch",
+      "essential": "nicht essentiell",
+      "smiles": "NCC(=O)O",
+      "note": "Seitenkette ist nur ein H-Atom: einzige nicht chirale Aminosäure.",
+      "structure": {
+        "atoms": [
+          [0, 1.3, "H"]
+        ],
+        "bonds": [
+          [0, 1]
+        ]
+      }
+    },
+    {
+      "id": "his",
+      "name": "Histidin",
+      "three": "His",
+      "one": "H",
+      "class": "positiv geladen (basisch)",
+      "essential": "essentiell",
+      "smiles": "N[C@@H](CC1=CNC=N1)C(=O)O",
+      "note": "Imidazolring (pKa ≈ 6,0); häufig im aktiven Zentrum von Enzymen. Vorstufe von Histamin.",
+      "structure": {
+        "atoms": [
+          [0, 1.3, "C|H2"],
+          [0.0, 2.45, ""],
+          [0.65, 2.92, ""],
+          [0.4, 3.68, "N|H"],
+          [-0.4, 3.68, ""],
+          [-0.65, 2.92, "N"]
+        ],
+        "bonds": [
+          [0, 1],
+          [1, 2],
+          [2, 3, "i", 0, 3.13],
+          [3, 4],
+          [4, 5],
+          [5, 6, "i", 0, 3.13],
+          [6, 2]
+        ]
+      }
+    },
+    {
+      "id": "ile",
+      "name": "Isoleucin",
+      "three": "Ile",
+      "one": "I",
+      "class": "unpolar, aliphatisch",
+      "essential": "essentiell",
+      "smiles": "CC[C@H](C)[C@@H](C(=O)O)N",
+      "note": "Verzweigtkettig (BCAA) mit zweitem Chiralitätszentrum.",
+      "structure": {
+        "atoms": [
+          [0, 1.3, "C|H"],
+          [-1.4, 1.3, "H3|C|"],
+          [0, 2.55, "C|H2"],
+          [0, 3.8, "C|H3"]
+        ],
+        "bonds": [
+          [0, 1],
+          [1, 2],
+          [1, 3],
+          [3, 4]
+        ]
+      }
+    },
+    {
+      "id": "leu",
+      "name": "Leucin",
+      "three": "Leu",
+      "one": "L",
+      "class": "unpolar, aliphatisch",
+      "essential": "essentiell",
+      "smiles": "N[C@@H](CC(C)C)C(=O)O",
+      "note": "Verzweigtkettig (BCAA); rein ketogen.",
+      "structure": {
+        "atoms": [
+          [0, 1.3, "C|H2"],
+          [0, 2.55, "C|H"],
+          [-0.9, 3.6, "C|H3"],
+          [0.9, 3.6, "C|H3"]
+        ],
+        "bonds": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [2, 4]
+        ]
+      }
+    },
+    {
+      "id": "lys",
+      "name": "Lysin",
+      "three": "Lys",
+      "one": "K",
+      "class": "positiv geladen (basisch)",
+      "essential": "essentiell",
+      "smiles": "N[C@@H](CCCCN)C(=O)O",
+      "note": "ε-Aminogruppe (pKa ≈ 10,5); rein ketogen.",
+      "structure": {
+        "atoms": [
+          [0, 1.3, "C|H2"],
+          [0, 2.55, "C|H2"],
+          [0, 3.8, "C|H2"],
+          [0, 5.05, "C|H2"],
+          [0, 6.3, "N|H3+"]
+        ],
+        "bonds": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4],
+          [4, 5]
+        ]
+      }
+    },
+    {
+      "id": "met",
+      "name": "Methionin",
+      "three": "Met",
+      "one": "M",
+      "class": "unpolar, aliphatisch",
+      "essential": "essentiell",
+      "smiles": "N[C@@H](CCSC)C(=O)O",
+      "note": "Thioether; Start-Aminosäure der Translation (AUG). Vorstufe von S-Adenosylmethionin (SAM).",
+      "structure": {
+        "atoms": [
+          [0, 1.3, "C|H2"],
+          [0, 2.55, "C|H2"],
+          [0, 3.8, "S"],
+          [0, 5.05, "C|H3"]
+        ],
+        "bonds": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4]
+        ]
+      }
+    },
+    {
+      "id": "phe",
+      "name": "Phenylalanin",
+      "three": "Phe",
+      "one": "F",
+      "class": "aromatisch",
+      "essential": "essentiell",
+      "smiles": "N[C@@H](CC1=CC=CC=C1)C(=O)O",
+      "note": "Benzylrest; wird zu Tyrosin hydroxyliert (Defekt: Phenylketonurie).",
+      "structure": {
+        "atoms": [
+          [0, 1.3, "C|H2"],
+          [0.0, 2.45, ""],
+          [0.69, 2.85, ""],
+          [0.69, 3.65, ""],
+          [0.0, 4.05, ""],
+          [-0.69, 3.65, ""],
+          [-0.69, 2.85, ""]
+        ],
+        "bonds": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4, "i", 0, 3.25],
+          [4, 5],
+          [5, 6, "i", 0, 3.25],
+          [6, 7],
+          [7, 2, "i", 0, 3.25]
+        ]
+      }
+    },
+    {
+      "id": "pro",
+      "name": "Prolin",
+      "three": "Pro",
+      "one": "P",
+      "class": "unpolar, aliphatisch",
+      "essential": "nicht essentiell",
+      "smiles": "C1C[C@H](NC1)C(=O)O",
+      "note": "Sekundäre Aminogruppe im Ring (eigentlich Iminosäure); Helixbrecher, häufig in Kollagen.",
+      "structure": {
+        "nLabel": "H2|N|+",
+        "atoms": [
+          [0, 1.3, "C|H2"],
+          [-0.88, 2.05, "C|H2"],
+          [-1.75, 1.3, "H2|C|"]
+        ],
+        "bonds": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, "N"]
+        ]
+      }
+    },
+    {
+      "id": "ser",
+      "name": "Serin",
+      "three": "Ser",
+      "one": "S",
+      "class": "polar, ungeladen",
+      "essential": "nicht essentiell",
+      "smiles": "N[C@@H](CO)C(=O)O",
+      "note": "Hydroxygruppe; Ort von Phosphorylierung und im aktiven Zentrum von Serinproteasen.",
+      "structure": {
+        "atoms": [
+          [0, 1.3, "C|H2"],
+          [0, 2.55, "O|H"]
+        ],
+        "bonds": [
+          [0, 1],
+          [1, 2]
+        ]
+      }
+    },
+    {
+      "id": "thr",
+      "name": "Threonin",
+      "three": "Thr",
+      "one": "T",
+      "class": "polar, ungeladen",
+      "essential": "essentiell",
+      "smiles": "C[C@H]([C@@H](C(=O)O)N)O",
+      "note": "Hydroxygruppe und zweites Chiralitätszentrum.",
+      "structure": {
+        "atoms": [
+          [0, 1.3, "C|H"],
+          [-1.4, 1.3, "H|O|"],
+          [0, 2.55, "C|H3"]
+        ],
+        "bonds": [
+          [0, 1],
+          [1, 2],
+          [1, 3]
+        ]
+      }
+    },
+    {
+      "id": "trp",
+      "name": "Tryptophan",
+      "three": "Trp",
+      "one": "W",
+      "class": "aromatisch",
+      "essential": "essentiell",
+      "smiles": "N[C@@H](CC1=CNC2=CC=CC=C12)C(=O)O",
+      "note": "Indolring; Vorstufe von Serotonin und Melatonin.",
+      "structure": {
+        "atoms": [
+          [0, 1.3, "C|H2"],
+          [0.45, 2.3, ""],
+          [0.92, 2.95, ""],
+          [0.45, 3.59, "N|H"],
+          [-0.31, 3.35, ""],
+          [-0.31, 2.55, ""],
+          [-1.0, 2.15, ""],
+          [-1.7, 2.55, ""],
+          [-1.7, 3.35, ""],
+          [-1.0, 3.75, ""]
+        ],
+        "bonds": [
+          [0, 1],
+          [1, 2],
+          [2, 3, "i", 0.24, 2.95],
+          [3, 4],
+          [4, 5],
+          [5, 6],
+          [6, 2],
+          [6, 7, "i", -1.0, 2.95],
+          [7, 8],
+          [8, 9, "i", -1.0, 2.95],
+          [9, 10],
+          [10, 5, "i", -1.0, 2.95]
+        ]
+      }
+    },
+    {
+      "id": "tyr",
+      "name": "Tyrosin",
+      "three": "Tyr",
+      "one": "Y",
+      "class": "aromatisch",
+      "essential": "nicht essentiell",
+      "smiles": "N[C@@H](CC1=CC=C(O)C=C1)C(=O)O",
+      "note": "Phenolische OH-Gruppe; Vorstufe von Dopamin, Noradrenalin, Adrenalin und Schilddrüsenhormonen.",
+      "structure": {
+        "atoms": [
+          [0, 1.3, "C|H2"],
+          [0.0, 2.45, ""],
+          [0.69, 2.85, ""],
+          [0.69, 3.65, ""],
+          [0.0, 4.05, ""],
+          [-0.69, 3.65, ""],
+          [-0.69, 2.85, ""],
+          [0, 5.1, "O|H"]
+        ],
+        "bonds": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4, "i", 0, 3.25],
+          [4, 5],
+          [5, 6, "i", 0, 3.25],
+          [6, 7],
+          [7, 2, "i", 0, 3.25],
+          [5, 8]
+        ]
+      }
+    },
+    {
+      "id": "val",
+      "name": "Valin",
+      "three": "Val",
+      "one": "V",
+      "class": "unpolar, aliphatisch",
+      "essential": "essentiell",
+      "smiles": "N[C@@H](C(C)C)C(=O)O",
+      "note": "Verzweigtkettig (BCAA); Isopropylrest.",
+      "structure": {
+        "atoms": [
+          [0, 1.3, "C|H"],
+          [-0.9, 2.35, "C|H3"],
+          [0.9, 2.35, "C|H3"]
+        ],
+        "bonds": [
+          [0, 1],
+          [1, 2],
+          [1, 3]
+        ]
+      }
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Welche Aminosäure ist nicht chiral?",
+      "options": ["Glycin", "Alanin", "Prolin", "Serin"],
+      "answer": "Glycin",
+      "explanation": "Glycin trägt als Seitenkette nur ein H-Atom, das α-C-Atom hat also zwei gleiche Substituenten."
+    },
+    {
+      "prompt": "Welche zwei Aminosäuren können über ihre Seitenketten eine Disulfidbrücke bilden?",
+      "options": ["Cystein + Cystein", "Serin + Cystein", "Methionin + Cystein", "Methionin + Methionin"],
+      "answer": "Cystein + Cystein",
+      "explanation": "Nur die freie Thiolgruppe von Cystein lässt sich zur Disulfidbrücke oxidieren. Methionin ist ein Thioether ohne freies –SH."
+    },
+    {
+      "prompt": "Welche Aminosäuren sind verzweigtkettig (BCAA)?",
+      "options": ["Valin, Leucin, Isoleucin", "Alanin, Glycin, Prolin", "Phenylalanin, Tyrosin, Tryptophan", "Serin, Threonin, Cystein"],
+      "answer": "Valin, Leucin, Isoleucin",
+      "explanation": "Valin, Leucin und Isoleucin haben verzweigte aliphatische Seitenketten und sind alle essentiell."
+    },
+    {
+      "prompt": "Welche Seitenkette hat einen pKa-Wert nahe dem physiologischen pH?",
+      "options": ["Histidin", "Lysin", "Arginin", "Glutamat"],
+      "answer": "Histidin",
+      "explanation": "Der Imidazolring von Histidin hat einen pKa um 6,0 und kann daher bei pH 7 leicht Protonen aufnehmen und abgeben."
+    },
+    {
+      "prompt": "Welche Aminosäure ist die Vorstufe von Serotonin?",
+      "options": ["Tryptophan", "Tyrosin", "Phenylalanin", "Histidin"],
+      "answer": "Tryptophan",
+      "explanation": "Tryptophan → 5-Hydroxytryptophan → Serotonin. Tyrosin ist die Vorstufe der Catecholamine, Histidin die von Histamin."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t-match-codes",
+      "label": "Codes zuordnen",
+      "type": "match",
+      "count": 6,
+      "prompt": "Ordne jeder Aminosäure ihren Einbuchstabencode zu.",
+      "fromItems": {
+        "left": "name",
+        "right": "one",
+        "n": 5
+      }
+    },
+    {
+      "id": "t-match-structures",
+      "label": "Strukturen zuordnen",
+      "type": "match",
+      "count": 6,
+      "leftVisual": true,
+      "prompt": "Welche Aminosäure ist jeweils abgebildet?",
+      "fromItems": {
+        "left": "structure",
+        "right": "name",
+        "n": 4
+      }
+    },
+    {
+      "id": "t-sort-class",
+      "label": "Nach Seitenkette einsortieren",
+      "type": "match",
+      "count": 5,
+      "prompt": "Sortiere die Aminosäuren in die richtige Seitenkettenklasse.",
+      "fromItems": {
+        "left": "name",
+        "right": "class",
+        "n": 6,
+        "allChoices": true
+      }
+    },
+    {
+      "id": "t-sort-essential",
+      "label": "Essentiell oder nicht?",
+      "type": "match",
+      "count": 3,
+      "prompt": "Ordne zu: essentiell, semi-essentiell oder nicht essentiell?",
+      "fromItems": {
+        "left": "name",
+        "right": "essential",
+        "n": 6,
+        "allChoices": true
+      }
+    },
+    {
+      "id": "t-order",
+      "label": "Reihenfolgen",
+      "type": "order",
+      "sets": [
+        {
+          "prompt": "Ordne nach steigender Molmasse (leichteste zuerst).",
+          "steps": ["Glycin", "Alanin", "Serin", "Cystein", "Phenylalanin", "Tryptophan"],
+          "explanation": "Gly 75 · Ala 89 · Ser 105 · Cys 121 · Phe 165 · Trp 204 g/mol"
+        },
+        {
+          "prompt": "Ordne nach steigendem isoelektrischen Punkt (pI).",
+          "steps": ["Asparaginsäure", "Glutaminsäure", "Glycin", "Histidin", "Lysin", "Arginin"],
+          "explanation": "pI ungefähr: Asp 2,8 · Glu 3,2 · Gly 6,0 · His 7,6 · Lys 9,7 · Arg 10,8. Saure Seitenketten senken, basische erhöhen den pI."
+        }
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "ph",
+      "title": "Ladung und pH-Wert",
+      "type": "phCharge",
+      "description": "Schiebe den pH-Wert und sieh, welche Gruppen protoniert sind, wie sich die Nettoladung ändert und wo der isoelektrische Punkt liegt.",
+      "options": {
+        "acids": [
+          {
+            "name": "Glycin",
+            "groups": [
+              {
+                "label": "α-Carboxylgruppe",
+                "pKa": 2.34,
+                "type": "acid",
+                "protonated": "–COOH",
+                "deprotonated": "–COO⁻"
+              },
+              {
+                "label": "α-Aminogruppe",
+                "pKa": 9.6,
+                "type": "base",
+                "protonated": "–NH₃⁺",
+                "deprotonated": "–NH₂"
+              }
+            ]
+          },
+          {
+            "name": "Asparaginsäure",
+            "groups": [
+              {
+                "label": "α-Carboxylgruppe",
+                "pKa": 1.88,
+                "type": "acid",
+                "protonated": "–COOH",
+                "deprotonated": "–COO⁻"
+              },
+              {
+                "label": "Seitenkette (Carboxyl)",
+                "pKa": 3.65,
+                "type": "acid",
+                "protonated": "–COOH",
+                "deprotonated": "–COO⁻"
+              },
+              {
+                "label": "α-Aminogruppe",
+                "pKa": 9.6,
+                "type": "base",
+                "protonated": "–NH₃⁺",
+                "deprotonated": "–NH₂"
+              }
+            ]
+          },
+          {
+            "name": "Glutaminsäure",
+            "groups": [
+              {
+                "label": "α-Carboxylgruppe",
+                "pKa": 2.19,
+                "type": "acid",
+                "protonated": "–COOH",
+                "deprotonated": "–COO⁻"
+              },
+              {
+                "label": "Seitenkette (Carboxyl)",
+                "pKa": 4.25,
+                "type": "acid",
+                "protonated": "–COOH",
+                "deprotonated": "–COO⁻"
+              },
+              {
+                "label": "α-Aminogruppe",
+                "pKa": 9.67,
+                "type": "base",
+                "protonated": "–NH₃⁺",
+                "deprotonated": "–NH₂"
+              }
+            ]
+          },
+          {
+            "name": "Histidin",
+            "groups": [
+              {
+                "label": "α-Carboxylgruppe",
+                "pKa": 1.82,
+                "type": "acid",
+                "protonated": "–COOH",
+                "deprotonated": "–COO⁻"
+              },
+              {
+                "label": "Seitenkette (Imidazol)",
+                "pKa": 6.0,
+                "type": "base",
+                "protonated": "Imidazolium⁺",
+                "deprotonated": "Imidazol"
+              },
+              {
+                "label": "α-Aminogruppe",
+                "pKa": 9.17,
+                "type": "base",
+                "protonated": "–NH₃⁺",
+                "deprotonated": "–NH₂"
+              }
+            ]
+          },
+          {
+            "name": "Cystein",
+            "groups": [
+              {
+                "label": "α-Carboxylgruppe",
+                "pKa": 1.96,
+                "type": "acid",
+                "protonated": "–COOH",
+                "deprotonated": "–COO⁻"
+              },
+              {
+                "label": "Seitenkette (Thiol)",
+                "pKa": 8.18,
+                "type": "acid",
+                "protonated": "–SH",
+                "deprotonated": "–S⁻"
+              },
+              {
+                "label": "α-Aminogruppe",
+                "pKa": 10.28,
+                "type": "base",
+                "protonated": "–NH₃⁺",
+                "deprotonated": "–NH₂"
+              }
+            ]
+          },
+          {
+            "name": "Tyrosin",
+            "groups": [
+              {
+                "label": "α-Carboxylgruppe",
+                "pKa": 2.2,
+                "type": "acid",
+                "protonated": "–COOH",
+                "deprotonated": "–COO⁻"
+              },
+              {
+                "label": "α-Aminogruppe",
+                "pKa": 9.11,
+                "type": "base",
+                "protonated": "–NH₃⁺",
+                "deprotonated": "–NH₂"
+              },
+              {
+                "label": "Seitenkette (Phenol)",
+                "pKa": 10.07,
+                "type": "acid",
+                "protonated": "–OH",
+                "deprotonated": "–O⁻"
+              }
+            ]
+          },
+          {
+            "name": "Lysin",
+            "groups": [
+              {
+                "label": "α-Carboxylgruppe",
+                "pKa": 2.18,
+                "type": "acid",
+                "protonated": "–COOH",
+                "deprotonated": "–COO⁻"
+              },
+              {
+                "label": "α-Aminogruppe",
+                "pKa": 8.95,
+                "type": "base",
+                "protonated": "–NH₃⁺",
+                "deprotonated": "–NH₂"
+              },
+              {
+                "label": "Seitenkette (ε-Amino)",
+                "pKa": 10.53,
+                "type": "base",
+                "protonated": "–NH₃⁺",
+                "deprotonated": "–NH₂"
+              }
+            ]
+          },
+          {
+            "name": "Arginin",
+            "groups": [
+              {
+                "label": "α-Carboxylgruppe",
+                "pKa": 2.17,
+                "type": "acid",
+                "protonated": "–COOH",
+                "deprotonated": "–COO⁻"
+              },
+              {
+                "label": "α-Aminogruppe",
+                "pKa": 9.04,
+                "type": "base",
+                "protonated": "–NH₃⁺",
+                "deprotonated": "–NH₂"
+              },
+              {
+                "label": "Seitenkette (Guanidino)",
+                "pKa": 12.48,
+                "type": "base",
+                "protonated": "Guanidinium⁺",
+                "deprotonated": "Guanidino"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "peptide",
+      "title": "Peptidbindung",
+      "type": "peptide",
+      "description": "Zwei Aminosäuren verbinden sich unter Wasserabspaltung zu einem Dipeptid.",
+      "options": {
+        "pairs": [
+          {
+            "a": {
+              "name": "Glycin",
+              "r": "H"
+            },
+            "b": {
+              "name": "Alanin",
+              "r": "CH3"
+            }
+          },
+          {
+            "a": {
+              "name": "Alanin",
+              "r": "CH3"
+            },
+            "b": {
+              "name": "Serin",
+              "r": "CH2OH"
+            }
+          },
+          {
+            "a": {
+              "name": "Valin",
+              "r": "CH(CH3)2"
+            },
+            "b": {
+              "name": "Cystein",
+              "r": "CH2SH"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
