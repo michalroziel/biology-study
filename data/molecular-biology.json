@@ -42,6 +42,12 @@
       }
     },
     {
+      "id": "replication",
+      "title": "DNA-Replikation",
+      "type": "replication",
+      "description": "Helikase, Primase, Polymerase und Ligase an der Replikationsgabel: Leitstrang und Folgestrang mit Okazaki-Fragmenten."
+    },
+    {
       "id": "pcr",
       "title": "PCR-Zyklus",
       "description": "Denaturierung, Annealing und Elongation Schritt für Schritt, mit Temperaturkurve und Kopienzahl.",
@@ -59,12 +65,25 @@
         "mode": "agarose",
         "unit": "bp",
         "percentLabel": "Agarose",
-        "percents": [0.7, 1, 2],
+        "percents": [
+          0.7,
+          1,
+          2
+        ],
         "defaultPercent": 1,
         "ranges": {
-          "0.7": [700, 20000],
-          "1": [400, 12000],
-          "2": [80, 3000]
+          "0.7": [
+            700,
+            20000
+          ],
+          "1": [
+            400,
+            12000
+          ],
+          "2": [
+            80,
+            3000
+          ]
         },
         "stainLabel": "Färbung anzeigen (z. B. SYBR Safe unter Blaulicht)",
         "runText": "DNA ist über das Phosphat-Rückgrat negativ geladen und wandert zur Anode (+). Kurze Fragmente kommen schneller durch das Agarosenetz.",
@@ -74,7 +93,18 @@
             "short": "M",
             "label": "DNA-Leiter",
             "marker": true,
-            "bands": [10000, 6000, 4000, 3000, 2000, 1500, 1000, 750, 500, 250]
+            "bands": [
+              10000,
+              6000,
+              4000,
+              3000,
+              2000,
+              1500,
+              1000,
+              750,
+              500,
+              250
+            ]
           },
           {
             "short": "1",
@@ -89,13 +119,19 @@
           {
             "short": "2",
             "label": "Plasmid, mit zwei Restriktionsenzymen geschnitten",
-            "bands": [3000, 1500]
+            "bands": [
+              3000,
+              1500
+            ]
           },
           {
             "short": "3",
             "label": "Unbekannte Probe",
             "hidden": true,
-            "bands": [2000, 500]
+            "bands": [
+              2000,
+              500
+            ]
           },
           {
             "short": "4",
@@ -115,12 +151,25 @@
         "mode": "sds",
         "unit": "kDa",
         "percentLabel": "Trenngel",
-        "percents": [8, 12, 15],
+        "percents": [
+          8,
+          12,
+          15
+        ],
         "defaultPercent": 12,
         "ranges": {
-          "8": [25, 300],
-          "12": [10, 200],
-          "15": [6, 110]
+          "8": [
+            25,
+            300
+          ],
+          "12": [
+            10,
+            200
+          ],
+          "15": [
+            6,
+            110
+          ]
         },
         "stainLabel": "Färbung anzeigen (Coomassie)",
         "runText": "SDS gibt allen Proteinen eine gleichmäßig negative Ladung. Sie wandern zur Anode (+) und trennen sich nur nach ihrer Masse.",
@@ -130,7 +179,18 @@
             "short": "M",
             "label": "Proteinmarker",
             "marker": true,
-            "bands": [250, 150, 100, 75, 50, 37, 25, 20, 15, 10]
+            "bands": [
+              250,
+              150,
+              100,
+              75,
+              50,
+              37,
+              25,
+              20,
+              15,
+              10
+            ]
           },
           {
             "short": "1",
@@ -306,79 +366,144 @@
   "questions": [
     {
       "prompt": "Wie viele Kopien eines DNA-Abschnitts entstehen nach 10 PCR-Zyklen theoretisch aus einem Molekül?",
-      "options": ["1.024", "20", "100", "10.000"],
+      "options": [
+        "1.024",
+        "20",
+        "100",
+        "10.000"
+      ],
       "answer": "1.024",
       "explanation": "Pro Zyklus verdoppelt sich die Menge: 2¹⁰ = 1.024. In der Praxis flacht die Kurve später ab (Plateauphase)."
     },
     {
       "prompt": "Warum verwendet man für die PCR die Taq-Polymerase?",
-      "options": ["Sie ist hitzestabil und übersteht die Denaturierung bei 95 °C", "Sie arbeitet ohne Primer", "Sie schreibt RNA in DNA um", "Sie braucht keine dNTPs"],
+      "options": [
+        "Sie ist hitzestabil und übersteht die Denaturierung bei 95 °C",
+        "Sie arbeitet ohne Primer",
+        "Sie schreibt RNA in DNA um",
+        "Sie braucht keine dNTPs"
+      ],
       "answer": "Sie ist hitzestabil und übersteht die Denaturierung bei 95 °C",
       "explanation": "Sie stammt aus dem thermophilen Bakterium Thermus aquaticus und muss nicht nach jedem Zyklus neu zugegeben werden."
     },
     {
       "prompt": "Was passiert, wenn die Annealing-Temperatur viel zu niedrig gewählt wird?",
-      "options": ["Primer binden auch unspezifisch, es entstehen Nebenprodukte", "Es entsteht gar kein Produkt, weil die Polymerase denaturiert", "Die DNA wird nicht mehr denaturiert", "Die Produkte werden länger als das Template"],
+      "options": [
+        "Primer binden auch unspezifisch, es entstehen Nebenprodukte",
+        "Es entsteht gar kein Produkt, weil die Polymerase denaturiert",
+        "Die DNA wird nicht mehr denaturiert",
+        "Die Produkte werden länger als das Template"
+      ],
       "answer": "Primer binden auch unspezifisch, es entstehen Nebenprodukte",
       "explanation": "Bei niedriger Temperatur tolerieren Primer Fehlpaarungen. Ist die Temperatur zu hoch, binden sie dagegen schlecht und die Ausbeute sinkt."
     },
     {
       "prompt": "Wozu dient bei der Reverse-Transkriptase-PCR (RT-PCR) die Reverse Transkriptase?",
-      "options": ["Sie schreibt RNA in cDNA um", "Sie spaltet DNA an bestimmten Sequenzen", "Sie färbt die DNA an", "Sie verbindet DNA-Fragmente"],
+      "options": [
+        "Sie schreibt RNA in cDNA um",
+        "Sie spaltet DNA an bestimmten Sequenzen",
+        "Sie färbt die DNA an",
+        "Sie verbindet DNA-Fragmente"
+      ],
       "answer": "Sie schreibt RNA in cDNA um",
       "explanation": "Die PCR braucht DNA als Vorlage. Mit RT-PCR weist man z. B. virale RNA nach."
     },
     {
       "prompt": "Wozu läuft bei der PCR eine Negativkontrolle ohne Template mit?",
-      "options": ["Um Verunreinigungen mit Fremd-DNA zu erkennen", "Um die Fragmentgröße zu bestimmen", "Um die Polymerase zu aktivieren", "Um die Primer zu verlängern"],
+      "options": [
+        "Um Verunreinigungen mit Fremd-DNA zu erkennen",
+        "Um die Fragmentgröße zu bestimmen",
+        "Um die Polymerase zu aktivieren",
+        "Um die Primer zu verlängern"
+      ],
       "answer": "Um Verunreinigungen mit Fremd-DNA zu erkennen",
       "explanation": "Zeigt die Negativkontrolle eine Bande, ist ein Reagenz kontaminiert und das Ergebnis nicht verwertbar."
     },
     {
       "prompt": "In welche Richtung wandert DNA im Agarosegel und warum?",
-      "options": ["Zur Anode (+), weil das Phosphat-Rückgrat negativ geladen ist", "Zur Kathode (−), weil die Basen positiv geladen sind", "Zur Anode (+), weil SDS sie negativ lädt", "Sie wandert nicht, sie wird nur angefärbt"],
+      "options": [
+        "Zur Anode (+), weil das Phosphat-Rückgrat negativ geladen ist",
+        "Zur Kathode (−), weil die Basen positiv geladen sind",
+        "Zur Anode (+), weil SDS sie negativ lädt",
+        "Sie wandert nicht, sie wird nur angefärbt"
+      ],
       "answer": "Zur Anode (+), weil das Phosphat-Rückgrat negativ geladen ist",
       "explanation": "Die Ladung pro Länge ist bei DNA konstant, darum trennt das Gel nur nach Größe. SDS braucht man nur bei Proteinen."
     },
     {
       "prompt": "Welche DNA-Fragmente wandern im Agarosegel am weitesten?",
-      "options": ["Die kürzesten", "Die längsten", "Die GC-reichsten", "Alle gleich weit"],
+      "options": [
+        "Die kürzesten",
+        "Die längsten",
+        "Die GC-reichsten",
+        "Alle gleich weit"
+      ],
       "answer": "Die kürzesten",
       "explanation": "Kurze Fragmente kommen leichter durch das Netz der Agarose. Die Laufstrecke ist ungefähr proportional zum Logarithmus der Größe."
     },
     {
       "prompt": "Wann nimmt man ein höher konzentriertes Agarosegel (z. B. 2 % statt 1 %)?",
-      "options": ["Um kleine Fragmente besser voneinander zu trennen", "Um sehr große Fragmente zu trennen", "Um den Lauf zu beschleunigen", "Um Proteine zu trennen"],
+      "options": [
+        "Um kleine Fragmente besser voneinander zu trennen",
+        "Um sehr große Fragmente zu trennen",
+        "Um den Lauf zu beschleunigen",
+        "Um Proteine zu trennen"
+      ],
       "answer": "Um kleine Fragmente besser voneinander zu trennen",
       "explanation": "Mehr Agarose bedeutet kleinere Poren. Probiere es in der Animation aus."
     },
     {
       "prompt": "Ein ungeschnittenes Plasmid zeigt oft mehrere Banden. Welche Form läuft am schnellsten?",
-      "options": ["Supercoiled (überspiralisiert)", "Offen-zirkulär (genickt)", "Linear", "Alle laufen gleich schnell"],
+      "options": [
+        "Supercoiled (überspiralisiert)",
+        "Offen-zirkulär (genickt)",
+        "Linear",
+        "Alle laufen gleich schnell"
+      ],
       "answer": "Supercoiled (überspiralisiert)",
       "explanation": "Die kompakte supercoiled-Form gleitet am leichtesten durch das Gel, die offen-zirkuläre Form am schwersten."
     },
     {
       "prompt": "Wonach trennt die SDS-PAGE Proteine?",
-      "options": ["Nach der Molekülmasse", "Nach der Eigenladung", "Nach dem isoelektrischen Punkt", "Nach der Hydrophobizität"],
+      "options": [
+        "Nach der Molekülmasse",
+        "Nach der Eigenladung",
+        "Nach dem isoelektrischen Punkt",
+        "Nach der Hydrophobizität"
+      ],
       "answer": "Nach der Molekülmasse",
       "explanation": "SDS überdeckt die Eigenladung und entfaltet die Proteine, so bleibt nur die Größe als Trennkriterium. Nach dem isoelektrischen Punkt trennt die isoelektrische Fokussierung."
     },
     {
       "prompt": "Ein IgG-Antikörper wird reduziert (mit β-Mercaptoethanol) aufgetragen. Welche Banden erwartest du?",
-      "options": ["ca. 50 kDa und 25 kDa", "eine Bande bei 150 kDa", "ca. 75 kDa und 75 kDa", "keine Bande"],
+      "options": [
+        "ca. 50 kDa und 25 kDa",
+        "eine Bande bei 150 kDa",
+        "ca. 75 kDa und 75 kDa",
+        "keine Bande"
+      ],
       "answer": "ca. 50 kDa und 25 kDa",
       "explanation": "Die Disulfidbrücken werden gespalten: schwere Ketten (≈ 50 kDa) und leichte Ketten (≈ 25 kDa). Nicht reduziert läuft der intakte Antikörper bei ≈ 150 kDa."
     },
     {
       "prompt": "Wozu dient bei der SDS-PAGE das Sammelgel?",
-      "options": ["Es konzentriert die Proben zu scharfen Banden, bevor sie ins Trenngel laufen", "Es trennt die Proteine nach Masse", "Es färbt die Proteine an", "Es reduziert die Disulfidbrücken"],
+      "options": [
+        "Es konzentriert die Proben zu scharfen Banden, bevor sie ins Trenngel laufen",
+        "Es trennt die Proteine nach Masse",
+        "Es färbt die Proteine an",
+        "Es reduziert die Disulfidbrücken"
+      ],
       "answer": "Es konzentriert die Proben zu scharfen Banden, bevor sie ins Trenngel laufen",
       "explanation": "Durch den pH-Sprung (6,8 → 8,8) und das Chlorid-Glycin-Puffersystem werden die Proteine zwischen den Ionenfronten gestapelt (Isotachophorese)."
     },
     {
       "prompt": "Warum kocht man Proteinproben vor der SDS-PAGE kurz auf (ca. 95 °C)?",
-      "options": ["Damit die Proteine vollständig denaturieren und SDS binden", "Damit die Proteine schneller wandern", "Um Bakterien abzutöten", "Damit die Proben fluoreszieren"],
+      "options": [
+        "Damit die Proteine vollständig denaturieren und SDS binden",
+        "Damit die Proteine schneller wandern",
+        "Um Bakterien abzutöten",
+        "Damit die Proben fluoreszieren"
+      ],
       "answer": "Damit die Proteine vollständig denaturieren und SDS binden",
       "explanation": "Erst entfaltet binden die Proteine gleichmäßig SDS (ca. 1,4 g SDS pro g Protein)."
     }
@@ -391,18 +516,53 @@
       "sets": [
         {
           "prompt": "Bringe das PCR-Programm in die richtige Reihenfolge.",
-          "steps": ["Initiale Denaturierung (95 °C, 2–5 min)", "Denaturierung (95 °C, 30 s)", "Annealing (55 °C, 30 s)", "Elongation (72 °C, ca. 1 min pro kb)", "Schritte 2–4 etwa 25–35-mal wiederholen", "Finale Elongation (72 °C, 5–10 min)", "Kühlen auf 4 °C"],
+          "steps": [
+            "Initiale Denaturierung (95 °C, 2–5 min)",
+            "Denaturierung (95 °C, 30 s)",
+            "Annealing (55 °C, 30 s)",
+            "Elongation (72 °C, ca. 1 min pro kb)",
+            "Schritte 2–4 etwa 25–35-mal wiederholen",
+            "Finale Elongation (72 °C, 5–10 min)",
+            "Kühlen auf 4 °C"
+          ],
           "explanation": "Die initiale Denaturierung trennt die Template-DNA vollständig, die finale Elongation vervollständigt alle Produkte."
         },
         {
           "prompt": "Bringe die Schritte einer Agarose-Gelelektrophorese in die richtige Reihenfolge.",
-          "steps": ["Agarose in Laufpuffer aufkochen, bis sie gelöst ist", "Etwas abkühlen lassen, DNA-Farbstoff zugeben und Gel mit Kamm gießen", "Kamm ziehen und Gel in die Kammer mit Laufpuffer legen", "Proben mit Ladepuffer mischen und mit dem Marker in die Taschen pipettieren", "Spannung anlegen (Taschen auf der Seite der Kathode)", "Gel unter UV- oder Blaulicht dokumentieren"],
+          "steps": [
+            "Agarose in Laufpuffer aufkochen, bis sie gelöst ist",
+            "Etwas abkühlen lassen, DNA-Farbstoff zugeben und Gel mit Kamm gießen",
+            "Kamm ziehen und Gel in die Kammer mit Laufpuffer legen",
+            "Proben mit Ladepuffer mischen und mit dem Marker in die Taschen pipettieren",
+            "Spannung anlegen (Taschen auf der Seite der Kathode)",
+            "Gel unter UV- oder Blaulicht dokumentieren"
+          ],
           "explanation": "Die Taschen liegen an der Kathode (−), weil die DNA zur Anode (+) wandert."
         },
         {
           "prompt": "Bringe die Schritte einer SDS-PAGE in die richtige Reihenfolge.",
-          "steps": ["Trenngel gießen und mit Isopropanol überschichten", "Sammelgel darüber gießen und Kamm einsetzen", "Proben mit SDS-Probenpuffer und Reduktionsmittel aufkochen", "Proben und Proteinmarker in die Taschen laden", "Elektrophorese laufen lassen", "Gel mit Coomassie färben und entfärben", "Banden mit dem Marker vergleichen"],
+          "steps": [
+            "Trenngel gießen und mit Isopropanol überschichten",
+            "Sammelgel darüber gießen und Kamm einsetzen",
+            "Proben mit SDS-Probenpuffer und Reduktionsmittel aufkochen",
+            "Proben und Proteinmarker in die Taschen laden",
+            "Elektrophorese laufen lassen",
+            "Gel mit Coomassie färben und entfärben",
+            "Banden mit dem Marker vergleichen"
+          ],
           "explanation": "Erst das Trenngel, dann das Sammelgel. Die Proben werden vor dem Auftragen denaturiert."
+        },
+        {
+          "prompt": "Bringe die Schritte der DNA-Replikation (Bakterien) in die richtige Reihenfolge.",
+          "steps": [
+            "Helikase entwindet die Doppelhelix am Replikationsursprung",
+            "Einzelstrang-bindende Proteine stabilisieren die Einzelstränge",
+            "Primase setzt einen kurzen RNA-Primer",
+            "DNA-Polymerase III verlängert den Primer in 5′→3′-Richtung",
+            "DNA-Polymerase I ersetzt die RNA-Primer durch DNA",
+            "DNA-Ligase verbindet die Okazaki-Fragmente"
+          ],
+          "explanation": "Entwinden → stabilisieren → Primer → Synthese → Primer ersetzen → Lücken schließen."
         }
       ]
     },
@@ -458,6 +618,162 @@
       "label": "Primer: Schmelztemperatur berechnen",
       "type": "calc",
       "generator": "tmWallace",
+      "count": 4
+    },
+    {
+      "id": "t-tf",
+      "label": "Richtig oder falsch?",
+      "type": "truefalse",
+      "count": 4,
+      "n": 5,
+      "statements": [
+        {
+          "s": "DNA-Polymerasen synthetisieren immer in 5′→3′-Richtung.",
+          "a": true,
+          "why": "Sie hängen Nukleotide an das freie 3′-OH-Ende an."
+        },
+        {
+          "s": "Die Taq-Polymerase stammt aus Thermus aquaticus und ist hitzestabil.",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "Bei der PCR werden die DNA-Stränge bei etwa 72 °C getrennt.",
+          "a": false,
+          "why": "Die Denaturierung erfolgt bei etwa 95 °C. 72 °C ist die Elongation."
+        },
+        {
+          "s": "In der Agarose-Gelelektrophorese wandert DNA zur Kathode.",
+          "a": false,
+          "why": "DNA ist negativ geladen und wandert zur Anode (+)."
+        },
+        {
+          "s": "Kleine DNA-Fragmente wandern im Gel schneller als große.",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "SDS gibt Proteinen eine einheitliche negative Ladungsdichte.",
+          "a": true,
+          "why": "So hängt die Laufstrecke nur noch von der Masse ab."
+        },
+        {
+          "s": "β-Mercaptoethanol oder DTT spalten Disulfidbrücken.",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "In einem höherprozentigen Gel lassen sich große Moleküle besser trennen.",
+          "a": false,
+          "why": "Engere Poren trennen kleine Moleküle besser."
+        },
+        {
+          "s": "RNA enthält Uracil statt Thymin.",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "Die mRNA wird am Ribosom von 3′ nach 5′ gelesen.",
+          "a": false,
+          "why": "Das Ribosom liest die mRNA von 5′ nach 3′."
+        },
+        {
+          "s": "Es gibt 64 Codons, drei davon sind Stoppcodons.",
+          "a": true,
+          "why": "UAA, UAG und UGA."
+        },
+        {
+          "s": "Okazaki-Fragmente entstehen am Leitstrang.",
+          "a": false,
+          "why": "Sie entstehen am Folgestrang, der diskontinuierlich synthetisiert wird."
+        },
+        {
+          "s": "Die Helikase entwindet die DNA-Doppelhelix an der Replikationsgabel.",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "Die DNA-Ligase verknüpft die Okazaki-Fragmente miteinander.",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "Der genetische Code ist degeneriert: Mehrere Codons können dieselbe Aminosäure codieren.",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "GC-reiche DNA schmilzt bei niedrigerer Temperatur als AT-reiche DNA.",
+          "a": false,
+          "why": "GC-Paare haben drei Wasserstoffbrücken, GC-reiche DNA schmilzt deshalb später."
+        }
+      ]
+    },
+    {
+      "id": "t-cloze",
+      "label": "Lückentexte",
+      "type": "cloze",
+      "sets": [
+        {
+          "text": "Ein PCR-Zyklus beginnt mit der [[Denaturierung]] bei etwa 95 °C. Beim [[Annealing]] lagern sich die [[Primer]] an, und bei 72 °C verlängert die [[Taq-Polymerase]] die Stränge.",
+          "distractors": [
+            "Ligase",
+            "Helikase",
+            "Translation"
+          ]
+        },
+        {
+          "text": "DNA ist wegen ihres [[Phosphat]]-Rückgrats negativ geladen und wandert im elektrischen Feld zur [[Anode]]. Je [[kleiner]] ein Fragment ist, desto weiter läuft es.",
+          "distractors": [
+            "Zucker",
+            "Kathode",
+            "größer"
+          ]
+        },
+        {
+          "text": "Bei der SDS-PAGE werden Proteine mit SDS und Hitze [[denaturiert]]. Sie werden dann nur nach ihrer [[Masse]] getrennt, die man mit einem [[Marker]] abschätzt.",
+          "distractors": [
+            "renaturiert",
+            "Ladung",
+            "Primer"
+          ]
+        },
+        {
+          "text": "Die DNA-Replikation ist [[semikonservativ]]. Der [[Leitstrang]] wird kontinuierlich synthetisiert, der [[Folgestrang]] in Okazaki-Fragmenten.",
+          "distractors": [
+            "konservativ",
+            "Matrizenstrang"
+          ]
+        },
+        {
+          "text": "Bei der Transkription bildet die [[RNA-Polymerase]] eine [[mRNA]]. Bei Eukaryoten werden danach die [[Introns]] durch Spleißen entfernt.",
+          "distractors": [
+            "DNA-Polymerase",
+            "Exons",
+            "tRNA"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t-complement",
+      "label": "Komplementären DNA-Strang schreiben",
+      "type": "seq",
+      "generator": "complement",
+      "count": 3
+    },
+    {
+      "id": "t-transcribe",
+      "label": "Transkription: mRNA schreiben",
+      "type": "seq",
+      "generator": "transcribe",
+      "count": 3
+    },
+    {
+      "id": "t-translate",
+      "label": "Translation: mRNA übersetzen",
+      "type": "seq",
+      "generator": "translate",
       "count": 4
     }
   ]

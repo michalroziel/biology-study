@@ -44,30 +44,85 @@
       "type": "calc",
       "generator": "tmWallace",
       "count": 3
+    },
+    {
+      "id": "t-hh",
+      "label": "Puffer-pH (Henderson-Hasselbalch)",
+      "type": "calc",
+      "generator": "hhBuffer",
+      "count": 4
+    },
+    {
+      "id": "t-pi",
+      "label": "Isoelektrischer Punkt",
+      "type": "calc",
+      "generator": "isoelectric",
+      "count": 3
+    },
+    {
+      "id": "t-beer",
+      "label": "Lambert-Beer (A₂₈₀)",
+      "type": "calc",
+      "generator": "beerLambert",
+      "count": 4
+    },
+    {
+      "id": "t-neubauer",
+      "label": "Zellzahl (Neubauer-Kammer)",
+      "type": "calc",
+      "generator": "neubauer",
+      "count": 3
+    },
+    {
+      "id": "t-mass-molar",
+      "label": "mg/ml in mM bzw. µM umrechnen",
+      "type": "calc",
+      "generator": "massToMolar",
+      "count": 4
     }
   ],
   "questions": [
     {
       "prompt": "Wie viele Nanomol (nmol) sind 1 µmol?",
-      "options": ["1.000", "10", "100", "0,001"],
+      "options": [
+        "1.000",
+        "10",
+        "100",
+        "0,001"
+      ],
       "answer": "1.000",
       "explanation": "Jede Stufe (m → µ → n → p) ist ein Faktor 1.000."
     },
     {
       "prompt": "Du verdünnst eine Lösung 1:10 und danach noch einmal 1:10. Wie hoch ist die Gesamtverdünnung?",
-      "options": ["1:100", "1:20", "1:10", "1:1.000"],
+      "options": [
+        "1:100",
+        "1:20",
+        "1:10",
+        "1:1.000"
+      ],
       "answer": "1:100",
       "explanation": "Verdünnungsfaktoren werden multipliziert: 10 · 10 = 100."
     },
     {
       "prompt": "Was bedeutet eine 0,9%ige (w/v) NaCl-Lösung?",
-      "options": ["0,9 g NaCl in 100 ml Lösung", "0,9 g NaCl in 1 l Lösung", "0,9 mol NaCl pro Liter", "9 g NaCl in 100 ml Lösung"],
+      "options": [
+        "0,9 g NaCl in 100 ml Lösung",
+        "0,9 g NaCl in 1 l Lösung",
+        "0,9 mol NaCl pro Liter",
+        "9 g NaCl in 100 ml Lösung"
+      ],
       "answer": "0,9 g NaCl in 100 ml Lösung",
       "explanation": "w/v = Masse pro Volumen in g/100 ml. Physiologische Kochsalzlösung enthält also 9 g/l."
     },
     {
       "prompt": "Welches A₂₆₀/A₂₈₀-Verhältnis spricht für reine DNA?",
-      "options": ["ca. 1,8", "ca. 1,0", "ca. 0,5", "ca. 3,0"],
+      "options": [
+        "ca. 1,8",
+        "ca. 1,0",
+        "ca. 0,5",
+        "ca. 3,0"
+      ],
       "answer": "ca. 1,8",
       "explanation": "Reine DNA hat etwa 1,8, reine RNA etwa 2,0. Deutlich niedrigere Werte deuten auf Proteinverunreinigung hin."
     }

@@ -63,6 +63,12 @@
       "title": "Sekretorischer Weg",
       "type": "secretory",
       "description": "Verfolge ein Protein vom Gen im Zellkern über ER und Golgi-Apparat bis zur Exozytose."
+    },
+    {
+      "id": "mitosis",
+      "title": "Mitose",
+      "type": "mitosis",
+      "description": "Sieh zu, wie sich die Chromosomen verdoppeln, anordnen und auf zwei Tochterzellen verteilen."
     }
   ],
   "items": [
@@ -238,43 +244,78 @@
   "questions": [
     {
       "prompt": "Welche zwei Organellen besitzen eigene DNA?",
-      "options": ["Mitochondrien und Chloroplasten", "Zellkern und Golgi-Apparat", "Lysosomen und Peroxisomen", "Ribosomen und Zentriolen"],
+      "options": [
+        "Mitochondrien und Chloroplasten",
+        "Zellkern und Golgi-Apparat",
+        "Lysosomen und Peroxisomen",
+        "Ribosomen und Zentriolen"
+      ],
       "answer": "Mitochondrien und Chloroplasten",
       "explanation": "Mitochondrien und Chloroplasten haben eigene ringförmige DNA und 70S-Ribosomen. Das stützt die Endosymbiontentheorie."
     },
     {
       "prompt": "Was besagt die Endosymbiontentheorie?",
-      "options": ["Mitochondrien und Chloroplasten stammen von aufgenommenen Prokaryoten ab", "Der Zellkern ist aus einem Lysosom entstanden", "Ribosomen sind eingewanderte Viren", "Pflanzenzellen sind aus Tierzellen entstanden"],
+      "options": [
+        "Mitochondrien und Chloroplasten stammen von aufgenommenen Prokaryoten ab",
+        "Der Zellkern ist aus einem Lysosom entstanden",
+        "Ribosomen sind eingewanderte Viren",
+        "Pflanzenzellen sind aus Tierzellen entstanden"
+      ],
       "answer": "Mitochondrien und Chloroplasten stammen von aufgenommenen Prokaryoten ab",
       "explanation": "Belege sind u. a. die Doppelmembran, eigene DNA, 70S-Ribosomen und die Vermehrung durch Teilung."
     },
     {
       "prompt": "Welchen Weg nimmt ein Protein, das aus der Zelle ausgeschleust (sezerniert) wird?",
-      "options": ["rER → Golgi-Apparat → sekretorisches Vesikel → Zellmembran", "Golgi-Apparat → rER → Lysosom → Zellmembran", "Zellkern → Mitochondrium → Zellmembran", "freies Ribosom → Peroxisom → Zellmembran"],
+      "options": [
+        "rER → Golgi-Apparat → sekretorisches Vesikel → Zellmembran",
+        "Golgi-Apparat → rER → Lysosom → Zellmembran",
+        "Zellkern → Mitochondrium → Zellmembran",
+        "freies Ribosom → Peroxisom → Zellmembran"
+      ],
       "answer": "rER → Golgi-Apparat → sekretorisches Vesikel → Zellmembran",
       "explanation": "Sekretproteine werden am rER synthetisiert, im Golgi-Apparat modifiziert und per Exozytose abgegeben."
     },
     {
       "prompt": "Wo werden viele Arzneistoffe in der Leberzelle durch Cytochrom-P450-Enzyme verstoffwechselt?",
-      "options": ["Glattes ER", "Zellkern", "Lysosom", "Golgi-Apparat"],
+      "options": [
+        "Glattes ER",
+        "Zellkern",
+        "Lysosom",
+        "Golgi-Apparat"
+      ],
       "answer": "Glattes ER",
       "explanation": "CYP-Enzyme sitzen in der Membran des glatten ER (im Labor als „Mikrosomen“-Fraktion isoliert)."
     },
     {
       "prompt": "Wozu dienen die Cristae der inneren Mitochondrienmembran?",
-      "options": ["Sie vergrößern die Oberfläche für die Atmungskette", "Sie speichern DNA", "Sie bauen Fettsäuren ab", "Sie bilden Ribosomen"],
+      "options": [
+        "Sie vergrößern die Oberfläche für die Atmungskette",
+        "Sie speichern DNA",
+        "Sie bauen Fettsäuren ab",
+        "Sie bilden Ribosomen"
+      ],
       "answer": "Sie vergrößern die Oberfläche für die Atmungskette",
       "explanation": "Atmungskette und ATP-Synthase sitzen in der inneren Membran. Mehr Fläche heißt mehr ATP-Bildung."
     },
     {
       "prompt": "Warum wirken manche Antibiotika (z. B. Tetracycline) gegen Bakterien, aber kaum gegen menschliche Zellen?",
-      "options": ["Sie hemmen 70S-Ribosomen, menschliche Zellen nutzen im Cytosol 80S-Ribosomen", "Menschliche Zellen haben keine Ribosomen", "Bakterien haben keinen Golgi-Apparat", "Sie greifen nur den Zellkern an"],
+      "options": [
+        "Sie hemmen 70S-Ribosomen, menschliche Zellen nutzen im Cytosol 80S-Ribosomen",
+        "Menschliche Zellen haben keine Ribosomen",
+        "Bakterien haben keinen Golgi-Apparat",
+        "Sie greifen nur den Zellkern an"
+      ],
       "answer": "Sie hemmen 70S-Ribosomen, menschliche Zellen nutzen im Cytosol 80S-Ribosomen",
       "explanation": "Die Unterschiede zwischen 70S und 80S erlauben eine selektive Hemmung. Mitochondriale 70S-Ribosomen erklären einige Nebenwirkungen."
     },
     {
       "prompt": "Welcher Zellbestandteil hat keine Membranhülle?",
-      "options": ["Ribosom", "Lysosom", "Peroxisom", "Golgi-Apparat"],
+      "options": [
+        "Ribosom",
+        "Lysosom",
+        "Peroxisom",
+        "Golgi-Apparat"
+      ],
       "answer": "Ribosom",
       "explanation": "Ribosomen bestehen aus rRNA und Proteinen und sind nicht von einer Membran umgeben."
     }
@@ -330,13 +371,155 @@
       "sets": [
         {
           "prompt": "Bringe den Weg eines sezernierten Proteins (z. B. Insulin) in die richtige Reihenfolge.",
-          "steps": ["Transkription im Zellkern", "mRNA verlässt den Kern durch eine Kernpore", "Translation am rauen ER", "Modifikation und Sortierung im Golgi-Apparat", "Transport im sekretorischen Vesikel", "Exozytose an der Zellmembran"],
+          "steps": [
+            "Transkription im Zellkern",
+            "mRNA verlässt den Kern durch eine Kernpore",
+            "Translation am rauen ER",
+            "Modifikation und Sortierung im Golgi-Apparat",
+            "Transport im sekretorischen Vesikel",
+            "Exozytose an der Zellmembran"
+          ],
           "explanation": "Sekretorischer Weg: Kern → rER → Golgi → Vesikel → Zellmembran."
         },
         {
           "prompt": "Bringe die Phasen der Mitose in die richtige Reihenfolge.",
-          "steps": ["Prophase", "Prometaphase", "Metaphase", "Anaphase", "Telophase", "Zytokinese"],
+          "steps": [
+            "Prophase",
+            "Prometaphase",
+            "Metaphase",
+            "Anaphase",
+            "Telophase",
+            "Zytokinese"
+          ],
           "explanation": "Chromosomen kondensieren (Prophase), Kernhülle zerfällt (Prometaphase), Anordnung in der Äquatorialebene (Metaphase), Trennung der Schwesterchromatiden (Anaphase), neue Kernhüllen (Telophase), Teilung des Cytoplasmas (Zytokinese)."
+        }
+      ]
+    },
+    {
+      "id": "t-tf",
+      "label": "Richtig oder falsch?",
+      "type": "truefalse",
+      "count": 4,
+      "n": 5,
+      "statements": [
+        {
+          "s": "Mitochondrien besitzen eine eigene, ringförmige DNA.",
+          "a": true,
+          "why": "Ein Hinweis auf ihre Herkunft von Bakterien (Endosymbiontentheorie)."
+        },
+        {
+          "s": "Ribosomen sind von einer Membran umgeben.",
+          "a": false,
+          "why": "Ribosomen bestehen aus rRNA und Proteinen und haben keine Membran."
+        },
+        {
+          "s": "Der Zellkern ist von einer Doppelmembran umgeben.",
+          "a": true,
+          "why": "Die Kernhülle hat Kernporen und geht in das ER über."
+        },
+        {
+          "s": "Am glatten ER sitzen Ribosomen.",
+          "a": false,
+          "why": "Ribosomen sitzen am rauen ER. Das glatte ER hat keine."
+        },
+        {
+          "s": "Das glatte ER ist an der Lipidsynthese und an der Entgiftung beteiligt.",
+          "a": true,
+          "why": "Z. B. Cytochrom-P450-Enzyme in Leberzellen."
+        },
+        {
+          "s": "Lysosomen enthalten saure Hydrolasen, ihr Inneres hat einen pH von etwa 5.",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "Auch Wurzelzellen von Pflanzen enthalten Chloroplasten.",
+          "a": false,
+          "why": "Ohne Licht bilden Wurzelzellen meist keine Chloroplasten, sondern z. B. stärkespeichernde Leukoplasten."
+        },
+        {
+          "s": "Peroxisomen bauen Wasserstoffperoxid mit dem Enzym Katalase ab.",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "Der Golgi-Apparat hat eine cis-Seite (Eingang) und eine trans-Seite (Ausgang).",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "Bakterien besitzen einen Zellkern.",
+          "a": false,
+          "why": "Prokaryoten haben keinen Zellkern, ihre DNA liegt im Nucleoid."
+        },
+        {
+          "s": "Die pflanzliche Zellwand besteht hauptsächlich aus Cellulose.",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "Die Glykolyse findet in den Mitochondrien statt.",
+          "a": false,
+          "why": "Die Glykolyse läuft im Cytosol ab. In den Mitochondrien folgen Citratzyklus und Atmungskette."
+        },
+        {
+          "s": "Die Atmungskette liegt in der inneren Mitochondrienmembran.",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "Im Nucleolus wird rRNA gebildet und Ribosomen-Untereinheiten werden zusammengebaut.",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "Die Zellmembran ist eine Lipiddoppelschicht mit eingelagerten Proteinen.",
+          "a": true,
+          "why": "Flüssig-Mosaik-Modell."
+        },
+        {
+          "s": "Zentriolen sind von einer Membran umgeben.",
+          "a": false,
+          "why": "Zentriolen bestehen aus Mikrotubuli-Tripletts und haben keine Membran."
+        }
+      ]
+    },
+    {
+      "id": "t-cloze",
+      "label": "Lückentexte",
+      "type": "cloze",
+      "sets": [
+        {
+          "text": "Mitochondrien sind von [[zwei]] Membranen umgeben. Die innere Membran ist zu [[Cristae]] gefaltet und trägt die [[Atmungskette]].",
+          "distractors": [
+            "drei",
+            "Thylakoiden",
+            "Glykolyse"
+          ]
+        },
+        {
+          "text": "Proteine für den Export entstehen an Ribosomen des [[rauen ER]], werden im [[Golgi-Apparat]] modifiziert und durch [[Exozytose]] ausgeschleust.",
+          "distractors": [
+            "glatten ER",
+            "Endozytose",
+            "Lysosom"
+          ]
+        },
+        {
+          "text": "Die Fotosynthese findet in den [[Chloroplasten]] statt. Das Chlorophyll sitzt in den [[Thylakoidmembranen]], der Calvin-Zyklus läuft im [[Stroma]] ab.",
+          "distractors": [
+            "Mitochondrien",
+            "Matrix",
+            "Cristae"
+          ]
+        },
+        {
+          "text": "Nach der Endosymbiontentheorie stammen Mitochondrien von [[Bakterien]] ab. Dafür sprechen die eigene ringförmige [[DNA]], die [[70S]]-Ribosomen und die Doppelmembran.",
+          "distractors": [
+            "Viren",
+            "80S",
+            "Pilzen"
+          ]
         }
       ]
     }

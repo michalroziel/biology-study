@@ -475,3 +475,34 @@ svg.cell .pin text { fill: #ffffff; font: 700 12px Arial, Helvetica, sans-serif;
 .group-card .form { font-size: 1.25rem; font-weight: 800; margin: 4px 0 6px; font-family: ui-monospace, Menlo, monospace; }
 .group-card .bar { height: 8px; border-radius: 4px; background: #ffc9c9; overflow: hidden; margin-bottom: 4px; }
 .group-card .bar span { display: block; height: 100%; background: #4dabf7; transition: width 0.15s; }
+
+/* Richtig/Falsch */
+.tf-list { display: grid; gap: 8px; }
+.tf-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center;
+  padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+  transition: border-color 0.2s, background 0.2s;
+}
+.tf-row.ok { border-color: var(--good); background: var(--good-bg); }
+.tf-row.bad { border-color: var(--bad); background: var(--bad-bg); }
+.tf-row .why { color: var(--muted); font-size: 0.88rem; margin-top: 4px; animation: viewIn 0.3s var(--ease) both; }
+.tf-btns { display: flex; gap: 6px; }
+.tf-btns button {
+  font: inherit; font-size: 0.9rem; font-weight: 600; padding: 7px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text); transition: transform 0.15s, background 0.15s;
+}
+.tf-btns button:hover:not(:disabled) { border-color: var(--topic); }
+.tf-btns button:active:not(:disabled) { transform: scale(0.95); }
+.tf-btns button.on { background: var(--topic); border-color: var(--topic); color: #fff; }
+.tf-btns button:disabled { cursor: default; }
+.tf-btns button.right { outline: 2px solid var(--good); outline-offset: 2px; }
+@media (max-width: 480px) { .tf-row { grid-template-columns: 1fr; } }
+
+/* Lückentext */
+.cloze { font-size: 1.05rem; line-height: 2.4; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; }
+.cloze .gap { display: inline-block; }
+.task-select.inline { width: auto; max-width: 100%; padding: 4px 8px; margin: 0 2px; font-weight: 600; }
+.task-select.ok { border-color: var(--good); background: var(--good-bg); }
+.task-select.bad { border-color: var(--bad); background: var(--bad-bg); text-decoration: line-through; }
+.cloze .fix { color: var(--good); font-weight: 700; margin-left: 4px; }
+.text-answer input { width: 100%; max-width: 520px; font-family: ui-monospace, Menlo, monospace; letter-spacing: 0.06em; }

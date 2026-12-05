@@ -10,7 +10,9 @@
     "class": "Seitenkettenklasse",
     "essential": "Essentialität"
   },
-  "structureFields": ["structure"],
+  "structureFields": [
+    "structure"
+  ],
   "questionTypes": [
     {
       "id": "three-from-name",
@@ -76,10 +78,17 @@
       "note": "Seitenkette: Methylgruppe. Entsteht im Muskel aus Pyruvat (Glucose-Alanin-Zyklus).",
       "structure": {
         "atoms": [
-          [0, 1.3, "C|H3"]
+          [
+            0,
+            1.3,
+            "C|H3"
+          ]
         ],
         "bonds": [
-          [0, 1]
+          [
+            0,
+            1
+          ]
         ]
       }
     },
@@ -94,22 +103,72 @@
       "note": "Guanidinogruppe, stark basisch (pKa ≈ 12,5). Vorstufe von NO; im Wachstum bedingt essentiell.",
       "structure": {
         "atoms": [
-          [0, 1.3, "C|H2"],
-          [0, 2.55, "C|H2"],
-          [0, 3.8, "C|H2"],
-          [0, 5.05, "N|H"],
-          [0, 6.3, "C"],
-          [-0.9, 7.35, "H2|N|"],
-          [0.9, 7.35, "N|H2+"]
+          [
+            0,
+            1.3,
+            "C|H2"
+          ],
+          [
+            0,
+            2.55,
+            "C|H2"
+          ],
+          [
+            0,
+            3.8,
+            "C|H2"
+          ],
+          [
+            0,
+            5.05,
+            "N|H"
+          ],
+          [
+            0,
+            6.3,
+            "C"
+          ],
+          [
+            -0.9,
+            7.35,
+            "H2|N|"
+          ],
+          [
+            0.9,
+            7.35,
+            "N|H2+"
+          ]
         ],
         "bonds": [
-          [0, 1],
-          [1, 2],
-          [2, 3],
-          [3, 4],
-          [4, 5],
-          [5, 6],
-          [5, 7, 2]
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            5,
+            7,
+            2
+          ]
         ]
       }
     },
@@ -124,16 +183,45 @@
       "note": "Säureamid von Aspartat. Ort der N-Glykosylierung.",
       "structure": {
         "atoms": [
-          [0, 1.3, "C|H2"],
-          [0, 2.55, "C"],
-          [-0.9, 3.6, "O"],
-          [0.9, 3.6, "N|H2"]
+          [
+            0,
+            1.3,
+            "C|H2"
+          ],
+          [
+            0,
+            2.55,
+            "C"
+          ],
+          [
+            -0.9,
+            3.6,
+            "O"
+          ],
+          [
+            0.9,
+            3.6,
+            "N|H2"
+          ]
         ],
         "bonds": [
-          [0, 1],
-          [1, 2],
-          [2, 3, 2],
-          [2, 4]
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3,
+            2
+          ],
+          [
+            2,
+            4
+          ]
         ]
       }
     },
@@ -148,16 +236,45 @@
       "note": "Carboxylgruppe in der Seitenkette (pKa ≈ 3,9), bei pH 7 deprotoniert.",
       "structure": {
         "atoms": [
-          [0, 1.3, "C|H2"],
-          [0, 2.55, "C"],
-          [-0.9, 3.6, "O"],
-          [0.9, 3.6, "O|−"]
+          [
+            0,
+            1.3,
+            "C|H2"
+          ],
+          [
+            0,
+            2.55,
+            "C"
+          ],
+          [
+            -0.9,
+            3.6,
+            "O"
+          ],
+          [
+            0.9,
+            3.6,
+            "O|−"
+          ]
         ],
         "bonds": [
-          [0, 1],
-          [1, 2],
-          [2, 3, 2],
-          [2, 4]
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3,
+            2
+          ],
+          [
+            2,
+            4
+          ]
         ]
       }
     },
@@ -172,12 +289,26 @@
       "note": "Thiolgruppe (–SH); zwei Cysteine bilden eine Disulfidbrücke (Cystin).",
       "structure": {
         "atoms": [
-          [0, 1.3, "C|H2"],
-          [0, 2.55, "S|H"]
+          [
+            0,
+            1.3,
+            "C|H2"
+          ],
+          [
+            0,
+            2.55,
+            "S|H"
+          ]
         ],
         "bonds": [
-          [0, 1],
-          [1, 2]
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
         ]
       }
     },
@@ -192,18 +323,54 @@
       "note": "Säureamid von Glutamat; wichtigster Stickstofftransporter im Blut.",
       "structure": {
         "atoms": [
-          [0, 1.3, "C|H2"],
-          [0, 2.55, "C|H2"],
-          [0, 3.8, "C"],
-          [-0.9, 4.85, "O"],
-          [0.9, 4.85, "N|H2"]
+          [
+            0,
+            1.3,
+            "C|H2"
+          ],
+          [
+            0,
+            2.55,
+            "C|H2"
+          ],
+          [
+            0,
+            3.8,
+            "C"
+          ],
+          [
+            -0.9,
+            4.85,
+            "O"
+          ],
+          [
+            0.9,
+            4.85,
+            "N|H2"
+          ]
         ],
         "bonds": [
-          [0, 1],
-          [1, 2],
-          [2, 3],
-          [3, 4, 2],
-          [3, 5]
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4,
+            2
+          ],
+          [
+            3,
+            5
+          ]
         ]
       }
     },
@@ -218,18 +385,54 @@
       "note": "Carboxylgruppe in der Seitenkette (pKa ≈ 4,1); erregender Neurotransmitter.",
       "structure": {
         "atoms": [
-          [0, 1.3, "C|H2"],
-          [0, 2.55, "C|H2"],
-          [0, 3.8, "C"],
-          [-0.9, 4.85, "O"],
-          [0.9, 4.85, "O|−"]
+          [
+            0,
+            1.3,
+            "C|H2"
+          ],
+          [
+            0,
+            2.55,
+            "C|H2"
+          ],
+          [
+            0,
+            3.8,
+            "C"
+          ],
+          [
+            -0.9,
+            4.85,
+            "O"
+          ],
+          [
+            0.9,
+            4.85,
+            "O|−"
+          ]
         ],
         "bonds": [
-          [0, 1],
-          [1, 2],
-          [2, 3],
-          [3, 4, 2],
-          [3, 5]
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4,
+            2
+          ],
+          [
+            3,
+            5
+          ]
         ]
       }
     },
@@ -244,10 +447,17 @@
       "note": "Seitenkette ist nur ein H-Atom: einzige nicht chirale Aminosäure.",
       "structure": {
         "atoms": [
-          [0, 1.3, "H"]
+          [
+            0,
+            1.3,
+            "H"
+          ]
         ],
         "bonds": [
-          [0, 1]
+          [
+            0,
+            1
+          ]
         ]
       }
     },
@@ -262,21 +472,72 @@
       "note": "Imidazolring (pKa ≈ 6,0); häufig im aktiven Zentrum von Enzymen. Vorstufe von Histamin.",
       "structure": {
         "atoms": [
-          [0, 1.3, "C|H2"],
-          [0.0, 2.45, ""],
-          [0.65, 2.92, ""],
-          [0.4, 3.68, "N|H"],
-          [-0.4, 3.68, ""],
-          [-0.65, 2.92, "N"]
+          [
+            0,
+            1.3,
+            "C|H2"
+          ],
+          [
+            0.0,
+            2.45,
+            ""
+          ],
+          [
+            0.65,
+            2.92,
+            ""
+          ],
+          [
+            0.4,
+            3.68,
+            "N|H"
+          ],
+          [
+            -0.4,
+            3.68,
+            ""
+          ],
+          [
+            -0.65,
+            2.92,
+            "N"
+          ]
         ],
         "bonds": [
-          [0, 1],
-          [1, 2],
-          [2, 3, "i", 0, 3.13],
-          [3, 4],
-          [4, 5],
-          [5, 6, "i", 0, 3.13],
-          [6, 2]
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3,
+            "i",
+            0,
+            3.13
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6,
+            "i",
+            0,
+            3.13
+          ],
+          [
+            6,
+            2
+          ]
         ]
       }
     },
@@ -291,16 +552,44 @@
       "note": "Verzweigtkettig (BCAA) mit zweitem Chiralitätszentrum.",
       "structure": {
         "atoms": [
-          [0, 1.3, "C|H"],
-          [-1.4, 1.3, "H3|C|"],
-          [0, 2.55, "C|H2"],
-          [0, 3.8, "C|H3"]
+          [
+            0,
+            1.3,
+            "C|H"
+          ],
+          [
+            -1.4,
+            1.3,
+            "H3|C|"
+          ],
+          [
+            0,
+            2.55,
+            "C|H2"
+          ],
+          [
+            0,
+            3.8,
+            "C|H3"
+          ]
         ],
         "bonds": [
-          [0, 1],
-          [1, 2],
-          [1, 3],
-          [3, 4]
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            4
+          ]
         ]
       }
     },
@@ -315,16 +604,44 @@
       "note": "Verzweigtkettig (BCAA); rein ketogen.",
       "structure": {
         "atoms": [
-          [0, 1.3, "C|H2"],
-          [0, 2.55, "C|H"],
-          [-0.9, 3.6, "C|H3"],
-          [0.9, 3.6, "C|H3"]
+          [
+            0,
+            1.3,
+            "C|H2"
+          ],
+          [
+            0,
+            2.55,
+            "C|H"
+          ],
+          [
+            -0.9,
+            3.6,
+            "C|H3"
+          ],
+          [
+            0.9,
+            3.6,
+            "C|H3"
+          ]
         ],
         "bonds": [
-          [0, 1],
-          [1, 2],
-          [2, 3],
-          [2, 4]
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            4
+          ]
         ]
       }
     },
@@ -339,18 +656,53 @@
       "note": "ε-Aminogruppe (pKa ≈ 10,5); rein ketogen.",
       "structure": {
         "atoms": [
-          [0, 1.3, "C|H2"],
-          [0, 2.55, "C|H2"],
-          [0, 3.8, "C|H2"],
-          [0, 5.05, "C|H2"],
-          [0, 6.3, "N|H3+"]
+          [
+            0,
+            1.3,
+            "C|H2"
+          ],
+          [
+            0,
+            2.55,
+            "C|H2"
+          ],
+          [
+            0,
+            3.8,
+            "C|H2"
+          ],
+          [
+            0,
+            5.05,
+            "C|H2"
+          ],
+          [
+            0,
+            6.3,
+            "N|H3+"
+          ]
         ],
         "bonds": [
-          [0, 1],
-          [1, 2],
-          [2, 3],
-          [3, 4],
-          [4, 5]
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ]
         ]
       }
     },
@@ -365,16 +717,44 @@
       "note": "Thioether; Start-Aminosäure der Translation (AUG). Vorstufe von S-Adenosylmethionin (SAM).",
       "structure": {
         "atoms": [
-          [0, 1.3, "C|H2"],
-          [0, 2.55, "C|H2"],
-          [0, 3.8, "S"],
-          [0, 5.05, "C|H3"]
+          [
+            0,
+            1.3,
+            "C|H2"
+          ],
+          [
+            0,
+            2.55,
+            "C|H2"
+          ],
+          [
+            0,
+            3.8,
+            "S"
+          ],
+          [
+            0,
+            5.05,
+            "C|H3"
+          ]
         ],
         "bonds": [
-          [0, 1],
-          [1, 2],
-          [2, 3],
-          [3, 4]
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
         ]
       }
     },
@@ -389,23 +769,84 @@
       "note": "Benzylrest; wird zu Tyrosin hydroxyliert (Defekt: Phenylketonurie).",
       "structure": {
         "atoms": [
-          [0, 1.3, "C|H2"],
-          [0.0, 2.45, ""],
-          [0.69, 2.85, ""],
-          [0.69, 3.65, ""],
-          [0.0, 4.05, ""],
-          [-0.69, 3.65, ""],
-          [-0.69, 2.85, ""]
+          [
+            0,
+            1.3,
+            "C|H2"
+          ],
+          [
+            0.0,
+            2.45,
+            ""
+          ],
+          [
+            0.69,
+            2.85,
+            ""
+          ],
+          [
+            0.69,
+            3.65,
+            ""
+          ],
+          [
+            0.0,
+            4.05,
+            ""
+          ],
+          [
+            -0.69,
+            3.65,
+            ""
+          ],
+          [
+            -0.69,
+            2.85,
+            ""
+          ]
         ],
         "bonds": [
-          [0, 1],
-          [1, 2],
-          [2, 3],
-          [3, 4, "i", 0, 3.25],
-          [4, 5],
-          [5, 6, "i", 0, 3.25],
-          [6, 7],
-          [7, 2, "i", 0, 3.25]
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4,
+            "i",
+            0,
+            3.25
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6,
+            "i",
+            0,
+            3.25
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            7,
+            2,
+            "i",
+            0,
+            3.25
+          ]
         ]
       }
     },
@@ -421,15 +862,39 @@
       "structure": {
         "nLabel": "H2|N|+",
         "atoms": [
-          [0, 1.3, "C|H2"],
-          [-0.88, 2.05, "C|H2"],
-          [-1.75, 1.3, "H2|C|"]
+          [
+            0,
+            1.3,
+            "C|H2"
+          ],
+          [
+            -0.88,
+            2.05,
+            "C|H2"
+          ],
+          [
+            -1.75,
+            1.3,
+            "H2|C|"
+          ]
         ],
         "bonds": [
-          [0, 1],
-          [1, 2],
-          [2, 3],
-          [3, "N"]
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            "N"
+          ]
         ]
       }
     },
@@ -444,12 +909,26 @@
       "note": "Hydroxygruppe; Ort von Phosphorylierung und im aktiven Zentrum von Serinproteasen.",
       "structure": {
         "atoms": [
-          [0, 1.3, "C|H2"],
-          [0, 2.55, "O|H"]
+          [
+            0,
+            1.3,
+            "C|H2"
+          ],
+          [
+            0,
+            2.55,
+            "O|H"
+          ]
         ],
         "bonds": [
-          [0, 1],
-          [1, 2]
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
         ]
       }
     },
@@ -464,14 +943,35 @@
       "note": "Hydroxygruppe und zweites Chiralitätszentrum.",
       "structure": {
         "atoms": [
-          [0, 1.3, "C|H"],
-          [-1.4, 1.3, "H|O|"],
-          [0, 2.55, "C|H3"]
+          [
+            0,
+            1.3,
+            "C|H"
+          ],
+          [
+            -1.4,
+            1.3,
+            "H|O|"
+          ],
+          [
+            0,
+            2.55,
+            "C|H3"
+          ]
         ],
         "bonds": [
-          [0, 1],
-          [1, 2],
-          [1, 3]
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ]
         ]
       }
     },
@@ -486,30 +986,118 @@
       "note": "Indolring; Vorstufe von Serotonin und Melatonin.",
       "structure": {
         "atoms": [
-          [0, 1.3, "C|H2"],
-          [0.45, 2.3, ""],
-          [0.92, 2.95, ""],
-          [0.45, 3.59, "N|H"],
-          [-0.31, 3.35, ""],
-          [-0.31, 2.55, ""],
-          [-1.0, 2.15, ""],
-          [-1.7, 2.55, ""],
-          [-1.7, 3.35, ""],
-          [-1.0, 3.75, ""]
+          [
+            0,
+            1.3,
+            "C|H2"
+          ],
+          [
+            0.45,
+            2.3,
+            ""
+          ],
+          [
+            0.92,
+            2.95,
+            ""
+          ],
+          [
+            0.45,
+            3.59,
+            "N|H"
+          ],
+          [
+            -0.31,
+            3.35,
+            ""
+          ],
+          [
+            -0.31,
+            2.55,
+            ""
+          ],
+          [
+            -1.0,
+            2.15,
+            ""
+          ],
+          [
+            -1.7,
+            2.55,
+            ""
+          ],
+          [
+            -1.7,
+            3.35,
+            ""
+          ],
+          [
+            -1.0,
+            3.75,
+            ""
+          ]
         ],
         "bonds": [
-          [0, 1],
-          [1, 2],
-          [2, 3, "i", 0.24, 2.95],
-          [3, 4],
-          [4, 5],
-          [5, 6],
-          [6, 2],
-          [6, 7, "i", -1.0, 2.95],
-          [7, 8],
-          [8, 9, "i", -1.0, 2.95],
-          [9, 10],
-          [10, 5, "i", -1.0, 2.95]
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3,
+            "i",
+            0.24,
+            2.95
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            6,
+            7,
+            "i",
+            -1.0,
+            2.95
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            8,
+            9,
+            "i",
+            -1.0,
+            2.95
+          ],
+          [
+            9,
+            10
+          ],
+          [
+            10,
+            5,
+            "i",
+            -1.0,
+            2.95
+          ]
         ]
       }
     },
@@ -524,25 +1112,93 @@
       "note": "Phenolische OH-Gruppe; Vorstufe von Dopamin, Noradrenalin, Adrenalin und Schilddrüsenhormonen.",
       "structure": {
         "atoms": [
-          [0, 1.3, "C|H2"],
-          [0.0, 2.45, ""],
-          [0.69, 2.85, ""],
-          [0.69, 3.65, ""],
-          [0.0, 4.05, ""],
-          [-0.69, 3.65, ""],
-          [-0.69, 2.85, ""],
-          [0, 5.1, "O|H"]
+          [
+            0,
+            1.3,
+            "C|H2"
+          ],
+          [
+            0.0,
+            2.45,
+            ""
+          ],
+          [
+            0.69,
+            2.85,
+            ""
+          ],
+          [
+            0.69,
+            3.65,
+            ""
+          ],
+          [
+            0.0,
+            4.05,
+            ""
+          ],
+          [
+            -0.69,
+            3.65,
+            ""
+          ],
+          [
+            -0.69,
+            2.85,
+            ""
+          ],
+          [
+            0,
+            5.1,
+            "O|H"
+          ]
         ],
         "bonds": [
-          [0, 1],
-          [1, 2],
-          [2, 3],
-          [3, 4, "i", 0, 3.25],
-          [4, 5],
-          [5, 6, "i", 0, 3.25],
-          [6, 7],
-          [7, 2, "i", 0, 3.25],
-          [5, 8]
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4,
+            "i",
+            0,
+            3.25
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6,
+            "i",
+            0,
+            3.25
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            7,
+            2,
+            "i",
+            0,
+            3.25
+          ],
+          [
+            5,
+            8
+          ]
         ]
       }
     },
@@ -557,14 +1213,35 @@
       "note": "Verzweigtkettig (BCAA); Isopropylrest.",
       "structure": {
         "atoms": [
-          [0, 1.3, "C|H"],
-          [-0.9, 2.35, "C|H3"],
-          [0.9, 2.35, "C|H3"]
+          [
+            0,
+            1.3,
+            "C|H"
+          ],
+          [
+            -0.9,
+            2.35,
+            "C|H3"
+          ],
+          [
+            0.9,
+            2.35,
+            "C|H3"
+          ]
         ],
         "bonds": [
-          [0, 1],
-          [1, 2],
-          [1, 3]
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ]
         ]
       }
     }
@@ -572,31 +1249,56 @@
   "questions": [
     {
       "prompt": "Welche Aminosäure ist nicht chiral?",
-      "options": ["Glycin", "Alanin", "Prolin", "Serin"],
+      "options": [
+        "Glycin",
+        "Alanin",
+        "Prolin",
+        "Serin"
+      ],
       "answer": "Glycin",
       "explanation": "Glycin trägt als Seitenkette nur ein H-Atom, das α-C-Atom hat also zwei gleiche Substituenten."
     },
     {
       "prompt": "Welche zwei Aminosäuren können über ihre Seitenketten eine Disulfidbrücke bilden?",
-      "options": ["Cystein + Cystein", "Serin + Cystein", "Methionin + Cystein", "Methionin + Methionin"],
+      "options": [
+        "Cystein + Cystein",
+        "Serin + Cystein",
+        "Methionin + Cystein",
+        "Methionin + Methionin"
+      ],
       "answer": "Cystein + Cystein",
       "explanation": "Nur die freie Thiolgruppe von Cystein lässt sich zur Disulfidbrücke oxidieren. Methionin ist ein Thioether ohne freies –SH."
     },
     {
       "prompt": "Welche Aminosäuren sind verzweigtkettig (BCAA)?",
-      "options": ["Valin, Leucin, Isoleucin", "Alanin, Glycin, Prolin", "Phenylalanin, Tyrosin, Tryptophan", "Serin, Threonin, Cystein"],
+      "options": [
+        "Valin, Leucin, Isoleucin",
+        "Alanin, Glycin, Prolin",
+        "Phenylalanin, Tyrosin, Tryptophan",
+        "Serin, Threonin, Cystein"
+      ],
       "answer": "Valin, Leucin, Isoleucin",
       "explanation": "Valin, Leucin und Isoleucin haben verzweigte aliphatische Seitenketten und sind alle essentiell."
     },
     {
       "prompt": "Welche Seitenkette hat einen pKa-Wert nahe dem physiologischen pH?",
-      "options": ["Histidin", "Lysin", "Arginin", "Glutamat"],
+      "options": [
+        "Histidin",
+        "Lysin",
+        "Arginin",
+        "Glutamat"
+      ],
       "answer": "Histidin",
       "explanation": "Der Imidazolring von Histidin hat einen pKa um 6,0 und kann daher bei pH 7 leicht Protonen aufnehmen und abgeben."
     },
     {
       "prompt": "Welche Aminosäure ist die Vorstufe von Serotonin?",
-      "options": ["Tryptophan", "Tyrosin", "Phenylalanin", "Histidin"],
+      "options": [
+        "Tryptophan",
+        "Tyrosin",
+        "Phenylalanin",
+        "Histidin"
+      ],
       "answer": "Tryptophan",
       "explanation": "Tryptophan → 5-Hydroxytryptophan → Serotonin. Tyrosin ist die Vorstufe der Catecholamine, Histidin die von Histamin."
     }
@@ -660,15 +1362,177 @@
       "sets": [
         {
           "prompt": "Ordne nach steigender Molmasse (leichteste zuerst).",
-          "steps": ["Glycin", "Alanin", "Serin", "Cystein", "Phenylalanin", "Tryptophan"],
+          "steps": [
+            "Glycin",
+            "Alanin",
+            "Serin",
+            "Cystein",
+            "Phenylalanin",
+            "Tryptophan"
+          ],
           "explanation": "Gly 75 · Ala 89 · Ser 105 · Cys 121 · Phe 165 · Trp 204 g/mol"
         },
         {
           "prompt": "Ordne nach steigendem isoelektrischen Punkt (pI).",
-          "steps": ["Asparaginsäure", "Glutaminsäure", "Glycin", "Histidin", "Lysin", "Arginin"],
+          "steps": [
+            "Asparaginsäure",
+            "Glutaminsäure",
+            "Glycin",
+            "Histidin",
+            "Lysin",
+            "Arginin"
+          ],
           "explanation": "pI ungefähr: Asp 2,8 · Glu 3,2 · Gly 6,0 · His 7,6 · Lys 9,7 · Arg 10,8. Saure Seitenketten senken, basische erhöhen den pI."
         }
       ]
+    },
+    {
+      "id": "t-tf",
+      "label": "Richtig oder falsch?",
+      "type": "truefalse",
+      "count": 4,
+      "n": 5,
+      "statements": [
+        {
+          "s": "Alle proteinogenen Aminosäuren außer Glycin sind chiral.",
+          "a": true,
+          "why": "Glycin hat am α-C zwei H-Atome und damit kein Stereozentrum."
+        },
+        {
+          "s": "In menschlichen Proteinen kommen fast nur D-Aminosäuren vor.",
+          "a": false,
+          "why": "Proteine werden aus L-Aminosäuren aufgebaut."
+        },
+        {
+          "s": "Prolin ist eine sekundäre Aminosäure, weil seine Seitenkette mit der Aminogruppe einen Ring bildet.",
+          "a": true,
+          "why": "Der Pyrrolidinring macht Prolin starr, es unterbricht oft α-Helices."
+        },
+        {
+          "s": "Zwei Cysteine können eine Disulfidbrücke bilden.",
+          "a": true,
+          "why": "Durch Oxidation zweier SH-Gruppen entsteht Cystin (–S–S–)."
+        },
+        {
+          "s": "Am isoelektrischen Punkt trägt eine Aminosäure überhaupt keine Ladungen.",
+          "a": false,
+          "why": "Sie liegt als Zwitterion vor: Die Ladungen gleichen sich nur aus, die Nettoladung ist 0."
+        },
+        {
+          "s": "Lysin, Arginin und Histidin haben basische Seitenketten.",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "Aspartat und Glutamat sind bei pH 7 überwiegend negativ geladen.",
+          "a": true,
+          "why": "Ihre Seitenketten-pKa (ca. 3,7 und 4,3) liegen weit unter 7."
+        },
+        {
+          "s": "Um die Peptidbindung kann sich das Molekül frei drehen.",
+          "a": false,
+          "why": "Wegen der Mesomerie hat die C–N-Bindung teilweise Doppelbindungscharakter und ist planar."
+        },
+        {
+          "s": "Methionin und Cystein enthalten Schwefel.",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "Serin enthält Schwefel in der Seitenkette.",
+          "a": false,
+          "why": "Serin hat eine OH-Gruppe. Das schwefelhaltige Gegenstück ist Cystein."
+        },
+        {
+          "s": "Tyrosin kann der Körper aus Phenylalanin herstellen.",
+          "a": true,
+          "why": "Die Phenylalanin-Hydroxylase hydroxyliert Phe zu Tyr."
+        },
+        {
+          "s": "Bei Phenylketonurie ist der Abbau von Tyrosin zu Phenylalanin gestört.",
+          "a": false,
+          "why": "Gestört ist die Umwandlung Phenylalanin → Tyrosin (Phenylalanin-Hydroxylase)."
+        },
+        {
+          "s": "Tryptophan und Tyrosin absorbieren UV-Licht bei 280 nm.",
+          "a": true,
+          "why": "Darauf beruht die Proteinbestimmung mit A₂₈₀."
+        },
+        {
+          "s": "Peptidsequenzen schreibt man vom C-Terminus zum N-Terminus.",
+          "a": false,
+          "why": "Man schreibt vom N-Terminus (links) zum C-Terminus (rechts)."
+        },
+        {
+          "s": "Glutamin und Asparagin haben eine Amidgruppe in der Seitenkette.",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "Bei pH 1 liegt Glycin überwiegend als Kation vor.",
+          "a": true,
+          "why": "Bei pH 1 sind Amino- und Carboxylgruppe protoniert: H₃N⁺–CH₂–COOH."
+        }
+      ]
+    },
+    {
+      "id": "t-cloze",
+      "label": "Lückentexte",
+      "type": "cloze",
+      "sets": [
+        {
+          "text": "In neutraler Lösung liegen Aminosäuren als [[Zwitterion]] vor: Die Aminogruppe ist [[protoniert]], die Carboxylgruppe ist [[deprotoniert]].",
+          "distractors": [
+            "Radikal",
+            "oxidiert"
+          ]
+        },
+        {
+          "text": "Zwei Aminosäuren verknüpfen sich unter Abspaltung von [[Wasser]]. Diese Reaktion heißt [[Kondensation]], die entstehende Bindung ist eine [[Peptidbindung]].",
+          "distractors": [
+            "Kohlendioxid",
+            "Hydrolyse",
+            "Disulfidbrücke"
+          ]
+        },
+        {
+          "text": "Essentielle Aminosäuren kann der Mensch [[nicht selbst herstellen]]. Sie müssen mit der [[Nahrung]] aufgenommen werden. Ein Beispiel ist [[Lysin]].",
+          "distractors": [
+            "selbst herstellen",
+            "Alanin",
+            "Atemluft"
+          ]
+        },
+        {
+          "text": "Die Primärstruktur eines Proteins ist seine [[Aminosäuresequenz]]. α-Helix und β-Faltblatt gehören zur [[Sekundärstruktur]] und werden durch [[Wasserstoffbrücken]] im Rückgrat stabilisiert.",
+          "distractors": [
+            "Tertiärstruktur",
+            "Disulfidbrücken",
+            "Quartärstruktur"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t-three-one",
+      "label": "Dreibuchstaben- → Einbuchstabencode",
+      "type": "seq",
+      "generator": "threeToOne",
+      "count": 4
+    },
+    {
+      "id": "t-one-three",
+      "label": "Einbuchstaben- → Dreibuchstabencode",
+      "type": "seq",
+      "generator": "oneToThree",
+      "count": 3
+    },
+    {
+      "id": "t-pi",
+      "label": "Isoelektrischen Punkt berechnen",
+      "type": "calc",
+      "generator": "isoelectric",
+      "count": 4
     }
   ],
   "animations": [

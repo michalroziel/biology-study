@@ -35,16 +35,16 @@
   // ===================================================================
   A.pcr = function (box, opts) {
     const PHASES = [
-      { key: "denat", name: "Denaturierung", temp: 95, text: "Bei ca. 95 °C lösen sich die Wasserstoffbrücken: Der DNA-Doppelstrang trennt sich in zwei Einzelstränge." },
+      { key: "denat", name: "Denaturierung", temp: 95, text: "Bei ca. 95 °C lösen sich die Wasserstoffbrücken zwischen den Basen: Der DNA-Doppelstrang trennt sich in zwei Einzelstränge." },
       { key: "anneal", name: "Annealing (Primer-Anlagerung)", temp: 55, text: "Bei ca. 50–65 °C lagern sich die beiden Primer komplementär an das 3′-Ende ihres Einzelstrangs an." },
-      { key: "elong", name: "Elongation", temp: 72, text: "Bei 72 °C verlängert die hitzestabile Taq-Polymerase die Primer in 5′→3′-Richtung mit dNTPs." }
+      { key: "elong", name: "Elongation", temp: 72, text: "Bei 72 °C verlängert die hitzestabile Taq-Polymerase die Primer in 5′→3′-Richtung. Freie dNTPs liefern die Bausteine." }
     ];
     const DUR = opts.phaseMs || 2600;
     const MAXC = opts.maxCycles || 30;
-    const st = { cycle: 0, phase: -1, t: 1 }; // phase -1 = Ausgangszustand
+    const st = { cycle: 0, phase: -1, t: 1, clock: 0 };
 
     box.innerHTML = `
-      <div class="anim-stage"><svg viewBox="0 0 600 300" id="pcr-svg"></svg></div>
+      <div class="anim-stage"><svg viewBox="0 0 600 330" id="pcr-svg"></svg></div>
       <div class="anim-controls">
         <button class="btn" id="pcr-play">▶ Start</button>
         <button class="btn secondary" id="pcr-step">Nächster Schritt</button>
@@ -63,82 +63,125 @@
     const svg = box.querySelector("#pcr-svg");
     const $ = (id) => box.querySelector(id);
 
-    const X0 = 100, X1 = 500, PL = 60; // Strang von X0 bis X1, Primerlänge PL
-    const line = (x1, y1, x2, y2, cls, extra = "") => `<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${extra}/>`;
-    const rungs = (xa, xb, y1, y2, op) => {
-      let s = "";
-      for (let x = xa + 6; x < xb - 2; x += 14) s += line(x, y1, x, y2, "rung", `opacity="${op}"`);
-      return s;
-    };
-    const label = (x, y, t, anchor = "middle") => `<text x="${x}" y="${y}" font-size="12" fill="#555" text-anchor="${anchor}">${t}</text>`;
+    const BASE_COL = { A: "#e03131", T: "#f59f00", G: "#2f9e44", C: "#1c7ed6" };
+    const COMP = { A: "T", T: "A", G: "C", C: "G" };
+    const SEQ = "ATGCGTACCTAGGCTTACGATCGGATCAGT";
+    const X0 = 80, STEP = 14, N = SEQ.length, X1 = X0 + (N - 1) * STEP, PN = 5; // Primer: 5 Basen
+    const xb = (k) => X0 + k * STEP;
+    const temps = PHASES.map((p) => p.temp);
+
+    // dNTPs schweben im Hintergrund
+    const dntps = Array.from({ length: 22 }, (_, k) => ({ x: (k * 97) % 520 + 40, y: (k * 53) % 150 + 20, b: "ATGC"[k % 4], s: 0.6 + ((k * 37) % 10) / 12, ph: k }));
+
+    function strand(y, dir, k0, k1, colFn, op = 1, cls = "") {
+      // Rückgrat plus Basen-Stäbchen (dir = +1: Stäbchen nach unten)
+      if (k1 < k0) return "";
+      let s = `<g opacity="${op}" class="${cls}">`;
+      for (let k = Math.ceil(k0); k <= Math.floor(k1); k++) {
+        const b = colFn(k);
+        s += `<line x1="${xb(k)}" y1="${y}" x2="${xb(k)}" y2="${y + dir * 12}" stroke="${BASE_COL[b]}" stroke-width="5" stroke-linecap="round"/>`;
+      }
+      return s + "</g>";
+    }
+    const backbone = (y, xa, xc, col, w = 6, op = 1) => `<line x1="${xa}" y1="${y}" x2="${xc}" y2="${y}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/>`;
+    const txt = (x, y, t, extra = "") => `<text x="${x}" y="${y}" font-size="12" fill="#5c6478" ${extra}>${t}</text>`;
+
+    function curTemp() {
+      if (st.phase < 0) return 25;
+      const prev = st.phase === 0 ? (st.cycle <= 1 ? 25 : temps[2]) : temps[st.phase - 1];
+      return lerp(prev, temps[st.phase], ease(Math.min(1, st.t * 3)));
+    }
 
     function draw() {
       const { phase, t } = st;
-      const k = phase === -1 ? 0 : 1; // getrennt?
-      const sep = phase === 0 ? t : k;
-      const yTop = 92 - 40 * sep, yBot = 108 + 40 * sep;
-      let s = `<defs><marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker></defs>`;
-      s += `<style>
-        .tpl1{stroke:#1c64c4;stroke-width:5;stroke-linecap:round}
-        .tpl2{stroke:#c4321c;stroke-width:5;stroke-linecap:round}
-        .pF{stroke:#2b9348;stroke-width:5;stroke-linecap:round}
-        .pR{stroke:#e8890c;stroke-width:5;stroke-linecap:round}
-        .rung{stroke:#9aa;stroke-width:1.5}
-        .axis{stroke:#999;stroke-width:1}
-      </style>`;
-      // Rungs (Basenpaare) zwischen den Templates, solange gepaart
-      if (phase <= 0) s += rungs(X0, X1, yTop + 3, yBot - 3, phase === -1 ? 1 : 1 - t);
-      s += line(X0, yTop, X1, yTop, "tpl1") + line(X0, yBot, X1, yBot, "tpl2");
-      s += label(X0 - 14, yTop + 4, "5′", "end") + label(X1 + 14, yTop + 4, "3′", "start");
-      s += label(X0 - 14, yBot + 4, "3′", "end") + label(X1 + 14, yBot + 4, "5′", "start");
+      const e = ease(t);
+      const T = curTemp();
+      const hot = Math.max(0, Math.min(1, (T - 55) / 40));
+      const sep = phase === -1 ? 0 : phase === 0 ? e : 1;
+      const yTop = 96 - 46 * sep, yBot = 124 + 46 * sep;
 
-      if (phase >= 1) {
-        const a = phase === 1 ? t : 1;
-        const yF = yBot - 12 + (1 - a) * 40, yR = yTop + 12 - (1 - a) * 40;
-        // Vorwärtsprimer am 3′-Ende des unteren Strangs (links), Rückwärtsprimer am 3′-Ende des oberen (rechts)
-        let grow = phase === 2 ? t : 0;
-        const fEnd = X0 + PL + (X1 - X0 - PL) * grow;
-        const rEnd = X1 - PL - (X1 - X0 - PL) * grow;
-        if (phase === 2) {
-          s += rungs(X0, fEnd, yF + 3, yBot - 3, 1) + rungs(rEnd, X1, yTop + 3, yR - 3, 1);
-        }
-        s += line(X0, yF, fEnd, yF, "pF", `opacity="${a}"`) + line(rEnd, yR, X1, yR, "pR", `opacity="${a}"`);
-        if (phase === 1) {
-          s += label(X0 + PL / 2, yF + 22, "Primer (vorwärts)") + label(X1 - PL / 2, yR - 14, "Primer (rückwärts)");
-        }
-        if (phase === 2 && t < 1) {
-          s += `<ellipse cx="${fEnd}" cy="${yF}" rx="16" ry="11" fill="#7b61c4" opacity="0.85"/>` + `<text x="${fEnd}" y="${yF + 4}" font-size="10" fill="#fff" text-anchor="middle">Taq</text>`;
-          s += `<ellipse cx="${rEnd}" cy="${yR}" rx="16" ry="11" fill="#7b61c4" opacity="0.85"/>` + `<text x="${rEnd}" y="${yR + 4}" font-size="10" fill="#fff" text-anchor="middle">Taq</text>`;
-          s += line(fEnd + 22, yF, fEnd + 40, yF, "axis", 'marker-end="url(#arr)"') + line(rEnd - 22, yR, rEnd - 40, yR, "axis", 'marker-end="url(#arr)"');
-        }
-        if (phase === 2 && t >= 1) s += label(300, 186, "Aus einem Doppelstrang sind zwei geworden.");
-      } else if (phase === -1) {
-        s += label(300, 150, "Doppelsträngige Ausgangs-DNA (Template)");
+      let s = `<defs>
+        <filter id="pcr-soft" x="-5%" y="-50%" width="110%" height="200%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-opacity="0.25"/></filter>
+        <radialGradient id="pcr-taq" cx="35%" cy="35%"><stop offset="0" stop-color="#b197fc"/><stop offset="1" stop-color="#6741d9"/></radialGradient>
+        <linearGradient id="pcr-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb(${Math.round(lerp(228, 255, hot))},${Math.round(lerp(240, 236, hot))},${Math.round(lerp(255, 230, hot))})"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+        <linearGradient id="pcr-merc" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#4dabf7"/><stop offset="0.5" stop-color="#ffa94d"/><stop offset="1" stop-color="#f03e3e"/></linearGradient>
+        <marker id="pcr-arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6741d9"/></marker>
+      </defs>`;
+      s += `<rect x="0" y="0" width="600" height="215" rx="10" fill="url(#pcr-bg)"/>`;
+      // dNTPs
+      dntps.forEach((d) => {
+        const x = 30 + ((d.x + st.clock * 0.012 * d.s) % 470), y = d.y + Math.sin(st.clock / 700 + d.ph) * 6 + 0;
+        s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="${BASE_COL[d.b]}" opacity="0.28"/>`;
+      });
+      // Hitze-Wellen bei Denaturierung
+      if (hot > 0.6) for (let k = 0; k < 4; k++) {
+        const x = 130 + k * 100, y = 200 - ((st.clock / 18 + k * 40) % 60);
+        s += `<path d="M${x},${y} q4,-6 0,-12 t0,-12" fill="none" stroke="#ff8787" stroke-width="2" stroke-linecap="round" opacity="${(hot - 0.6) * 1.6 * (1 - ((st.clock / 18 + k * 40) % 60) / 60)}"/>`;
       }
 
-      // Temperaturkurve eines Zyklus
-      const gx0 = 70, gx1 = 560, gy = (T) => 290 - (T - 40) * 1.2;
-      const seg = (gx1 - gx0) / 3;
-      let pts = [];
-      PHASES.forEach((p, i) => { pts.push([gx0 + i * seg, gy(p.temp)], [gx0 + (i + 1) * seg, gy(p.temp)]); });
-      s += line(gx0, 290, gx1, 290, "axis") + line(gx0, 290, gx0, 205, "axis");
-      s += `<polyline points="${pts.map((p) => p.join(",")).join(" ")}" fill="none" stroke="#c4321c" stroke-width="2"/>`;
-      PHASES.forEach((p, i) => { s += label(gx0 + (i + 0.5) * seg, gy(p.temp) - 6, `${p.temp} °C`); });
-      s += label(gx0 - 6, 212, "T", "end");
+      // Template-Stränge: oben 5′→3′ (blau), unten 3′→5′ (rot)
+      s += strand(yTop, 1, 0, N - 1, (k) => SEQ[k]) + backbone(yTop, X0, X1, "#1c64c4");
+      s += strand(yBot, -1, 0, N - 1, (k) => COMP[SEQ[k]]) + backbone(yBot, X0, X1, "#c92a2a");
+      s += txt(X0 - 22, yTop + 4, "5′", 'text-anchor="end" font-weight="700"') + txt(X1 + 22, yTop + 4, "3′", 'font-weight="700"');
+      s += txt(X0 - 22, yBot + 4, "3′", 'text-anchor="end" font-weight="700"') + txt(X1 + 22, yBot + 4, "5′", 'font-weight="700"');
+
+      if (phase >= 1) {
+        const a = phase === 1 ? e : 1;
+        const yF = yBot - 26 - (1 - a) * 50, yR = yTop + 26 + (1 - a) * 50;
+        const grow = phase === 2 ? Math.min(1, t * 1.08) : 0;
+        const fEnd = (PN - 1) + (N - PN) * grow;      // Index der letzten Base des neuen Strangs (vorwärts)
+        const rEnd = (N - PN) - (N - PN) * grow;       // rückwärts
+        // Vorwärtsprimer (grün) an den unteren Strang, wächst nach rechts
+        s += strand(yF, 1, 0, Math.floor(fEnd), (k) => SEQ[k], a);
+        s += backbone(yF, xb(0), xb(PN - 1), "#2b8a3e", 6, a);
+        if (fEnd > PN - 1) s += backbone(yF, xb(PN - 1), xb(Math.floor(fEnd)), "#4dabf7", 6, 1);
+        // Rückwärtsprimer (orange) an den oberen Strang, wächst nach links
+        s += strand(yR, -1, Math.ceil(rEnd), N - 1, (k) => COMP[SEQ[k]], a);
+        s += backbone(yR, xb(N - PN), xb(N - 1), "#e8590c", 6, a);
+        if (rEnd < N - PN) s += backbone(yR, xb(Math.ceil(rEnd)), xb(N - PN), "#ff8787", 6, 1);
+        if (phase === 1) {
+          s += txt(xb(2), yF - 22, "Primer", `text-anchor="middle" font-weight="700" fill="#2b8a3e" opacity="${a}"`);
+          s += txt(xb(N - 3), yR + 32, "Primer", `text-anchor="middle" font-weight="700" fill="#e8590c" opacity="${a}"`);
+        }
+        if (phase === 2 && grow < 1) {
+          const taq = (x, y, dir) => `<g filter="url(#pcr-soft)"><ellipse cx="${x}" cy="${y}" rx="22" ry="16" fill="url(#pcr-taq)"/><text x="${x}" y="${y + 4}" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">Taq</text></g><line x1="${x + dir * 26}" y1="${y}" x2="${x + dir * 44}" y2="${y}" stroke="#6741d9" stroke-width="2" marker-end="url(#pcr-arr)"/>`;
+          s += taq(xb(fEnd) + 10, yF - 2, 1) + taq(xb(rEnd) - 10, yR + 2, -1);
+        }
+        if (phase === 2 && t >= 1) s += `<text x="300" y="${yBot + 34}" font-size="13" font-weight="700" fill="#2b8a3e" text-anchor="middle">✓ Aus einem Doppelstrang sind zwei geworden</text>`;
+      } else if (phase === -1) {
+        s += `<text x="300" y="178" font-size="13" fill="#5c6478" text-anchor="middle">Doppelsträngige Ausgangs-DNA (Template), A–T und G–C gepaart</text>`;
+      }
+
+      // Thermometer
+      const tx = 566, tTop = 40, tBot = 186, lvl = tBot - ((T - 20) / 80) * (tBot - tTop);
+      s += `<rect x="${tx - 7}" y="${tTop - 6}" width="14" height="${tBot - tTop + 6}" rx="7" fill="#fff" stroke="#adb5bd" stroke-width="1.5"/>`;
+      s += `<rect x="${tx - 4}" y="${lvl}" width="8" height="${tBot - lvl}" rx="4" fill="url(#pcr-merc)"/>`;
+      s += `<circle cx="${tx}" cy="${tBot + 8}" r="11" fill="${T > 80 ? "#f03e3e" : T > 62 ? "#ff922b" : "#4dabf7"}" stroke="#adb5bd" stroke-width="1.5"/>`;
+      s += `<text x="${tx}" y="${tTop - 12}" font-size="12" font-weight="700" fill="#343a40" text-anchor="middle">${Math.round(T)} °C</text>`;
+
+      // Temperaturprofil eines Zyklus mit Rampen
+      const gx0 = 70, gx1 = 560, gy = (v) => 312 - (v - 40) * 1.25;
+      const seg = (gx1 - gx0) / 3, ramp = 14;
+      let d = `M${gx0},${gy(temps[2])}`;
+      PHASES.forEach((p, i) => { d += ` L${gx0 + i * seg + ramp},${gy(p.temp)} L${gx0 + (i + 1) * seg},${gy(p.temp)}`; });
+      s += `<path d="${d} L${gx1},312 L${gx0},312 Z" fill="#ffe3e3" opacity="0.55"/>`;
+      s += `<path d="${d}" fill="none" stroke="#e03131" stroke-width="2.5" stroke-linejoin="round"/>`;
+      s += `<line x1="${gx0}" y1="312" x2="${gx1}" y2="312" stroke="#adb5bd"/>`;
+      PHASES.forEach((p, i) => {
+        const on = i === phase;
+        s += `<text x="${gx0 + (i + 0.5) * seg}" y="${gy(p.temp) - 7}" font-size="12" text-anchor="middle" fill="${on ? "#c92a2a" : "#868e96"}" font-weight="${on ? 700 : 400}">${p.name.split(" ")[0]} · ${p.temp} °C</text>`;
+      });
       if (phase >= 0) {
         const cx = gx0 + (phase + t) * seg;
-        s += `<circle cx="${cx}" cy="${gy(PHASES[phase].temp)}" r="6" fill="#1c64c4"/>`;
+        s += `<circle cx="${cx}" cy="${gy(T)}" r="9" fill="#1c64c4" opacity="0.2"/><circle cx="${cx}" cy="${gy(T)}" r="5.5" fill="#1c64c4" stroke="#fff" stroke-width="2"/>`;
       }
       svg.innerHTML = s;
 
-      // Infobereich
       const p = PHASES[phase];
-      $("#pcr-step-name").textContent = phase === -1 ? "Start" : `${p.name}`;
-      $("#pcr-text").textContent = phase === -1
-        ? "Ein Zyklus besteht aus drei Temperaturschritten. Starte die Animation oder gehe schrittweise vor."
-        : p.text;
+      $("#pcr-step-name").textContent = phase === -1 ? "Start" : p.name;
+      $("#pcr-text").textContent = phase === -1 ? "Ein Zyklus besteht aus drei Temperaturschritten. Starte die Animation oder gehe schrittweise vor." : p.text;
       $("#pcr-cycle").textContent = st.cycle;
-      $("#pcr-temp").textContent = phase === -1 ? "–" : `${p.temp} °C`;
+      $("#pcr-temp").textContent = phase === -1 ? "–" : `${Math.round(T)} °C`;
       const done = phase === 2 && t >= 1 ? st.cycle : st.cycle - 1;
       const copies = Math.pow(2, Math.max(0, done));
       $("#pcr-copies").textContent = copies >= 1e6 ? `≈ ${fmt(Math.round(copies / 1e6))} Mio.` : fmt(copies);
@@ -148,43 +191,43 @@
       if (st.phase === 2 || st.phase === -1) {
         if (st.cycle >= MAXC) { anim.pause(); setPlayLabel(); return false; }
         st.cycle += 1; st.phase = 0;
-      } else {
-        st.phase += 1;
-      }
+      } else st.phase += 1;
       st.t = 0;
       return true;
     }
 
     const anim = loop((dt) => {
+      st.clock += dt;
       st.t += dt / DUR;
       if (st.t >= 1) {
         st.t = 1;
-        draw();
-        // kurze Pause am Ende jedes Schritts, dann weiter
         st.hold = (st.hold || 0) + dt;
-        if (st.hold < 500) return;
-        st.hold = 0;
-        if (!advancePhase()) return;
+        if (st.hold >= 500) { st.hold = 0; advancePhase(); }
       }
       draw();
     });
+    // Hintergrund (dNTPs, Wärme) bewegt sich auch, wenn pausiert
+    const idle = loop((dt) => { if (!anim.running) { st.clock += dt; draw(); } });
+    if (!prefersReduced) idle.play();
 
     const setPlayLabel = () => { $("#pcr-play").textContent = anim.running ? "⏸ Pause" : "▶ Start"; };
     $("#pcr-play").addEventListener("click", () => { anim.running ? anim.pause() : anim.play(); setPlayLabel(); });
+    let one = null;
     $("#pcr-step").addEventListener("click", () => {
       anim.pause(); setPlayLabel();
+      if (one) one.pause();
       if (st.t < 1) st.t = 1; else advancePhase();
       if (prefersReduced) st.t = 1;
       draw();
-      if (st.t < 1) { // Schritt einmal abspielen
-        const one = loop((dt) => { st.t = Math.min(1, st.t + dt / DUR); draw(); if (st.t >= 1) one.pause(); });
+      if (st.t < 1) {
+        one = loop((dt) => { st.t = Math.min(1, st.t + dt / DUR); if (st.t >= 1) one.pause(); });
         one.play();
       }
     });
-    $("#pcr-reset").addEventListener("click", () => { anim.pause(); Object.assign(st, { cycle: 0, phase: -1, t: 1, hold: 0 }); setPlayLabel(); draw(); });
+    $("#pcr-reset").addEventListener("click", () => { anim.pause(); if (one) one.pause(); Object.assign(st, { cycle: 0, phase: -1, t: 1, hold: 0 }); setPlayLabel(); draw(); });
     $("#pcr-speed").addEventListener("change", (e) => { anim.speed = Number(e.target.value); });
     draw();
-    return () => anim.pause();
+    return () => { anim.pause(); idle.pause(); if (one) one.pause(); };
   };
 
   // ===================================================================
@@ -196,10 +239,12 @@
     let pct = opts.defaultPercent || percents[0];
     const lanes = opts.lanes || [];
     const RUN_MS = opts.runMs || 9000;
-    let t = 0, stained = true, revealed = false;
+    const LOAD_MS = 600 * Math.max(1, lanes.length);
+    let t = 0, stained = true, revealed = false, load = prefersReduced ? 1 : 0, clock = 0;
+    const dark = opts.mode === "agarose";
 
     box.innerHTML = `
-      <div class="anim-stage"><svg viewBox="0 0 600 400" id="gel-svg"></svg></div>
+      <div class="anim-stage"><svg viewBox="0 0 600 410" id="gel-svg"></svg></div>
       <div class="anim-controls">
         <button class="btn" id="gel-play">▶ Strom an</button>
         <button class="btn secondary" id="gel-reset">Neu beladen</button>
@@ -221,45 +266,73 @@
       return Math.max(0.02, Math.min(1, squash(x)));
     }
 
-    const GX0 = 110, GX1 = 520, GY0 = 50, GY1 = 370, WELL = 62, TRAVEL = 285;
+    const GX0 = 110, GX1 = 520, GY0 = 58, GY1 = 372, WELL = 72, TRAVEL = 280;
     const laneW = (GX1 - GX0) / Math.max(1, lanes.length);
     const laneX = (i) => GX0 + laneW * (i + 0.5);
+    const bandCol = dark ? [255, 170, 60] : [30, 60, 160];
+    const running = () => anim.running;
 
     function draw() {
-      const dark = opts.mode === "agarose";
-      let s = `<rect x="${GX0}" y="${GY0}" width="${GX1 - GX0}" height="${GY1 - GY0}" rx="6" fill="${dark ? "#1d2633" : "#eef2f7"}" stroke="#8892a0"/>`;
-      // Elektroden
-      s += `<text x="${(GX0 + GX1) / 2}" y="30" font-size="15" text-anchor="middle" fill="#333">− Kathode</text>`;
-      s += `<text x="${(GX0 + GX1) / 2}" y="392" font-size="15" text-anchor="middle" fill="#c4321c">+ Anode</text>`;
-      s += `<line x1="560" y1="80" x2="560" y2="340" stroke="#888" stroke-width="2" marker-end="url(#ga)"/>`;
-      s += `<text x="572" y="215" font-size="12" fill="#666" transform="rotate(90 572 215)" text-anchor="middle">Laufrichtung</text>`;
-      s += `<defs><marker id="ga" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker></defs>`;
+      const w = laneW * 0.62;
+      let s = `<defs>
+        <filter id="gel-glow" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="${dark ? 2.6 : 0.9}" result="b"/><feMerge><feMergeNode in="b"/>${dark ? '<feMergeNode in="b"/>' : ""}<feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <linearGradient id="gel-band" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.35"/><stop offset="0.15" stop-color="#fff" stop-opacity="1"/><stop offset="0.85" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0.35"/></linearGradient>
+        <mask id="gel-bandmask" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#gel-band)"/></mask>
+        <linearGradient id="gel-body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${dark ? "#26324a" : "#f4f7fb"}"/><stop offset="1" stop-color="${dark ? "#141b28" : "#e3e9f1"}"/></linearGradient>
+        <linearGradient id="gel-dye" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c7cfa" stop-opacity="0"/><stop offset="1" stop-color="#5c7cfa" stop-opacity="0.75"/></linearGradient>
+        <marker id="ga" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker>
+      </defs>`;
+      // Puffertank und Elektroden
+      s += `<rect x="${GX0 - 16}" y="${GY0 - 30}" width="${GX1 - GX0 + 32}" height="${GY1 - GY0 + 60}" rx="14" fill="#e7f5ff" stroke="#a5d8ff"/>`;
+      s += `<rect x="${GX0}" y="${GY0 - 22}" width="${GX1 - GX0}" height="6" rx="3" fill="#343a40"/><text x="${GX0 - 22}" y="${GY0 - 14}" font-size="15" font-weight="700" text-anchor="end" fill="#343a40">− Kathode</text>`;
+      s += `<rect x="${GX0}" y="${GY1 + 16}" width="${GX1 - GX0}" height="6" rx="3" fill="#e03131"/><text x="${GX0 - 22}" y="${GY1 + 24}" font-size="15" font-weight="700" text-anchor="end" fill="#c92a2a">+ Anode</text>`;
+      if (running()) for (let k = 0; k < 14; k++) {
+        const ph = (clock / 900 + k * 0.37) % 1;
+        const bx = GX0 + 12 + ((k * 61) % (GX1 - GX0 - 24));
+        s += `<circle cx="${bx}" cy="${GY0 - 22 - ph * 16}" r="${1.4 + (k % 3) * 0.6}" fill="none" stroke="#868e96" opacity="${1 - ph}"/>`;
+        s += `<circle cx="${bx + 7}" cy="${GY1 + 16 - ph * 14}" r="${1 + (k % 2) * 0.7}" fill="none" stroke="#fa5252" opacity="${(1 - ph) * 0.8}"/>`;
+      }
+      // Gel
+      s += `<rect x="${GX0}" y="${GY0}" width="${GX1 - GX0}" height="${GY1 - GY0}" rx="6" fill="url(#gel-body)" stroke="#8892a0"/>`;
+      s += `<rect x="${GX0 + 6}" y="${GY0 + 4}" width="${GX1 - GX0 - 12}" height="18" rx="6" fill="#fff" opacity="${dark ? 0.04 : 0.5}"/>`;
+      s += `<line x1="560" y1="90" x2="560" y2="340" stroke="#868e96" stroke-width="2" marker-end="url(#ga)"/>`;
+      s += `<text x="574" y="215" font-size="12" fill="#666" transform="rotate(90 574 215)" text-anchor="middle">Laufrichtung</text>`;
+
       let lastLabelY = -Infinity;
       lanes.forEach((lane, i) => {
-        const x = laneX(i), w = laneW * 0.62;
-        s += `<rect x="${x - w / 2}" y="${WELL - 8}" width="${w}" height="8" fill="${dark ? "#0b1018" : "#c9d1dc"}" stroke="#8892a0" stroke-width="0.8"/>`;
-        s += `<text x="${x}" y="${GY0 - 2}" font-size="13" text-anchor="middle" fill="#333" dy="-2">${esc(lane.short || i + 1)}</text>`;
-        // Farbstofffront läuft mit
-        const dy = WELL + 4 + t * TRAVEL * 1.0;
-        if (t > 0) s += `<rect x="${x - w / 2}" y="${dy - 2}" width="${w}" height="4" fill="#4c6ef5" opacity="0.35"/>`;
-        if (!stained) return;
+        const x = laneX(i);
+        const filled = Math.max(0, Math.min(1, load * lanes.length - i));
+        s += `<rect x="${x - w / 2}" y="${WELL - 9}" width="${w}" height="9" rx="1.5" fill="${dark ? "#0b1018" : "#c9d1dc"}" stroke="#8892a0" stroke-width="0.8"/>`;
+        if (filled > 0 && t === 0) s += `<rect x="${x - w / 2 + 1}" y="${WELL - 1 - 8 * filled}" width="${w - 2}" height="${8 * filled}" fill="#4c6ef5" opacity="0.75"/>`;
+        s += `<text x="${x}" y="${GY0 - 36}" font-size="13" font-weight="700" text-anchor="middle" fill="#343a40">${esc(lane.short || i + 1)}</text>`;
+        // Farbstofffront
+        if (t > 0) { const dy = WELL + t * TRAVEL; s += `<rect x="${x - w / 2}" y="${dy - 10}" width="${w}" height="10" rx="2" fill="url(#gel-dye)"/>`; }
+        if (!stained || t === 0) return;
         (lane.bands || []).forEach((b) => {
           const size = typeof b === "number" ? b : b.size;
           const amount = typeof b === "number" ? 1 : b.amount || 1;
-          const y = WELL + 2 + t * TRAVEL * mobility(size);
-          const col = dark ? `rgba(255,170,60,${Math.min(1, 0.45 + 0.35 * amount)})` : `rgba(25,55,140,${Math.min(1, 0.4 + 0.35 * amount)})`;
-          s += `<rect x="${x - w / 2}" y="${y}" width="${w}" height="${3 + amount * 1.5}" rx="1.5" fill="${col}"/>`;
+          const y = WELL + 1 + t * TRAVEL * mobility(size);
+          const h = 3 + amount * 1.6 + t * 1.2; // Banden werden beim Laufen etwas breiter
+          const a = Math.min(1, 0.45 + 0.35 * amount) * Math.min(1, t * 6);
+          s += `<rect x="${x - w / 2}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="rgba(${bandCol.join(",")},${a})" filter="url(#gel-glow)"/>`;
           if (lane.marker && t > 0.15 && y - lastLabelY >= 14) {
             lastLabelY = y;
-            s += `<text x="${GX0 - 8}" y="${y + 5}" font-size="14" text-anchor="end" fill="#333">${fmt(size)} ${unit}</text>`;
+            s += `<text x="${GX0 - 8}" y="${y + 5}" font-size="13" text-anchor="end" fill="#343a40">${fmt(size)} ${unit}</text>`;
           }
         });
       });
+      // Pipette beim Beladen
+      if (load < 1) {
+        const px = GX0 + laneW * (load * lanes.length);
+        const dip = Math.sin(((load * lanes.length) % 1) * Math.PI);
+        const py = WELL - 70 + dip * 46;
+        s += `<g transform="translate(${px} ${py})"><path d="M-7,-60 L7,-60 L5,0 L1,22 L-1,22 L-5,0 Z" fill="#f1f3f5" stroke="#868e96"/><rect x="-9" y="-78" width="18" height="20" rx="4" fill="#4dabf7"/><path d="M-4,-8 L4,-8 L1,20 L-1,20 Z" fill="#4c6ef5" opacity="${1 - dip * 0.8}"/></g>`;
+      }
       svg.innerHTML = s;
-      $("#gel-text").textContent = t === 0
-        ? (opts.startText || "Proben sind in die Taschen geladen. Schalte den Strom ein.")
-        : t >= 1 ? (opts.endText || "Lauf beendet. Kleine Moleküle sind am weitesten gewandert.")
-          : (opts.runText || "Die negativ geladenen Moleküle wandern zur Anode (+). Kleine Moleküle kommen schneller durch die Gelporen.");
+      $("#gel-text").textContent = load < 1 ? "Die Proben werden mit Ladepuffer in die Taschen pipettiert …"
+        : t === 0 ? (opts.startText || "Proben sind in die Taschen geladen. Schalte den Strom ein.")
+          : t >= 1 ? (opts.endText || "Lauf beendet. Kleine Moleküle sind am weitesten gewandert.")
+            : (opts.runText || "Die negativ geladenen Moleküle wandern zur Anode (+). Kleine Moleküle kommen schneller durch die Gelporen.");
     }
 
     function legend() {
@@ -273,23 +346,28 @@
       if (r) r.addEventListener("click", () => { revealed = true; legend(); });
     }
 
+    const loader = loop((dt) => { load = Math.min(1, load + dt / LOAD_MS); draw(); if (load >= 1) loader.pause(); });
     const anim = loop((dt) => {
+      clock += dt;
+      if (load < 1) return;
       t = Math.min(1, t + dt / RUN_MS);
       draw();
-      if (t >= 1) { anim.pause(); setLabel(); }
+      if (t >= 1) { anim.pause(); setLabel(); draw(); }
     });
     const setLabel = () => { $("#gel-play").textContent = anim.running ? "⏸ Strom aus" : t >= 1 ? "✓ Fertig" : "▶ Strom an"; };
     $("#gel-play").addEventListener("click", () => {
       if (t >= 1) return;
+      if (load < 1) { load = 1; loader.pause(); }
       if (prefersReduced) { t = 1; draw(); setLabel(); return; }
-      anim.running ? anim.pause() : anim.play(); setLabel();
+      anim.running ? anim.pause() : anim.play(); setLabel(); draw();
     });
-    $("#gel-reset").addEventListener("click", () => { anim.pause(); t = 0; revealed = false; legend(); setLabel(); draw(); });
+    $("#gel-reset").addEventListener("click", () => { anim.pause(); t = 0; revealed = false; load = prefersReduced ? 1 : 0; legend(); setLabel(); draw(); if (load < 1) loader.play(); });
     $("#gel-pct").addEventListener("change", (e) => { pct = Number(e.target.value); draw(); });
     $("#gel-stain").addEventListener("change", (e) => { stained = e.target.checked; draw(); });
     legend();
     draw();
-    return () => anim.pause();
+    if (load < 1) loader.play();
+    return () => { anim.pause(); loader.pause(); };
   };
 
   // ===================================================================
@@ -755,6 +833,203 @@
         g += `<text x="${x + 18}" y="${y + 52}" font-size="11" fill="#1c64c4" opacity="${e}">außen</text>`;
       }
       layer.innerHTML = g;
+    }
+    const player = stepper(box, steps, draw);
+    return player.stop;
+  };
+
+  // ===================================================================
+  // Mitose einer Tierzelle
+  // ===================================================================
+  A.mitosis = function (box) {
+    box.innerHTML = `<div class="anim-stage"><svg viewBox="0 0 600 320" id="mit-svg"></svg></div>`;
+    const svg = box.querySelector("#mit-svg");
+    const steps = [
+      { title: "Interphase", text: "In der S-Phase wurde die DNA verdoppelt. Das Chromatin ist noch locker, die Kernhülle intakt. Auch das Zentrosom hat sich verdoppelt.", ms: 1800 },
+      { title: "Prophase", text: "Das Chromatin kondensiert zu sichtbaren Chromosomen aus je zwei Schwesterchromatiden, die am Centromer zusammenhängen. Die Zentrosomen wandern zu den Polen, der Spindelapparat entsteht.", ms: 2600 },
+      { title: "Prometaphase", text: "Die Kernhülle zerfällt. Spindelfasern (Mikrotubuli) heften sich an die Kinetochore der Centromere.", ms: 2200 },
+      { title: "Metaphase", text: "Die Chromosomen ordnen sich in der Äquatorialebene an. Die beiden Schwesterchromatiden sind mit entgegengesetzten Polen verbunden.", ms: 2400 },
+      { title: "Anaphase", text: "Die Schwesterchromatiden werden getrennt und von den kürzer werdenden Spindelfasern zu den Polen gezogen.", ms: 2600 },
+      { title: "Telophase und Zytokinese", text: "An beiden Polen bilden sich neue Kernhüllen, die Chromosomen entspiralisieren. Ein Aktin-Ring schnürt die Zelle durch: Es entstehen zwei genetisch identische Tochterzellen.", ms: 2800 }
+    ];
+    const CX = 300, CY = 160;
+    const CHR = [
+      { L: 60, col: "#e03131", p: [262, 128, -0.5], y: 66 },
+      { L: 60, col: "#1c7ed6", p: [338, 138, 0.6], y: 134 },
+      { L: 38, col: "#f08c00", p: [278, 196, 1.0], y: 194 },
+      { L: 38, col: "#7048e8", p: [326, 192, -0.8], y: 244 }
+    ];
+    const clamp = (v) => Math.max(0, Math.min(1, v));
+    // Chromatid als gebogener Strich: Mitte (x, y), Länge L, Biegung bow (positiv = Mitte nach rechts)
+    const chromatid = (x, y, L, bow, col, op) => `<path d="M${(x).toFixed(1)},${(y - L / 2).toFixed(1)} Q${(x + bow).toFixed(1)},${y.toFixed(1)} ${x.toFixed(1)},${(y + L / 2).toFixed(1)}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" opacity="${op}"/>`;
+    function chromatin(cx, cy, r, op, seed) {
+      let s = "";
+      for (let k = 0; k < 7; k++) {
+        const a = seed + k * 0.9, x = cx + Math.cos(a) * r * 0.45, y = cy + Math.sin(a * 1.3) * r * 0.4;
+        s += `<path d="M${x - 16},${y} q6,-10 12,0 t12,0 t12,0" fill="none" stroke="${CHR[k % 4].col}" stroke-width="2.5" stroke-linecap="round" opacity="${op * 0.7}"/>`;
+      }
+      return s;
+    }
+    function cellPath(pinch) {
+      const pts = [];
+      for (let k = 0; k < 96; k++) {
+        const a = (k / 96) * Math.PI * 2, x = Math.cos(a) * 250, y0 = Math.sin(a) * 135;
+        const y = y0 * (1 - 0.9 * pinch * Math.exp(-(x * x) / (2 * 55 * 55)));
+        pts.push(`${(CX + x).toFixed(1)},${(CY + y).toFixed(1)}`);
+      }
+      return `M${pts.join(" L")} Z`;
+    }
+
+    function draw(i, t) {
+      const P = i + ease(t); // Fortschritt 0 … 6
+      const cond = clamp(P - 1);                // Kondensation (Prophase)
+      const env = 1 - clamp((P - 2) * 1.4);     // alte Kernhülle
+      const spindle = clamp((P - 1.3) * 1.2);
+      const meta = clamp(P - 3);                // Weg zur Äquatorialebene
+      const ana = clamp(P - 4);
+      const telo = clamp(P - 5);
+      const poleL = [lerp(CX - 10, 60, clamp(P - 1)), lerp(CY - 104, CY, clamp(P - 1))];
+      const poleR = [lerp(CX + 10, 540, clamp(P - 1)), lerp(CY - 104, CY, clamp(P - 1))];
+      let s = `<defs><radialGradient id="mit-cyto" cx="50%" cy="40%"><stop offset="0" stop-color="#fff9db"/><stop offset="1" stop-color="#ffec99"/></radialGradient>
+        <filter id="mit-sh"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-opacity="0.2"/></filter></defs>`;
+      s += `<path d="${cellPath(telo)}" fill="url(#mit-cyto)" stroke="#f59f00" stroke-width="3" filter="url(#mit-sh)"/>`;
+      // Kern (Interphase / Prophase)
+      if (env > 0) {
+        s += `<circle cx="${CX}" cy="${CY}" r="92" fill="#e5dbff" fill-opacity="${0.75 * env}" stroke="#7950f2" stroke-width="3" stroke-dasharray="${P > 2 ? "10 8" : "none"}" opacity="${env}"/>`;
+        s += chromatin(CX, CY, 92, (1 - cond) * env, 0.3);
+        s += `<circle cx="${CX + 30}" cy="${CY - 26}" r="16" fill="#9775fa" opacity="${0.6 * (1 - cond)}"/>`;
+      }
+      // Spindelfasern
+      if (spindle > 0) {
+        s += `<g stroke="#adb5bd" stroke-width="1.5" opacity="${spindle * (1 - telo)}">`;
+        for (let k = -3; k <= 3; k++) s += `<path d="M${poleL[0]},${poleL[1]} Q${CX},${CY + k * 34} ${poleR[0]},${poleR[1]}" fill="none"/>`;
+        s += "</g>";
+      }
+      // Chromosomen
+      CHR.forEach((c, k) => {
+        if (cond <= 0) return;
+        const op = cond * (1 - telo);
+        const mx = lerp(c.p[0], CX, meta), my = lerp(c.p[1], c.y + (CY - 160), meta);
+        const rot = lerp(c.p[2], 0, meta);
+        if (ana <= 0) {
+          // Fasern zu den Kinetochoren
+          if (P > 2.2) {
+            const fo = clamp((P - 2.2) * 1.5) * 0.9;
+            s += `<line x1="${poleL[0]}" y1="${poleL[1]}" x2="${mx - 6}" y2="${my}" stroke="#495057" stroke-width="1.6" opacity="${fo}"/><line x1="${poleR[0]}" y1="${poleR[1]}" x2="${mx + 6}" y2="${my}" stroke="#495057" stroke-width="1.6" opacity="${fo}"/>`;
+          }
+          s += `<g transform="rotate(${(rot * 57.3).toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)})">${chromatid(mx - 6, my, c.L * (0.6 + 0.4 * cond), 6, c.col, op)}${chromatid(mx + 6, my, c.L * (0.6 + 0.4 * cond), -6, c.col, op)}<circle cx="${mx}" cy="${my}" r="4.5" fill="#212529" opacity="${op}"/></g>`;
+        } else {
+          [-1, 1].forEach((dir) => {
+            const x = lerp(CX + dir * 6, CX + dir * 165, ana), y = lerp(my, CY + (my - CY) * 0.45, ana);
+            const pole = dir < 0 ? poleL : poleR;
+            if (telo < 0.5) s += `<line x1="${pole[0]}" y1="${pole[1]}" x2="${x}" y2="${y}" stroke="#495057" stroke-width="1.6" opacity="${0.9 * (1 - telo * 2)}"/>`;
+            const bow = lerp(-dir * 6, dir * 16, ana);
+            s += chromatid(x, y, c.L * (1 - 0.15 * ana), bow, c.col, op);
+            s += `<circle cx="${x + bow / 2}" cy="${y}" r="3.5" fill="#212529" opacity="${op}"/>`;
+          });
+        }
+      });
+      // Tochterkerne
+      if (telo > 0) [CX - 170, CX + 170].forEach((x, k) => {
+        s += `<circle cx="${x}" cy="${CY}" r="${lerp(30, 58, telo)}" fill="#e5dbff" fill-opacity="${0.75 * telo}" stroke="#7950f2" stroke-width="2.5" opacity="${telo}"/>`;
+        s += chromatin(x, CY, 58, telo, k * 2);
+      });
+      // Zentrosomen
+      [poleL, poleR].forEach(([x, y]) => {
+        s += `<g transform="translate(${x} ${y})"><circle r="11" fill="#ffd8a8" opacity="0.8"/><rect x="-6" y="-2.5" width="12" height="5" rx="2" fill="#e8590c"/><rect x="-2.5" y="-6" width="5" height="12" rx="2" fill="#e8590c"/></g>`;
+      });
+      // Äquatorialebene
+      if (meta > 0 && ana < 1) s += `<line x1="${CX}" y1="26" x2="${CX}" y2="294" stroke="#7048e8" stroke-dasharray="4 6" opacity="${0.6 * meta * (1 - ana)}"/><text x="${CX + 8}" y="304" font-size="12" fill="#7048e8" opacity="${meta * (1 - ana)}">Äquatorialebene</text>`;
+      if (P < 1.2) s += `<text x="${CX - 20}" y="${CY - 112}" font-size="12" fill="#e8590c" text-anchor="end" opacity="${1 - clamp((P - 0.8) * 3)}">Zentrosomen</text>`;
+      svg.innerHTML = s;
+    }
+    const player = stepper(box, steps, draw);
+    return player.stop;
+  };
+
+  // ===================================================================
+  // DNA-Replikation an der Replikationsgabel
+  // ===================================================================
+  A.replication = function (box) {
+    box.innerHTML = `<div class="anim-stage"><svg viewBox="0 0 640 300" id="rep-svg"></svg></div>`;
+    const svg = box.querySelector("#rep-svg");
+    const steps = [
+      { title: "Helikase öffnet die Doppelhelix", text: "Am Replikationsursprung trennt die Helikase die beiden Stränge unter ATP-Verbrauch. Einzelstrang-bindende Proteine (SSB) halten sie offen.", ms: 2400 },
+      { title: "Primase setzt RNA-Primer", text: "DNA-Polymerasen brauchen ein freies 3′-OH-Ende. Die Primase legt deshalb kurze RNA-Primer (rosa) an beide Matrizenstränge.", ms: 2000 },
+      { title: "Leitstrang: kontinuierlich", text: "Die DNA-Polymerase III verlängert den Primer in 5′→3′-Richtung, also in Richtung der Gabel. Der Leitstrang wächst ohne Unterbrechung mit.", ms: 2600 },
+      { title: "Folgestrang: Okazaki-Fragmente", text: "Am anderen Strang zeigt 5′→3′ von der Gabel weg. Die Polymerase muss immer wieder neu ansetzen: Es entstehen kurze Okazaki-Fragmente.", ms: 3000 },
+      { title: "Primer ersetzen, Lücken schließen", text: "Die DNA-Polymerase I tauscht die RNA-Primer gegen DNA aus, die DNA-Ligase verknüpft die Fragmente. Ergebnis: zwei Doppelstränge aus je einem alten und einem neuen Strang (semikonservativ).", ms: 2600 }
+    ];
+    const clamp = (v) => Math.max(0, Math.min(1, v));
+    const YT = 92, YB = 208, YN_T = 112, YN_B = 188, XL = 30, XR = 620;
+    function fork(P) {
+      if (P < 1) return lerp(170, 300, P);
+      if (P < 2) return 300;
+      if (P < 3) return lerp(300, 420, P - 2);
+      if (P < 4) return lerp(420, 540, P - 3);
+      return 540;
+    }
+    const PL = 22; // Primerlänge
+    // Okazaki-Fragmente: Primer bei px (rechtes Ende), erscheinen bei a, wachsen [g0,g1] nach links bis to
+    const FR = [{ px: 232, a: 1.2, g0: 2.05, g1: 2.85, to: XL + 4 }, { px: 352, a: 3.0, g0: 3.1, g1: 3.6, to: 232 }, { px: 472, a: 3.65, g0: 3.7, g1: 3.98, to: 352 }];
+    const T = (x, y, s, extra = "") => `<text x="${x}" y="${y}" font-size="12" fill="#495057" ${extra}>${s}</text>`;
+    const seg = (x1, y1, x2, y2, col, w = 6, op = 1) => `<line x1="${x1.toFixed(1)}" y1="${y1}" x2="${x2.toFixed(1)}" y2="${y2}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/>`;
+    const rungs = (xa, xb, y1, y2, op = 0.5) => { let s = ""; for (let x = Math.ceil(xa / 12) * 12; x <= xb; x += 12) s += `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#ced4da" stroke-width="2" opacity="${op}"/>`; return s; };
+    const blob = (x, y, rx, ry, col, label, lc = "#fff") => `<g filter="url(#rep-sh)"><ellipse cx="${x.toFixed(1)}" cy="${y}" rx="${rx}" ry="${ry}" fill="${col}"/><text x="${x.toFixed(1)}" y="${y + 4}" font-size="10" font-weight="700" fill="${lc}" text-anchor="middle">${label}</text></g>`;
+
+    function draw(i, t) {
+      const P = i + ease(t);
+      const F = fork(P);
+      const primerCol = (k) => (P < 4 ? "#f783ac" : `rgb(${Math.round(lerp(247, 47, clamp((P - 4) * 2)))},${Math.round(lerp(131, 158, clamp((P - 4) * 2)))},${Math.round(lerp(172, 68, clamp((P - 4) * 2)))})`);
+      const NEW = "#2f9e44";
+      let s = `<defs><filter id="rep-sh"><feDropShadow dx="0" dy="1.5" stdDeviation="1.6" flood-opacity="0.25"/></filter></defs>`;
+      // Elternstrang rechts der Gabel (noch gepaart)
+      s += rungs(F + 4, XR, 146, 154, 0.8);
+      s += seg(F, 144, XR, 144, "#1c64c4") + seg(F, 156, XR, 156, "#c92a2a");
+      // Gabel: Matrizenstränge links
+      s += `<path d="M${F},144 C${F - 26},144 ${F - 30},${YT} ${F - 60},${YT} L${XL},${YT}" fill="none" stroke="#1c64c4" stroke-width="6" stroke-linecap="round"/>`;
+      s += `<path d="M${F},156 C${F - 26},156 ${F - 30},${YB} ${F - 60},${YB} L${XL},${YB}" fill="none" stroke="#c92a2a" stroke-width="6" stroke-linecap="round"/>`;
+      s += T(XL - 4, YT - 10, "5′") + T(XR - 10, 136, "3′") + T(XL - 4, YB + 22, "3′") + T(XR - 10, 176, "5′");
+      // SSB-Proteine auf den Einzelsträngen
+      if (P > 0.3) for (let x = F - 70; x > XL + 10; x -= 46) {
+        const coveredT = FR.some((f) => P > f.a && x < f.px && x > f.to) ; // Folgestrang bereits gepaart
+        const coveredB = P > 2 && x < F - 60;
+        if (!coveredT) s += `<ellipse cx="${x}" cy="${YT - 9}" rx="8" ry="5" fill="#adb5bd" opacity="${clamp((P - 0.3) * 2) * 0.9}"/>`;
+        if (!coveredB && P < 2.2) s += `<ellipse cx="${x}" cy="${YB + 9}" rx="8" ry="5" fill="#adb5bd" opacity="${clamp((P - 0.3) * 2) * 0.9}"/>`;
+      }
+      // Leitstrang (unten, wächst nach rechts)
+      const lp = clamp((P - 1) * 2);
+      if (lp > 0) {
+        const lead = P < 2 ? XL + PL : lerp(XL + PL, F - 64, clamp((P - 2) / 0.5));
+        if (lead > XL + PL) { s += rungs(XL + PL, lead, YN_B + 4, YB - 4) + seg(XL + PL, YN_B, lead, YN_B, NEW); }
+        s += rungs(XL, XL + PL, YN_B + 4, YB - 4, lp * 0.5) + seg(XL, YN_B, XL + PL, YN_B, primerCol(), 6, lp);
+        if (P >= 2 && P < 4.2) s += blob(lead + 14, YN_B, 20, 13, "#1c7ed6", "Pol III");
+        if (P > 2.3) s += T(140, YN_B - 12, "Leitstrang (5′→3′, kontinuierlich)", 'font-weight="700" fill="#2b8a3e"');
+      }
+      // Folgestrang (oben, Fragmente wachsen nach links)
+      FR.forEach((f, k) => {
+        const a = clamp((P - f.a) * 3);
+        if (a <= 0) return;
+        const g = clamp((P - f.g0) / (f.g1 - f.g0));
+        const end = lerp(f.px - PL, f.to + (k === 0 ? 0 : 3), g);
+        if (g > 0) s += rungs(end, f.px - PL, YT + 4, YN_T - 4) + seg(end, YN_T, f.px - PL, YN_T, NEW);
+        s += rungs(f.px - PL, f.px, YT + 4, YN_T - 4, a * 0.5) + seg(f.px - PL, YN_T, f.px, YN_T, primerCol(), 6, a);
+        if (g > 0 && g < 1) s += blob(end - 14, YN_T, 20, 13, "#1c7ed6", "Pol III");
+        if (P < f.g0 && a > 0 && P - f.a < 0.6) s += blob(f.px - PL / 2, YT - 18, 20, 12, "#40c057", "Primase");
+        // Ligase-Lücke
+        if (k > 0 && P > 4 && P < 5) {
+          const lo = clamp((P - 4.3) * 3) * (1 - clamp((P - 4.85) * 6));
+          if (lo > 0) s += blob(f.to + 2, YN_T + 22, 20, 12, "#e8590c", "Ligase");
+        }
+      });
+      if (P > 3.2) s += T(140, YT - 22, "Folgestrang (Okazaki-Fragmente, 5′→3′ von der Gabel weg)", 'font-weight="700" fill="#2b8a3e"');
+      if (P > 4 && P < 4.6) s += blob(XL + PL + 8, YN_B + 22, 22, 12, "#ae3ec9", "Pol I");
+      // Helikase an der Gabel
+      s += `<g transform="translate(${F + 6} 150)" filter="url(#rep-sh)"><polygon points="${[0, 1, 2, 3, 4, 5].map((k) => `${(Math.cos(k * Math.PI / 3) * 20).toFixed(1)},${(Math.sin(k * Math.PI / 3) * 20).toFixed(1)}`).join(" ")}" fill="#7048e8"/><circle r="7" fill="#e5dbff"/></g>`;
+      s += T(F + 6, 116, "Helikase", 'text-anchor="middle" font-weight="700" fill="#7048e8"');
+      // Legende
+      s += `<g transform="translate(30 270)" font-size="11"><rect width="14" height="6" y="-6" rx="3" fill="#1c64c4"/><rect x="18" width="14" height="6" y="-6" rx="3" fill="#c92a2a"/>${T(36, 0, "alte Stränge")}<rect x="120" width="14" height="6" y="-6" rx="3" fill="${NEW}"/>${T(138, 0, "neue DNA")}<rect x="210" width="14" height="6" y="-6" rx="3" fill="#f783ac"/>${T(228, 0, "RNA-Primer")}<text x="580" y="0" font-size="11" text-anchor="end" fill="#495057">Gabel wandert →</text></g>`;
+      svg.innerHTML = s;
     }
     const player = stepper(box, steps, draw);
     return player.stop;

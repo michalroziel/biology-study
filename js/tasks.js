@@ -5,6 +5,9 @@
  *   match  Paare zuordnen bzw. in Gruppen einsortieren        (sets oder fromItems)
  *   label  nummerierte Teile einer Zellskizze benennen        (diagram, n)
  *   calc   Rechenaufgabe mit Zufallswerten                    (generator)
+ *   truefalse  Aussagen als richtig/falsch bewerten          (statements, n)
+ *   cloze  Lückentext mit Auswahlfeldern                     (sets mit text "[[Lücke]]")
+ *   seq    Sequenz eintippen (DNA, mRNA, Peptid)             (generator)
  *
  * Tasks.makers(topic, spec) liefert Funktionen, die je eine Frage erzeugen.
  * Tasks.render / check / answerText / correctText werden von app.js genutzt. */
@@ -216,11 +219,185 @@
     };
   };
 
+  // Henderson-Hasselbalch: pH eines Puffers
+  CALC.hhBuffer = () => {
+    const b = pick([["Acetatpuffer (Essigsäure/Acetat)", 4.76, "CH₃COO⁻", "CH₃COOH"], ["Phosphatpuffer (H₂PO₄⁻/HPO₄²⁻)", 7.21, "HPO₄²⁻", "H₂PO₄⁻"], ["Trispuffer", 8.07, "Tris", "Tris-H⁺"], ["Ammoniumpuffer (NH₄⁺/NH₃)", 9.25, "NH₃", "NH₄⁺"]]);
+    const r = pick([[1, 10], [1, 4], [1, 2], [1, 1], [2, 1], [4, 1], [10, 1], [3, 1], [1, 3]]);
+    const ph = b[1] + Math.log10(r[0] / r[1]);
+    return {
+      prompt: `${b[0]}: pKa = ${de(b[1])}. Das Verhältnis ${b[2]} : ${b[3]} beträgt ${r[0]} : ${r[1]}. Welchen pH hat der Puffer?`,
+      answer: Math.round(ph * 100) / 100, tolerance: { abs: 0.03 }, unit: "",
+      explanation: `pH = pKa + log([A⁻]/[HA]) = ${de(b[1])} + log(${r[0]}/${r[1]}) = ${de(b[1])} ${ph >= b[1] ? "+" : "−"} ${de(Math.abs(ph - b[1]))} = ${de(ph)}. Bei 1 : 1 gilt pH = pKa, dort puffert die Lösung am besten.`
+    };
+  };
+
+  // Isoelektrischer Punkt aus den pKa-Werten (Lehninger)
+  CALC.isoelectric = () => {
+    const a = pick([
+      ["Glycin", [2.34, 9.6], "n"], ["Alanin", [2.34, 9.69], "n"], ["Serin", [2.21, 9.15], "n"], ["Valin", [2.32, 9.62], "n"],
+      ["Aspartat", [1.88, 3.65, 9.6], "a"], ["Glutamat", [2.19, 4.25, 9.67], "a"],
+      ["Lysin", [2.18, 8.95, 10.53], "b"], ["Arginin", [2.17, 9.04, 12.48], "b"], ["Histidin", [1.82, 6.0, 9.17], "b"]
+    ]);
+    const k = a[1].slice().sort((x, y) => x - y);
+    const used = a[2] === "b" ? [k[1], k[2]] : [k[0], k[1]];
+    const pI = (used[0] + used[1]) / 2;
+    return {
+      prompt: `Berechne den isoelektrischen Punkt von ${a[0]}. pKa-Werte: ${a[1].map((v) => de(v)).join(" / ")}`,
+      answer: Math.round(pI * 100) / 100, tolerance: { abs: 0.03 }, unit: "",
+      explanation: `${a[2] === "n" ? "Ohne ionisierbare Seitenkette" : a[2] === "a" ? "Saure Seitenkette: die beiden kleinsten pKa-Werte" : "Basische Seitenkette: die beiden größten pKa-Werte"} mitteln: pI = (${de(used[0])} + ${de(used[1])}) / 2 = ${de(pI)}. Man nimmt die zwei pKa-Werte, zwischen denen die Form mit Nettoladung 0 vorliegt.`
+    };
+  };
+
+  // Lambert-Beer: Proteinkonzentration aus A280
+  CALC.beerLambert = () => {
+    const p = pick([["BSA", 43824], ["Lysozym", 38940], ["Insulin", 5960], ["Myoglobin", 13980], ["ein IgG-Antikörper", 210000]]);
+    const a = randInt(15, 95) / 100;
+    const d = pick([1, 1, 1, 0.5]);
+    const c = (a / (p[1] * d)) * 1e6;
+    return {
+      prompt: `Die Absorption von ${p[0]} bei 280 nm beträgt A = ${de(a)} (Schichtdicke ${de(d)} cm, ε₂₈₀ = ${de(p[1])} M⁻¹·cm⁻¹). Wie hoch ist die Konzentration in µM?`,
+      answer: c, tolerance: { rel: 0.02 }, unit: "µM",
+      explanation: `A = ε · c · d → c = A / (ε · d) = ${de(a)} / (${de(p[1])} · ${de(d)}) M = ${de(c, 2)} µM`
+    };
+  };
+
+  // Zellzahl mit der Neubauer-Zählkammer
+  CALC.neubauer = () => {
+    const counts = Array.from({ length: 4 }, () => randInt(30, 140));
+    const dil = pick([1, 2, 2, 5, 10]);
+    const mean = counts.reduce((s, v) => s + v, 0) / 4;
+    const n = mean * 1e4 * dil;
+    return {
+      prompt: `Neubauer-Zählkammer: In den 4 großen Eckquadraten zählst du ${counts.join(", ")} Zellen. Die Suspension war ${dil === 1 ? "unverdünnt" : `1:${dil} verdünnt (z. B. mit Trypanblau)`}. Wie viele Zellen pro ml enthält die Suspension?`,
+      answer: n, tolerance: { rel: 0.01 }, unit: "Zellen/ml",
+      explanation: `Mittelwert = ${de(mean)} Zellen pro Großquadrat (0,1 µl). Zellen/ml = ${de(mean)} · 10⁴${dil === 1 ? "" : ` · ${dil}`} = ${de(n, 0)}`
+    };
+  };
+
+  // Massenkonzentration → Stoffmengenkonzentration
+  CALC.massToMolar = () => {
+    const s = pick([["Paracetamol", 151.16, "g/mol", "mM"], ["Ibuprofen", 206.28, "g/mol", "mM"], ["Acetylsalicylsäure", 180.16, "g/mol", "mM"], ["Glucose", 180.16, "g/mol", "mM"], ["ein IgG-Antikörper", 150, "kDa", "µM"], ["BSA", 66.5, "kDa", "µM"], ["Insulin", 5.8, "kDa", "µM"]]);
+    const conc = pick([0.5, 1, 2, 2.5, 5, 10]);
+    const mw = s[2] === "kDa" ? s[1] * 1000 : s[1];
+    const molar = (conc / mw) * (s[3] === "mM" ? 1e3 : 1e6);
+    return {
+      prompt: `${s[0][0].toUpperCase() + s[0].slice(1)} (M = ${de(s[1])} ${s[2]}) liegt in einer Konzentration von ${de(conc)} mg/ml vor. Wie groß ist die Stoffmengenkonzentration in ${s[3]}?`,
+      answer: molar, tolerance: { rel: 0.02 }, unit: s[3],
+      explanation: `${de(conc)} mg/ml = ${de(conc)} g/l. c = β / M = ${de(conc)} g/l / ${de(mw)} g/mol = ${de(molar / (s[3] === "mM" ? 1e3 : 1e6), 7)} mol/l = ${de(molar, 2)} ${s[3]}`
+    };
+  };
+
   T.calc = (topic, spec) => Array.from({ length: spec.count || 5 }, () => () => {
     const gen = CALC[spec.generator];
     if (!gen) throw new Error(`Unbekannter Rechenaufgaben-Typ: ${spec.generator}`);
     return Object.assign({ kind: "numeric" }, gen());
   });
+
+  // ---------- Richtig oder falsch? ----------
+  T.truefalse = (topic, spec) => Array.from({ length: spec.count || 4 }, () => () => {
+    const chosen = shuffle(spec.statements || []).slice(0, spec.n || 5);
+    return {
+      kind: "truefalse",
+      prompt: spec.prompt || "Richtig oder falsch? Entscheide für jede Aussage.",
+      statements: chosen.map((s) => s.s),
+      correct: chosen.map((s) => (s.a ? "richtig" : "falsch")),
+      why: chosen.map((s) => s.why || ""),
+      explanation: ""
+    };
+  });
+
+  // ---------- Lückentext: "Text mit [[Lücke]]" ----------
+  T.cloze = (topic, spec) => (spec.sets || []).map((set) => () => {
+    const parts = set.text.split(/\[\[(.+?)\]\]/);
+    const correct = parts.filter((_, k) => k % 2 === 1);
+    return {
+      kind: "cloze",
+      prompt: set.prompt || spec.prompt || "Fülle die Lücken.",
+      parts, correct,
+      choices: shuffle([...new Set(correct.concat(set.distractors || []))]),
+      explanation: set.explanation || ""
+    };
+  });
+
+  // ---------- Sequenzaufgaben mit Texteingabe ----------
+  const GCODE = "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG";
+  const THREE = { A: "Ala", R: "Arg", N: "Asn", D: "Asp", C: "Cys", Q: "Gln", E: "Glu", G: "Gly", H: "His", I: "Ile", L: "Leu", K: "Lys", M: "Met", F: "Phe", P: "Pro", S: "Ser", T: "Thr", W: "Trp", Y: "Tyr", V: "Val" };
+  const ONE = Object.fromEntries(Object.entries(THREE).map(([k, v]) => [v.toLowerCase(), k]));
+  const codonOf = (c) => GCODE[16 * "UCAG".indexOf(c[0]) + 4 * "UCAG".indexOf(c[1]) + "UCAG".indexOf(c[2])];
+  const randSeq = (n, alph) => Array.from({ length: n }, () => pick(alph.split(""))).join("");
+  const COMP = { A: "T", T: "A", G: "C", C: "G", U: "A" };
+  const SENSE = (() => { const l = []; for (const a of "UCAG") for (const b of "UCAG") for (const c of "UCAG") { if (codonOf(a + b + c) !== "*" && a + b + c !== "AUG") l.push(a + b + c); } return l; })();
+
+  const SEQ = {};
+  SEQ.complement = () => {
+    const s = randSeq(randInt(10, 14), "ACGT");
+    const c = s.split("").map((b) => COMP[b]).join("");
+    return {
+      prompt: `Schreibe den komplementären DNA-Strang Base für Base darunter (also 3′→5′): 5′-${s}-3′`,
+      answer: c, norm: "seq", unit: "3′→5′", placeholder: "z. B. TACG…",
+      explanation: `A paart mit T (2 Wasserstoffbrücken), G mit C (3 Wasserstoffbrücken): 3′-${c}-5′`
+    };
+  };
+  SEQ.transcribe = () => {
+    const s = randSeq(randInt(10, 14), "ACGT");
+    const m = s.split("").map((b) => ({ A: "U", T: "A", G: "C", C: "G" }[b])).join("");
+    return {
+      prompt: `Der codogene Strang (Matrize) lautet 3′-${s}-5′. Wie lautet die mRNA (5′→3′)?`,
+      answer: m, norm: "seq", unit: "5′→3′", placeholder: "z. B. AUGC…",
+      explanation: `Die RNA-Polymerase liest die Matrize 3′→5′ und baut die mRNA 5′→3′ komplementär auf, mit U statt T: 5′-${m}-3′`
+    };
+  };
+  SEQ.translate = () => {
+    const body = Array.from({ length: randInt(3, 5) }, () => pick(SENSE));
+    const stop = pick(["UAA", "UAG", "UGA"]);
+    const pre = randSeq(randInt(1, 3), "CGU").replace(/AUG/g, "");
+    const mrna = pre + "AUG" + body.join("") + stop + randSeq(2, "ACGU");
+    const pep = "M" + body.map(codonOf).join("");
+    return {
+      prompt: `Übersetze die mRNA mit dem genetischen Code (Ein- oder Dreibuchstabencode, ab dem Startcodon bis zum Stoppcodon): 5′-${mrna}-3′`,
+      answer: pep, norm: "peptide", unit: "", placeholder: "z. B. MAS… oder Met-Ala-Ser…",
+      explanation: `Startcodon AUG = Met. ${["AUG"].concat(body).map((c) => `${c} = ${THREE[codonOf(c)]}`).join(", ")}, ${stop} = Stopp. Peptid: ${pep.split("").map((x) => THREE[x]).join("-")} (${pep})`
+    };
+  };
+  SEQ.threeToOne = () => {
+    const keys = Object.keys(THREE);
+    const pep = Array.from({ length: randInt(4, 6) }, () => pick(keys)).join("");
+    return {
+      prompt: `Schreibe das Peptid im Einbuchstabencode: ${pep.split("").map((x) => THREE[x]).join("-")}`,
+      answer: pep, norm: "peptide", unit: "", placeholder: "z. B. GAS…",
+      explanation: `${pep.split("").map((x) => `${THREE[x]} = ${x}`).join(", ")} → ${pep}`
+    };
+  };
+  SEQ.oneToThree = () => {
+    const keys = Object.keys(THREE);
+    const pep = Array.from({ length: randInt(4, 5) }, () => pick(keys)).join("");
+    return {
+      prompt: `Schreibe das Peptid im Dreibuchstabencode (mit Bindestrichen): ${pep}`,
+      answer: pep, norm: "peptide3", unit: "", placeholder: "z. B. Gly-Ala-Ser…",
+      explanation: `${pep.split("").map((x) => `${x} = ${THREE[x]}`).join(", ")} → ${pep.split("").map((x) => THREE[x]).join("-")}`
+    };
+  };
+
+  T.seq = (topic, spec) => Array.from({ length: spec.count || 4 }, () => () => {
+    const gen = SEQ[spec.generator];
+    if (!gen) throw new Error(`Unbekannter Sequenz-Typ: ${spec.generator}`);
+    return Object.assign({ kind: "text" }, gen());
+  });
+
+  // Eingabe einer Sequenz vereinheitlichen
+  function normText(q, raw) {
+    const s = String(raw || "").trim();
+    if (q.norm === "seq") return s.toUpperCase().replace(/[^ACGTU]/g, "");
+    if (q.norm === "peptide" || q.norm === "peptide3") {
+      const tokens = s.split(/[^A-Za-z]+/).filter(Boolean);
+      const allThree = tokens.length > 0 && tokens.every((t) => t.length % 3 === 0 && t.match(/.{3}/g).every((x) => ONE[x.toLowerCase()]));
+      // "Met-Ala" oder "MetAla" (gemischte Groß-/Kleinschreibung) → Dreibuchstabencode
+      if (allThree && (tokens.length > 1 || /[a-z]/.test(s))) return tokens.join("").match(/.{3}/g).map((x) => ONE[x.toLowerCase()]).join("");
+      if (q.norm === "peptide3") return "";
+      return s.toUpperCase().replace(/[^A-Z]/g, "").replace(/\*$/, "");
+    }
+    return s.toLowerCase();
+  }
 
   function makers(topic, spec) {
     const f = T[spec.type];
@@ -278,6 +455,34 @@
       return () => [...el.querySelectorAll(".task-select")].map((s) => s.value);
     }
 
+    if (q.kind === "truefalse") {
+      el.innerHTML = `<div class="tf-list">${q.statements.map((st, i) => `
+        <div class="tf-row" data-i="${i}">
+          <div class="tf-text">${esc(st)}</div>
+          <div class="tf-btns" role="group"><button type="button" data-v="richtig">✓ richtig</button><button type="button" data-v="falsch">✗ falsch</button></div>
+        </div>`).join("")}</div>`;
+      el.addEventListener("click", (e) => {
+        const b = e.target.closest(".tf-btns button");
+        if (!b || b.disabled) return;
+        b.parentElement.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      });
+      return () => [...el.querySelectorAll(".tf-row")].map((r) => { const on = r.querySelector("button.on"); return on ? on.dataset.v : ""; });
+    }
+
+    if (q.kind === "cloze") {
+      let g = 0;
+      el.innerHTML = `<div class="cloze">${q.parts.map((p, k) => (k % 2 === 0 ? esc(p) : `<span class="gap">${selectHtml(q.choices, g++).replace('class="task-select"', 'class="task-select inline"')}</span>`)).join("")}</div>`;
+      return () => [...el.querySelectorAll(".task-select")].map((s) => s.value);
+    }
+
+    if (q.kind === "text") {
+      el.innerHTML = `<div class="numeric text-answer"><input type="text" id="num-in" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(q.placeholder || "Antwort")}"> <span>${esc(q.unit || "")}</span></div>`;
+      const inp = el.querySelector("#num-in");
+      setTimeout(() => inp.focus(), 0);
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); ctx.submit(); } });
+      return () => inp.value;
+    }
+
     if (q.kind === "numeric") {
       el.innerHTML = `${q.figure ? `<div class="anim-stage gel-figure">${q.figure}</div>` : ""}
         <div class="numeric"><input type="text" inputmode="decimal" id="num-in" autocomplete="off" placeholder="Ergebnis"> <span>${esc(q.unit || "")}</span></div>`;
@@ -293,7 +498,8 @@
 
   function check(q, ans) {
     if (q.kind === "order") return ans.every((s, i) => s === q.correct[i]);
-    if (q.kind === "match" || q.kind === "label") return ans.every((s, i) => s === q.correct[i]);
+    if (q.kind === "match" || q.kind === "label" || q.kind === "truefalse" || q.kind === "cloze") return ans.every((s, i) => s === q.correct[i]);
+    if (q.kind === "text") return normText(q, ans) === normText(q, q.norm === "peptide3" ? q.answer.split("").map((x) => THREE[x]).join("-") : q.answer);
     if (q.kind === "numeric") {
       const v = parseNumber(ans);
       if (!isFinite(v)) return false;
@@ -325,7 +531,24 @@
       });
       return;
     }
-    if (q.kind === "numeric") {
+    if (q.kind === "truefalse") {
+      el.querySelectorAll(".tf-row").forEach((row, i) => {
+        row.querySelectorAll("button").forEach((b) => { b.disabled = true; b.classList.toggle("right", b.dataset.v === q.correct[i]); });
+        row.classList.add(ans[i] === q.correct[i] ? "ok" : "bad");
+        if (q.why[i]) row.querySelector(".tf-text").insertAdjacentHTML("beforeend", `<div class="why">${esc(q.why[i])}</div>`);
+      });
+      return;
+    }
+    if (q.kind === "cloze") {
+      el.querySelectorAll(".task-select").forEach((sel, i) => {
+        sel.disabled = true;
+        const ok = ans[i] === q.correct[i];
+        sel.classList.add(ok ? "ok" : "bad");
+        if (!ok) sel.insertAdjacentHTML("afterend", `<span class="fix">${esc(q.correct[i])}</span>`);
+      });
+      return;
+    }
+    if (q.kind === "numeric" || q.kind === "text") {
       const inp = el.querySelector("#num-in");
       inp.disabled = true;
       inp.classList.add(check(q, ans) ? "ok" : "bad");
@@ -337,6 +560,9 @@
     if (q.kind === "match") return q.lefts.map((l, i) => `${l.text} = ${ans[i] || "–"}`).join("; ");
     if (q.kind === "label") return ans.map((a, i) => `${i + 1} = ${a || "–"}`).join("; ");
     if (q.kind === "numeric") return `${ans || "–"} ${q.unit || ""}`.trim();
+    if (q.kind === "truefalse") return ans.map((a, i) => `${i + 1}: ${a || "–"}`).join("; ");
+    if (q.kind === "cloze") return ans.map((a) => a || "–").join(", ");
+    if (q.kind === "text") return ans || "–";
     return String(ans);
   }
 
@@ -345,11 +571,14 @@
     if (q.kind === "match") return q.lefts.map((l, i) => `${l.text} = ${q.correct[i]}`).join("; ");
     if (q.kind === "label") return q.correct.map((c, i) => `${i + 1} = ${c}`).join("; ");
     if (q.kind === "numeric") return `${de(q.answer, 3)} ${q.unit || ""}`.trim();
+    if (q.kind === "truefalse") return q.correct.map((c, i) => `${i + 1}: ${c}`).join("; ");
+    if (q.kind === "cloze") return q.correct.join(", ");
+    if (q.kind === "text") return q.norm === "peptide3" ? q.answer.split("").map((x) => THREE[x]).join("-") : q.norm === "peptide" ? `${q.answer} (${q.answer.split("").map((x) => THREE[x]).join("-")})` : q.answer;
     return "";
   }
 
   function score(q, ans) {
-    if (q.kind === "match" || q.kind === "label" || q.kind === "order") {
+    if (q.kind === "match" || q.kind === "label" || q.kind === "order" || q.kind === "truefalse" || q.kind === "cloze") {
       const right = ans.filter((s, i) => s === q.correct[i]).length;
       return `${right} von ${q.correct.length} richtig`;
     }
