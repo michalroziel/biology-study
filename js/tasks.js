@@ -8,6 +8,8 @@
  *   truefalse  Aussagen als richtig/falsch bewerten          (statements, n)
  *   cloze  Lückentext mit Auswahlfeldern                     (sets mit text "[[Lücke]]")
  *   seq    Sequenz eintippen (DNA, mRNA, Peptid)             (generator)
+ *   balance  Reaktionsgleichung ausgleichen, mit Live-Bilanz (sets mit left/right/coef)
+ *   mofill   MO-Schema per Klick befüllen + Bindungsordnung (species)
  *
  * Tasks.makers(topic, spec) liefert Funktionen, die je eine Frage erzeugen.
  * Tasks.render / check / answerText / correctText werden von app.js genutzt. */
@@ -32,7 +34,7 @@
 
   // Zahl aus deutscher oder englischer Schreibweise lesen: "1.024", "1024", "0,25", "2,5e3"
   function parseNumber(raw) {
-    let s = String(raw || "").trim().replace(/\s/g, "").replace(/[·×x]10\^?/i, "e");
+    let s = String(raw || "").trim().replace(/\s/g, "").replace(/[−–]/g, "-").replace(/^\+/, "").replace(/[·×x]10\^?/i, "e");
     if (!s) return NaN;
     if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
     else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
@@ -287,6 +289,263 @@
     };
   };
 
+  // ===================================================================
+  // Chemie: Rechenaufgaben (Bindungsordnung, Oxidationszahlen, Nernst,
+  // pH, Stöchiometrie, konzentrierte Säuren, Titration, Gasvolumen)
+  // ===================================================================
+  const sgn = (v) => (v > 0 ? "+" : v < 0 ? "−" : "±") + de(Math.abs(v), 2);
+  const P = (f) => (window.Chem ? Chem.pretty(f) : f);
+
+  CALC.bondOrder = () => {
+    const extra = [
+      ["CO", "Kohlenmonoxid", 10, 3, "CO hat 10 Valenzelektronen und ist isoelektronisch zu N₂"],
+      ["NO", "Stickstoffmonoxid", 11, 2.5, "NO hat 11 Valenzelektronen (wie O₂⁺), ein Elektron sitzt im π*-Orbital"],
+      ["NO^+", "Nitrosyl-Kation", 10, 3, "NO⁺ ist isoelektronisch zu N₂ und CO"],
+      ["CN^-", "Cyanid-Ion", 10, 3, "CN⁻ ist isoelektronisch zu N₂ und CO"]
+    ];
+    if (Math.random() < 0.25) {
+      const x = pick(extra);
+      return {
+        prompt: `Bestimme die Bindungsordnung von ${P(x[0])} (${x[1]}) mit dem MO-Schema.`,
+        answer: x[3], tolerance: { abs: 0.01 }, unit: "",
+        explanation: `${x[4]}. Bindungsordnung = (bindende − antibindende Elektronen) / 2 = ${de(x[3])}.`
+      };
+    }
+    const ids = Object.keys(Chem.SPECIES);
+    const id = pick(ids);
+    const sp = Chem.SPECIES[id];
+    const a = Chem.analyse(sp.set, Chem.occupancy(id));
+    return {
+      prompt: `Bestimme die Bindungsordnung von ${sp.label}${sp.name ? ` (${sp.name})` : ""} mit dem MO-Schema.`,
+      answer: a.order, tolerance: { abs: 0.01 }, unit: "",
+      explanation: `${sp.label}: ${sp.e} Elektron${sp.e === 1 ? "" : "en"} in den ${sp.set === "1s" ? "1s-MOs" : "Valenz-MOs"}, davon ${a.bond} bindend und ${a.anti} antibindend. BO = (${a.bond} − ${a.anti}) / 2 = ${de(a.order)}. ${a.order === 0 ? "Bindungsordnung 0: das Molekül ist nicht stabil." : ""} ${sp.label} ist ${a.magnetic}${a.unpaired ? ` (${a.unpaired} ungepaarte${a.unpaired === 1 ? "s" : ""} Elektron${a.unpaired === 1 ? "" : "en"})` : ""}.`
+    };
+  };
+
+  CALC.unpaired = () => {
+    const ids = ["B2", "C2", "N2", "N2+", "O2+", "O2", "O2-", "O2 2-", "F2", "H2+", "He2+", "Li2"];
+    const id = pick(ids);
+    const sp = Chem.SPECIES[id];
+    const a = Chem.analyse(sp.set, Chem.occupancy(id));
+    const extra = id === "B2" ? " Bei B₂ liegen wegen der s-p-Mischung die π2p-Orbitale unter σ2p, deshalb besetzen die zwei Elektronen nach der Hundschen Regel die beiden π-Orbitale einzeln." : id === "O2" ? " Die zwei Elektronen in den entarteten π*-Orbitalen bleiben nach der Hundschen Regel ungepaart. Das erklärt, warum flüssiger Sauerstoff am Magneten hängen bleibt." : "";
+    return {
+      prompt: `Wie viele ungepaarte Elektronen hat ${sp.label} laut MO-Schema? (0 = diamagnetisch)`,
+      answer: a.unpaired, tolerance: { abs: 0.01 }, unit: "",
+      explanation: `${sp.label} hat ${a.unpaired === 1 ? "1 ungepaartes Elektron" : `${a.unpaired} ungepaarte Elektronen`} und ist ${a.magnetic}.${extra}`
+    };
+  };
+
+  // [Formel, Element, Oxidationszahl, Hinweis]
+  const OX = [
+    ["H2SO4", "S", 6, "2 · (+1) + x + 4 · (−2) = 0"], ["SO2", "S", 4, "x + 2 · (−2) = 0"], ["H2S", "S", -2, "2 · (+1) + x = 0"], ["S8", "S", 0, "Element"],
+    ["SO3^2-", "S", 4, "x + 3 · (−2) = −2"], ["Na2S2O3", "S", 2, "2 · (+1) + 2x + 3 · (−2) = 0 (Mittelwert beider S-Atome)"], ["S4O6^2-", "S", 2.5, "4x + 6 · (−2) = −2 → x = +2,5 (Mittelwert)"],
+    ["NH3", "N", -3, "x + 3 · (+1) = 0"], ["N2H4", "N", -2, "2x + 4 · (+1) = 0"], ["NH2OH", "N", -1, "x + 2 · (+1) + (−2) + (+1) = 0"], ["N2", "N", 0, "Element"],
+    ["N2O", "N", 1, "2x + (−2) = 0"], ["NO", "N", 2, "x + (−2) = 0"], ["HNO2", "N", 3, "(+1) + x + 2 · (−2) = 0"], ["NO2", "N", 4, "x + 2 · (−2) = 0"], ["HNO3", "N", 5, "(+1) + x + 3 · (−2) = 0"], ["NH4^+", "N", -3, "x + 4 · (+1) = +1"],
+    ["KMnO4", "Mn", 7, "(+1) + x + 4 · (−2) = 0"], ["MnO2", "Mn", 4, "x + 2 · (−2) = 0"], ["K2MnO4", "Mn", 6, "2 · (+1) + x + 4 · (−2) = 0"], ["MnSO4", "Mn", 2, "Sulfat ist SO₄²⁻, also Mn²⁺"],
+    ["K2Cr2O7", "Cr", 6, "2 · (+1) + 2x + 7 · (−2) = 0"], ["Cr2O3", "Cr", 3, "2x + 3 · (−2) = 0"], ["CrO4^2-", "Cr", 6, "x + 4 · (−2) = −2"],
+    ["H3PO4", "P", 5, "3 · (+1) + x + 4 · (−2) = 0"], ["PH3", "P", -3, "x + 3 · (+1) = 0"], ["P4", "P", 0, "Element"], ["H3PO3", "P", 3, "3 · (+1) + x + 3 · (−2) = 0"],
+    ["HClO4", "Cl", 7, "(+1) + x + 4 · (−2) = 0"], ["KClO3", "Cl", 5, "(+1) + x + 3 · (−2) = 0"], ["NaClO", "Cl", 1, "(+1) + x + (−2) = 0"], ["ClO2", "Cl", 4, "x + 2 · (−2) = 0"], ["HCl", "Cl", -1, "(+1) + x = 0"],
+    ["H2O2", "O", -1, "Peroxid: 2 · (+1) + 2x = 0"], ["OF2", "O", 2, "Fluor ist elektronegativer und hat immer −1: x + 2 · (−1) = 0"], ["NaH", "H", -1, "Hydrid: Na ist +1, also H −1"],
+    ["CO2", "C", 4, "x + 2 · (−2) = 0"], ["CH4", "C", -4, "x + 4 · (+1) = 0"], ["CO", "C", 2, "x + (−2) = 0"], ["HCOOH", "C", 2, "2 · (+1) + x + 2 · (−2) = 0"], ["CH3OH", "C", -2, "x + 4 · (+1) + (−2) = 0"], ["HCHO", "C", 0, "x + 2 · (+1) + (−2) = 0"],
+    ["Fe2O3", "Fe", 3, "2x + 3 · (−2) = 0"], ["[Fe(CN)6]^4-", "Fe", 2, "x + 6 · (−1) = −4 (Cyanid CN⁻)"], ["[Fe(CN)6]^3-", "Fe", 3, "x + 6 · (−1) = −3"], ["H[AuCl4]", "Au", 3, "(+1) + x + 4 · (−1) = 0"]
+  ];
+  CALC.oxNumber = () => {
+    const [f, el, v, how] = pick(OX);
+    return {
+      prompt: `Welche Oxidationszahl hat ${el} in ${P(f)}? (Vorzeichen mit angeben, z. B. -3)`,
+      answer: v, tolerance: { abs: 0.01 }, unit: "",
+      explanation: `${el} in ${P(f)}: ${sgn(v)}. Rechnung: ${how}. Summe der Oxidationszahlen = Ladung des Teilchens.`
+    };
+  };
+
+  // Nernst bei 25 °C: E = E° + (0,059 V / z) · lg(c_ox / c_red)
+  const HALF = [["Zn", -0.76, 2], ["Fe", -0.44, 2], ["Ni", -0.25, 2], ["Pb", -0.13, 2], ["Cu", 0.34, 2], ["Ag", 0.8, 1]];
+  const CONC = [1, 0.5, 0.1, 0.05, 0.01, 0.001, 0.0001, 2];
+  const deC = (c) => (c >= 0.001 ? de(c, 4) : de(c, 6));
+  CALC.nernst = () => {
+    const kind = pick(["half", "half", "conc", "cell", "hydrogen", "permanganate"]);
+    if (kind === "half") {
+      const [m, e0, z] = pick(HALF);
+      const c = pick(CONC.filter((x) => x !== 1));
+      const e = e0 + (0.059 / z) * Math.log10(c);
+      const ion = `${m}${z === 1 ? "⁺" : "²⁺"}`;
+      return {
+        prompt: `Berechne das Potenzial der Halbzelle ${m}/${ion} mit c(${ion}) = ${deC(c)} mol/l bei 25 °C. E°(${ion}/${m}) = ${sgn(e0)} V`,
+        answer: Math.round(e * 1000) / 1000, tolerance: { abs: 0.004 }, unit: "V",
+        explanation: `E = E° + (0,059 V / z) · lg c(${ion}) = ${sgn(e0)} V + (0,059 / ${z}) · lg ${deC(c)} = ${sgn(e0)} V ${e - e0 >= 0 ? "+" : "−"} ${de(Math.abs(e - e0), 3)} V = ${e >= 0 ? "+" : "−"}${de(Math.abs(e), 3)} V. Das Metall als Feststoff hat die Aktivität 1.`
+      };
+    }
+    if (kind === "conc") {
+      const [m, , z] = pick(HALF);
+      let c1 = pick([1, 0.1, 0.5]), c2 = pick([0.01, 0.001, 0.0001, 0.05]);
+      const e = (0.059 / z) * Math.log10(c1 / c2);
+      const ion = `${m}${z === 1 ? "⁺" : "²⁺"}`;
+      return {
+        prompt: `Konzentrationselement: zwei ${m}-Elektroden tauchen in ${ion}-Lösungen mit ${deC(c1)} mol/l und ${deC(c2)} mol/l. Welche Spannung liefert die Zelle bei 25 °C?`,
+        answer: Math.round(e * 1000) / 1000, tolerance: { abs: 0.004 }, unit: "V",
+        explanation: `E° kürzt sich heraus: ΔE = (0,059 V / ${z}) · lg(${deC(c1)} / ${deC(c2)}) = ${de(e, 3)} V. Die Elektrode in der verdünnten Lösung ist die Anode (Minuspol), dort geht Metall in Lösung.`
+      };
+    }
+    if (kind === "cell") {
+      const cCu = pick([1, 0.1, 0.01, 0.5]), cZn = pick([1, 0.1, 0.01, 0.001]);
+      const e = 1.1 + (0.059 / 2) * Math.log10(cCu / cZn);
+      return {
+        prompt: `Daniell-Element bei 25 °C: c(Cu²⁺) = ${deC(cCu)} mol/l, c(Zn²⁺) = ${deC(cZn)} mol/l. Welche Zellspannung misst man? (E°(Cu²⁺/Cu) = +0,34 V, E°(Zn²⁺/Zn) = −0,76 V)`,
+        answer: Math.round(e * 1000) / 1000, tolerance: { abs: 0.004 }, unit: "V",
+        explanation: `ΔE° = 0,34 V − (−0,76 V) = 1,10 V. ΔE = ΔE° + (0,059 V / 2) · lg(c(Cu²⁺) / c(Zn²⁺)) = 1,10 V + 0,0295 V · lg(${deC(cCu)} / ${deC(cZn)}) = ${de(e, 3)} V`
+      };
+    }
+    if (kind === "hydrogen") {
+      const pH = pick([1, 2, 3, 4, 5, 7, 9, 10, 12]);
+      const e = -0.059 * pH;
+      return {
+        prompt: `Wasserstoffelektrode (p(H₂) = 1 bar, 25 °C) in einer Lösung mit pH ${pH}. Welches Potenzial hat sie gegen die Normalwasserstoffelektrode?`,
+        answer: Math.round(e * 1000) / 1000, tolerance: { abs: 0.004 }, unit: "V",
+        explanation: `2 H⁺ + 2 e⁻ ⇌ H₂, E° = 0 V. E = 0 V + (0,059 V / 2) · lg(c(H⁺)² / p(H₂)) = −0,059 V · pH = ${de(e, 3)} V`
+      };
+    }
+    const pH = pick([0, 1, 2, 3, 4, 5]);
+    const e = 1.51 - (0.059 * 8 / 5) * pH;
+    return {
+      prompt: `MnO₄⁻ + 8 H⁺ + 5 e⁻ ⇌ Mn²⁺ + 4 H₂O, E° = +1,51 V. Welches Potenzial hat das System bei pH ${pH}, wenn c(MnO₄⁻) = c(Mn²⁺) ist (25 °C)?`,
+      answer: Math.round(e * 1000) / 1000, tolerance: { abs: 0.005 }, unit: "V",
+      explanation: `E = E° + (0,059 V / 5) · lg(c(MnO₄⁻) · c(H⁺)⁸ / c(Mn²⁺)). Mit gleichen Konzentrationen bleibt E = 1,51 V − (8 · 0,059 V / 5) · pH = 1,51 V − 0,0944 V · ${pH} = ${de(e, 3)} V. Permanganat oxidiert in saurer Lösung also deutlich stärker.`
+    };
+  };
+
+  CALC.phCalc = () => {
+    const kind = pick(["sa", "sb", "wa", "wa", "wb"]);
+    const c = pick([1, 0.5, 0.1, 0.05, 0.01, 0.001, 0.2]);
+    const r2 = (v) => Math.round(v * 100) / 100;
+    if (kind === "sa") {
+      const a = pick([["Salzsäure (HCl)", "HCl"], ["Salpetersäure (HNO₃)", "HNO₃"]]);
+      const ph = -Math.log10(c);
+      return { prompt: `Welchen pH hat ${a[0]} mit c = ${deC(c)} mol/l?`, answer: r2(ph), tolerance: { abs: 0.03 }, unit: "",
+        explanation: `Starke Säure, vollständig protolysiert: c(H₃O⁺) = c(${a[1]}). pH = −lg ${deC(c)} = ${de(ph, 2)}` };
+    }
+    if (kind === "sb") {
+      const b = pick(["Natronlauge (NaOH)", "Kalilauge (KOH)"]);
+      const ph = 14 + Math.log10(c);
+      return { prompt: `Welchen pH hat ${b} mit c = ${deC(c)} mol/l (25 °C)?`, answer: r2(ph), tolerance: { abs: 0.03 }, unit: "",
+        explanation: `Starke Base: c(OH⁻) = ${deC(c)} mol/l. pOH = −lg ${deC(c)} = ${de(-Math.log10(c), 2)}, pH = 14 − pOH = ${de(ph, 2)}` };
+    }
+    if (kind === "wa") {
+      const a = pick([["Essigsäure", 4.75], ["Ameisensäure", 3.75], ["Ammoniumchlorid-Lösung (NH₄⁺)", 9.25], ["Blausäure (HCN)", 9.21]]);
+      const ph = 0.5 * (a[1] - Math.log10(c));
+      return { prompt: `Welchen pH hat eine ${a[0]} mit c = ${deC(c)} mol/l? pKs = ${de(a[1])}`, answer: r2(ph), tolerance: { abs: 0.03 }, unit: "",
+        explanation: `Schwache Säure: pH = ½ · (pKs − lg c) = ½ · (${de(a[1])} − (${de(Math.log10(c), 2).replace("-", "−")})) = ${de(ph, 2)}` };
+    }
+    const b = pick([["Ammoniak-Lösung (NH₃)", 4.75], ["Natriumacetat-Lösung (CH₃COO⁻)", 9.25]]);
+    const poh = 0.5 * (b[1] - Math.log10(c));
+    return { prompt: `Welchen pH hat eine ${b[0]} mit c = ${deC(c)} mol/l? pKb = ${de(b[1])} (25 °C)`, answer: r2(14 - poh), tolerance: { abs: 0.03 }, unit: "",
+      explanation: `Schwache Base: pOH = ½ · (pKb − lg c) = ½ · (${de(b[1])} − (${de(Math.log10(c), 2).replace("-", "−")})) = ${de(poh, 2)}. pH = 14 − pOH = ${de(14 - poh, 2)}` };
+  };
+
+  CALC.molarMass = () => {
+    const f = pick(["NaCl", "H2SO4", "CaCO3", "Ca(OH)2", "CuSO4*5H2O", "KMnO4", "NaHCO3", "Na2S2O3*5H2O", "Fe2O3", "NH4Cl", "Al2O3", "MgSO4*7H2O", "C6H12O6", "KAl(SO4)2*12H2O", "K2Cr2O7", "AgNO3", "HNO3", "(NH4)2SO4", "C9H8O4"]);
+    const m = Chem.molarMass(f);
+    const { atoms } = Chem.parse(f);
+    const parts = Object.entries(atoms).map(([el, n]) => `${n > 1 ? n + " · " : ""}${de(Chem.MASS[el], 3)} (${el})`);
+    return {
+      prompt: `Berechne die molare Masse von ${P(f)}${f === "C9H8O4" ? " (Acetylsalicylsäure)" : f === "C6H12O6" ? " (Glucose)" : ""}.`,
+      answer: m, tolerance: { rel: 0.004 }, unit: "g/mol",
+      explanation: `M = ${parts.join(" + ")} = ${de(m, 2)} g/mol${f.includes("*") ? ". Das Kristallwasser zählt mit." : ""}`
+    };
+  };
+
+  CALC.concAcid = () => {
+    const a = pick([["Salzsäure", "HCl", 37, 1.19, 36.46], ["Salpetersäure", "HNO₃", 65, 1.39, 63.01], ["Schwefelsäure", "H₂SO₄", 96, 1.84, 98.08], ["Ammoniak-Lösung", "NH₃", 25, 0.91, 17.03]]);
+    const c = (a[3] * 1000 * a[2] / 100) / a[4];
+    if (Math.random() < 0.5) {
+      return {
+        prompt: `Konzentrierte ${a[0]}: w = ${a[2]} %, ρ = ${de(a[3])} g/ml, M(${a[1]}) = ${de(a[4])} g/mol. Wie hoch ist die Stoffmengenkonzentration?`,
+        answer: c, tolerance: { rel: 0.01 }, unit: "mol/l",
+        explanation: `1 l wiegt ${de(a[3] * 1000)} g, davon ${a[2]} % ${a[1]} = ${de(a[3] * 10 * a[2], 1)} g. c = ${de(a[3] * 10 * a[2], 1)} g / ${de(a[4])} g/mol pro Liter = ${de(c, 2)} mol/l`
+      };
+    }
+    const target = pick([0.1, 0.5, 1, 2]);
+    const vol = pick([250, 500, 1000]);
+    const v = (target * vol) / c;
+    return {
+      prompt: `Wie viel ml konzentrierte ${a[0]} (w = ${a[2]} %, ρ = ${de(a[3])} g/ml, M = ${de(a[4])} g/mol) brauchst du für ${de(vol)} ml einer ${de(target)}-molaren Lösung?`,
+      answer: v, tolerance: { rel: 0.015 }, unit: "ml",
+      explanation: `c(konz.) = ρ · w / M = ${de(a[3] * 1000)} g/l · ${de(a[2] / 100)} / ${de(a[4])} g/mol = ${de(c, 2)} mol/l. V = c₂ · V₂ / c₁ = ${de(target)} · ${de(vol)} ml / ${de(c, 2)} = ${de(v, 1)} ml${a[1] === "H₂SO₄" ? ". Immer erst das Wasser, dann die Säure!" : ""}`
+    };
+  };
+
+  CALC.titration = () => {
+    const acid = pick([["Salzsäure", "HCl", 1], ["Schwefelsäure", "H₂SO₄", 2], ["Essigsäure", "CH₃COOH", 1]]);
+    const vA = pick([10, 20, 25]);
+    const cB = pick([0.1, 0.1, 0.5, 1]);
+    const vB = randInt(80, 240) / 10;
+    const cA = (cB * vB) / (acid[2] * vA);
+    return {
+      prompt: `${de(vA)} ml ${acid[0]} werden mit Natronlauge (c = ${de(cB)} mol/l) titriert. Bis zum Äquivalenzpunkt verbrauchst du ${de(vB, 1)} ml. Wie hoch ist c(${acid[1]})?`,
+      answer: cA, tolerance: { rel: 0.01 }, unit: "mol/l",
+      explanation: `n(NaOH) = ${de(cB)} mol/l · ${de(vB / 1000, 4)} l = ${de(cB * vB, 3)} mmol. ${acid[2] === 2 ? "H₂SO₄ ist zweiprotonig: n(H₂SO₄) = n(NaOH) / 2. " : "Einprotonig: n(Säure) = n(NaOH). "}c = ${de(cB * vB / acid[2], 3)} mmol / ${de(vA)} ml = ${de(cA, 4)} mol/l`
+    };
+  };
+
+  CALC.thermite = () => {
+    const mAl = pick([27, 54, 100, 135, 250, 500]);
+    const nAl = mAl / 26.98;
+    if (Math.random() < 0.5) {
+      const mFe = nAl * 55.85;
+      return {
+        prompt: `Thermit: Fe₂O₃ + 2 Al → Al₂O₃ + 2 Fe. Wie viel Gramm Eisen entstehen höchstens aus ${de(mAl)} g Aluminium? (M(Al) = 26,98 g/mol, M(Fe) = 55,85 g/mol)`,
+        answer: mFe, tolerance: { rel: 0.01 }, unit: "g",
+        explanation: `n(Al) = ${de(mAl)} g / 26,98 g/mol = ${de(nAl, 3)} mol. Laut Gleichung n(Fe) = n(Al). m(Fe) = ${de(nAl, 3)} mol · 55,85 g/mol = ${de(mFe, 1)} g`
+      };
+    }
+    const mOx = (nAl / 2) * 159.69;
+    return {
+      prompt: `Thermit: Fe₂O₃ + 2 Al → Al₂O₃ + 2 Fe. Wie viel Gramm Eisen(III)-oxid brauchst du für ${de(mAl)} g Aluminium im stöchiometrischen Verhältnis? (M(Al) = 26,98 g/mol, M(Fe₂O₃) = 159,69 g/mol)`,
+      answer: mOx, tolerance: { rel: 0.01 }, unit: "g",
+      explanation: `n(Al) = ${de(nAl, 3)} mol, n(Fe₂O₃) = n(Al) / 2 = ${de(nAl / 2, 3)} mol. m = ${de(nAl / 2, 3)} mol · 159,69 g/mol = ${de(mOx, 1)} g`
+    };
+  };
+
+  CALC.haber = () => {
+    const kind = pick(["mass", "volume", "h2"]);
+    if (kind === "mass") {
+      const mN = pick([14, 28, 56, 100, 280, 1000]);
+      const m = (mN / 28.014) * 2 * 17.031;
+      return {
+        prompt: `Haber-Bosch: N₂ + 3 H₂ ⇌ 2 NH₃. Wie viel Gramm Ammoniak entstehen theoretisch aus ${de(mN)} g Stickstoff (vollständiger Umsatz)? (M(N₂) = 28,01 g/mol, M(NH₃) = 17,03 g/mol)`,
+        answer: m, tolerance: { rel: 0.01 }, unit: "g",
+        explanation: `n(N₂) = ${de(mN)} / 28,01 = ${de(mN / 28.014, 3)} mol → n(NH₃) = 2 · n(N₂) = ${de(2 * mN / 28.014, 3)} mol → m = ${de(m, 1)} g. In der Anlage setzt ein Durchgang nur etwa 15 % um, der Rest läuft im Kreis.`
+      };
+    }
+    if (kind === "volume") {
+      const vN = pick([1, 2, 5, 10, 22.4]);
+      return {
+        prompt: `Wie viel Liter Wasserstoff braucht man (gleiche Bedingungen), um ${de(vN)} l Stickstoff vollständig zu Ammoniak umzusetzen?`,
+        answer: 3 * vN, tolerance: { rel: 0.01 }, unit: "l",
+        explanation: `Bei Gasen verhalten sich die Volumina wie die Stoffmengen (Avogadro): N₂ : H₂ : NH₃ = 1 : 3 : 2. Also ${de(3 * vN)} l H₂, es entstehen ${de(2 * vN)} l NH₃. Das Gasvolumen halbiert sich, deshalb begünstigt hoher Druck die Ammoniakbildung.`
+      };
+    }
+    const mNH3 = pick([17, 34, 100, 170, 1000]);
+    const nH2 = (mNH3 / 17.031) * 1.5;
+    const V = nH2 * 22.414;
+    return {
+      prompt: `Welches Volumen Wasserstoff (Normbedingungen: 0 °C, 1013 hPa, Vm = 22,4 l/mol) braucht man für ${de(mNH3)} g Ammoniak? (M(NH₃) = 17,03 g/mol)`,
+      answer: V, tolerance: { rel: 0.01 }, unit: "l",
+      explanation: `n(NH₃) = ${de(mNH3 / 17.031, 3)} mol. Aus 3 H₂ werden 2 NH₃: n(H₂) = 1,5 · n(NH₃) = ${de(nH2, 3)} mol. V = ${de(nH2, 3)} mol · 22,4 l/mol = ${de(V, 1)} l`
+    };
+  };
+
+  CALC.gasVolume = () => {
+    const r = pick([["Zn", 65.38, "Zn + 2 HCl → ZnCl₂ + H₂", 1, "H₂"], ["Mg", 24.31, "Mg + 2 HCl → MgCl₂ + H₂", 1, "H₂"], ["CaCO₃", 100.09, "CaCO₃ + 2 HCl → CaCl₂ + H₂O + CO₂", 1, "CO₂"], ["Al", 26.98, "2 Al + 6 HCl → 2 AlCl₃ + 3 H₂", 1.5, "H₂"]]);
+    const m = pick([1, 2, 5, 6.5, 10, 13]);
+    const n = (m / r[1]) * r[3];
+    const V = n * 22.414;
+    return {
+      prompt: `${r[2]}. Welches Volumen ${r[4]} entsteht bei Normbedingungen (0 °C, 1013 hPa, Vm = 22,4 l/mol) aus ${de(m)} g ${r[0]}? (M(${r[0]}) = ${de(r[1])} g/mol)`,
+      answer: V, tolerance: { rel: 0.01 }, unit: "l",
+      explanation: `n(${r[0]}) = ${de(m)} / ${de(r[1])} = ${de(m / r[1], 4)} mol. n(${r[4]}) = ${r[3] === 1 ? "n(" + r[0] + ")" : "1,5 · n(Al)"} = ${de(n, 4)} mol. V = n · Vm = ${de(V, 2)} l`
+    };
+  };
+
   T.calc = (topic, spec) => Array.from({ length: spec.count || 5 }, () => () => {
     const gen = CALC[spec.generator];
     if (!gen) throw new Error(`Unbekannter Rechenaufgaben-Typ: ${spec.generator}`);
@@ -383,6 +642,41 @@
     if (!gen) throw new Error(`Unbekannter Sequenz-Typ: ${spec.generator}`);
     return Object.assign({ kind: "text" }, gen());
   });
+
+  // ---------- Reaktionsgleichung ausgleichen ----------
+  // sets: [{ left: ["Fe2O3", "Al"], right: [...], coef: [1, 2, 1, 2], prompt?, explanation? }]
+  T.balance = (topic, spec) => (spec.sets || []).map((set) => () => ({
+    kind: "balance",
+    prompt: set.prompt || spec.prompt || "Gleiche die Reaktionsgleichung aus (kleinste ganze Zahlen, 1 darfst du leer lassen).",
+    left: set.left, right: set.right, coef: set.coef,
+    explanation: set.explanation || ""
+  }));
+
+  // ---------- MO-Schema selbst befüllen ----------
+  T.mofill = (topic, spec) => (spec.species || []).map((id) => () => {
+    const sp = Chem.SPECIES[id];
+    return {
+      kind: "mo",
+      prompt: `Fülle das MO-Schema von ${sp.label}${sp.name ? ` (${sp.name})` : ""} mit ${sp.e} Elektronen und bestimme die Bindungsordnung.`,
+      species: id,
+      correct: Chem.occupancy(id),
+      bo: Chem.analyse(sp.set, Chem.occupancy(id)).order,
+      explanation: (() => { const a = Chem.analyse(sp.set, Chem.occupancy(id)); return `${a.bond} bindende, ${a.anti} antibindende Elektronen → BO = ${de(a.order)}. ${sp.label} ist ${a.magnetic}. ${sp.set === "mix" ? "Bei Li₂ bis N₂ liegt π2p wegen der s-p-Mischung unter σ2p." : sp.set === "nomix" ? "Ab O₂ liegt σ2p unter π2p." : ""} Entartete Orbitale werden erst einfach, dann doppelt besetzt (Hundsche Regel).`; })()
+    };
+  });
+
+  function eqText(q, coefs) {
+    const term = (f, c) => `${c && c !== 1 ? c + " " : ""}${Chem.pretty(f)}`;
+    const n = q.left.length;
+    return `${q.left.map((f, i) => term(f, coefs[i])).join(" + ")} → ${q.right.map((f, i) => term(f, coefs[n + i])).join(" + ")}`;
+  }
+
+  function moText(id, occ) {
+    const bx = Chem.boxes(Chem.SPECIES[id].set);
+    const byKey = {};
+    bx.forEach((b, i) => { byKey[b.key] = (byKey[b.key] || 0) + (occ[i] || 0); });
+    return Object.entries(byKey).filter(([, n]) => n).map(([k, n]) => `${k}${String(n).split("").map((d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]).join("")}`).join(" ") || "leer";
+  }
 
   // Eingabe einer Sequenz vereinheitlichen
   function normText(q, raw) {
@@ -493,12 +787,94 @@
       });
       return () => inp.value;
     }
+    if (q.kind === "balance") {
+      const n = q.left.length;
+      const box = (f, i) => `<span class="eq-term"><input class="coef" data-i="${i}" inputmode="numeric" autocomplete="off" placeholder="1" aria-label="Koeffizient vor ${esc(f)}"><span class="eq-f">${esc(Chem.pretty(f))}</span></span>`;
+      el.innerHTML = `<div class="equation">${q.left.map((f, i) => box(f, i)).join('<span class="eq-op">+</span>')}<span class="eq-op arrow">→</span>${q.right.map((f, i) => box(f, n + i)).join('<span class="eq-op">+</span>')}</div>
+        <div class="atom-check"><div class="muted small">Bilanz (wird beim Tippen aktualisiert):</div><div class="atom-grid"></div></div>`;
+      const inputs = [...el.querySelectorAll(".coef")];
+      const species = q.left.concat(q.right).map((f) => Chem.parse(f));
+      const read = () => inputs.map((x) => (x.value.trim() === "" ? 1 : Number(x.value.trim())));
+      const update = () => {
+        const c = read();
+        const L = {}, R = {};
+        let qL = 0, qR = 0;
+        species.forEach((sp, i) => {
+          const side = i < n ? L : R;
+          const k = isFinite(c[i]) ? c[i] : 0;
+          for (const [e, m] of Object.entries(sp.atoms)) side[e] = (side[e] || 0) + m * k;
+          if (i < n) qL += sp.charge * k; else qR += sp.charge * k;
+        });
+        const els = [...new Set(Object.keys(L).concat(Object.keys(R)))];
+        const cell = (name, a, b) => `<div class="atom-cell ${a === b ? "ok" : "bad"}"><b>${name}</b><span>${a} | ${b}</span></div>`;
+        const chg = (v) => (v > 0 ? "+" + v : v < 0 ? "−" + -v : "0");
+        el.querySelector(".atom-grid").innerHTML = els.map((e) => cell(e, L[e] || 0, R[e] || 0)).join("") +
+          (species.some((s) => s.charge) ? `<div class="atom-cell ${qL === qR ? "ok" : "bad"}"><b>Ladung</b><span>${chg(qL)} | ${chg(qR)}</span></div>` : "");
+      };
+      inputs.forEach((x) => x.addEventListener("input", update));
+      inputs.forEach((x, k) => x.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); if (k < inputs.length - 1) inputs[k + 1].focus(); else ctx.submit(); } }));
+      setTimeout(() => inputs[0].focus(), 0);
+      update();
+      return read;
+    }
+
+    if (q.kind === "mo") {
+      const sp = Chem.SPECIES[q.species];
+      const occ = q.correct.map(() => 0);
+      el.innerHTML = `<div class="anim-stage mo-stage"></div>
+        <p class="muted small">Klicke auf ein MO-Kästchen: leer → ↑ → ↑↓ → leer. <b class="mo-count"></b></p>
+        <div class="numeric"><label for="mo-bo">Bindungsordnung</label> <input type="text" inputmode="decimal" id="mo-bo" autocomplete="off" placeholder="z. B. 2,5"></div>`;
+      const stage = el.querySelector(".mo-stage");
+      const draw = () => {
+        stage.innerHTML = Chem.moSvg(q.species, occ, { clickable: !el.dataset.locked, showAtoms: true });
+        const total = occ.reduce((a, b) => a + b, 0);
+        el.querySelector(".mo-count").textContent = `${total} von ${sp.e} Elektronen verteilt`;
+      };
+      stage.addEventListener("click", (e) => {
+        const g = e.target.closest("[data-box]");
+        if (!g || el.dataset.locked) return;
+        const i = Number(g.dataset.box);
+        occ[i] = (occ[i] + 1) % 3;
+        draw();
+      });
+      stage.addEventListener("keydown", (e) => {
+        const g = e.target.closest("[data-box]");
+        if (!g || (e.key !== "Enter" && e.key !== " ")) return;
+        e.preventDefault(); e.stopPropagation();
+        const i = Number(g.dataset.box);
+        occ[i] = (occ[i] + 1) % 3;
+        draw();
+        const again = stage.querySelector(`[data-box="${i}"]`);
+        if (again) again.focus();
+      });
+      el.querySelector("#mo-bo").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); ctx.submit(); } });
+      draw();
+      return () => ({ occ: occ.slice(), bo: el.querySelector("#mo-bo").value });
+    }
+
     return () => null;
+  }
+
+  function moCheck(q, occ) {
+    const bx = Chem.boxes(Chem.SPECIES[q.species].set);
+    const levels = [...new Set(bx.map((b) => b.key))];
+    return levels.every((k) => {
+      const ids = bx.map((b, i) => i).filter((i) => bx[i].key === k);
+      const a = ids.map((i) => occ[i]).sort().join(), b = ids.map((i) => q.correct[i]).sort().join();
+      return a === b;
+    });
+  }
+
+  function balanceOk(q, c) {
+    if (!c.every((v) => Number.isInteger(v) && v > 0)) return false;
+    return c.every((v, i) => v * q.coef[0] === q.coef[i] * c[0]);
   }
 
   function check(q, ans) {
     if (q.kind === "order") return ans.every((s, i) => s === q.correct[i]);
     if (q.kind === "match" || q.kind === "label" || q.kind === "truefalse" || q.kind === "cloze") return ans.every((s, i) => s === q.correct[i]);
+    if (q.kind === "balance") return balanceOk(q, ans);
+    if (q.kind === "mo") { const bo = parseNumber(ans.bo); return moCheck(q, ans.occ) && Math.abs(bo - q.bo) < 0.01; }
     if (q.kind === "text") return normText(q, ans) === normText(q, q.norm === "peptide3" ? q.answer.split("").map((x) => THREE[x]).join("-") : q.answer);
     if (q.kind === "numeric") {
       const v = parseNumber(ans);
@@ -548,6 +924,27 @@
       });
       return;
     }
+    if (q.kind === "balance") {
+      const ok = balanceOk(q, ans);
+      el.querySelectorAll(".coef").forEach((x, i) => {
+        x.disabled = true;
+        x.classList.add(ok || ans[i] === q.coef[i] ? "ok" : "bad");
+      });
+      el.insertAdjacentHTML("beforeend", `<div class="eq-solution">${ok && ans.some((v, i) => v !== q.coef[i]) ? "Stimmt, aber kürzbar: " : "Ausgeglichen: "}${esc(eqText(q, q.coef))}</div>`);
+      return;
+    }
+    if (q.kind === "mo") {
+      el.dataset.locked = "1";
+      const okOcc = moCheck(q, ans.occ);
+      const bo = el.querySelector("#mo-bo");
+      bo.disabled = true;
+      bo.classList.add(Math.abs(parseNumber(ans.bo) - q.bo) < 0.01 ? "ok" : "bad");
+      const stage = el.querySelector(".mo-stage");
+      stage.innerHTML = Chem.moSvg(q.species, ans.occ, { showAtoms: true });
+      stage.classList.add(okOcc ? "ok" : "bad");
+      if (!okOcc) el.insertAdjacentHTML("beforeend", `<div class="small muted" style="margin-top:10px">So ist es richtig:</div><div class="anim-stage mo-stage">${Chem.moSvg(q.species, q.correct, { showAtoms: true })}</div>`);
+      return;
+    }
     if (q.kind === "numeric" || q.kind === "text") {
       const inp = el.querySelector("#num-in");
       inp.disabled = true;
@@ -563,6 +960,8 @@
     if (q.kind === "truefalse") return ans.map((a, i) => `${i + 1}: ${a || "–"}`).join("; ");
     if (q.kind === "cloze") return ans.map((a) => a || "–").join(", ");
     if (q.kind === "text") return ans || "–";
+    if (q.kind === "balance") return eqText(q, ans);
+    if (q.kind === "mo") return `${moText(q.species, ans.occ)}; BO ${ans.bo || "–"}`;
     return String(ans);
   }
 
@@ -573,6 +972,8 @@
     if (q.kind === "numeric") return `${de(q.answer, 3)} ${q.unit || ""}`.trim();
     if (q.kind === "truefalse") return q.correct.map((c, i) => `${i + 1}: ${c}`).join("; ");
     if (q.kind === "cloze") return q.correct.join(", ");
+    if (q.kind === "balance") return eqText(q, q.coef);
+    if (q.kind === "mo") return `${moText(q.species, q.correct)}; Bindungsordnung ${de(q.bo)}`;
     if (q.kind === "text") return q.norm === "peptide3" ? q.answer.split("").map((x) => THREE[x]).join("-") : q.norm === "peptide" ? `${q.answer} (${q.answer.split("").map((x) => THREE[x]).join("-")})` : q.answer;
     return "";
   }

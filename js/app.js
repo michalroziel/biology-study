@@ -413,7 +413,7 @@
     document.getElementById("after").innerHTML = `
       <div class="feedback ${ok ? "good" : "bad"}">
         <strong>${ok ? pick(PRAISE) : `Noch nicht ganz${sc ? ` (${esc(sc)})` : ""}.${
-          q.kind === "order" || q.kind === "numeric" || q.kind === "text" ? ` Richtig ist: ${esc(Tasks.correctText(q))}` : q.kind === "truefalse" ? " Die richtige Antwort ist jeweils umrandet." : q.kind === "cloze" ? " Die richtigen Wörter stehen grün neben den Lücken." : " Die richtigen Antworten stehen grün unter den Feldern."}`}</strong>
+          q.kind === "order" || q.kind === "numeric" || q.kind === "text" || q.kind === "balance" || q.kind === "mo" ? ` Richtig ist: ${esc(Tasks.correctText(q))}` : q.kind === "truefalse" ? " Die richtige Antwort ist jeweils umrandet." : q.kind === "cloze" ? " Die richtigen Wörter stehen grün neben den Lücken." : " Die richtigen Antworten stehen grün unter den Feldern."}`}</strong>
         ${q.explanation ? `<span>${esc(q.explanation)}</span>` : ""}
       </div>
       <div class="actions"><button class="btn" id="next">${last ? "Auswertung" : "Weiter"} (Enter)</button></div>
@@ -580,7 +580,7 @@
     `;
     const start = window.Animations && window.Animations[anim.type];
     const box = document.getElementById("anim");
-    if (!start) { box.textContent = `Animation „${anim.type}“ nicht gefunden.`; return; }
+    if (!start) { box.innerHTML = `<div class="feedback bad"><strong>Animation „${esc(anim.type)}“ nicht gefunden.</strong><span>Wahrscheinlich hat dein Browser noch eine alte Version gespeichert. <a href="javascript:location.reload(true)">Neu laden</a> (oder Cmd+Shift+R) sollte helfen.</span></div>`; return; }
     stopAnimation = start(box, anim.options || {}, topic) || null;
   }
 

@@ -34,5 +34,23 @@
     "icon": "🧮",
     "color": "#e8590c",
     "short": "Rechnen"
+  },
+  {
+    "id": "general-chemistry",
+    "title": "Allgemeine Chemie",
+    "description": "MO-Theorie, VSEPR, Säure-Base-Definitionen, Redox und Nernst, chemisches Rechnen und IMPP-Fragen. Mit MO-Schema zum Selbstbefüllen und Gleichungen zum Ausgleichen.",
+    "file": "data/general-chemistry.json",
+    "icon": "⚛️",
+    "color": "#c2255c",
+    "short": "Allg. Chemie"
+  },
+  {
+    "id": "inorganic-chemistry",
+    "title": "Anorganische Chemie",
+    "description": "Trivialnamen (Königswasser & Co.), Besonderheiten von N, O, P, S und Brom, Graphit und Diamant, Haber-Bosch, Linde-Verfahren und Thermitschweißen.",
+    "file": "data/inorganic-chemistry.json",
+    "icon": "🧪",
+    "color": "#0c8599",
+    "short": "Anorganik"
   }
 ]

@@ -506,3 +506,55 @@ svg.cell .pin text { fill: #ffffff; font: 700 12px Arial, Helvetica, sans-serif;
 .task-select.bad { border-color: var(--bad); background: var(--bad-bg); text-decoration: line-through; }
 .cloze .fix { color: var(--good); font-weight: 700; margin-left: 4px; }
 .text-answer input { width: 100%; max-width: 520px; font-family: ui-monospace, Menlo, monospace; letter-spacing: 0.06em; }
+
+/* ================= Chemie ================= */
+/* Reaktionsgleichung ausgleichen */
+.equation {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 1.2rem;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px;
+}
+.eq-term { display: inline-flex; align-items: center; gap: 4px; }
+.eq-f { font-weight: 600; white-space: nowrap; }
+.eq-op { color: var(--muted); font-weight: 700; }
+.eq-op.arrow { font-size: 1.4rem; color: var(--topic); padding: 0 4px; }
+.coef {
+  width: 2.6em; font: inherit; font-weight: 700; text-align: center; padding: 4px 2px; border-radius: 8px;
+  border: 1.5px solid var(--border); background: var(--bg); color: var(--text);
+}
+.coef:focus { outline: none; border-color: var(--topic); box-shadow: 0 0 0 3px color-mix(in srgb, var(--topic) 25%, transparent); }
+.coef.ok { border-color: var(--good); background: var(--good-bg); }
+.coef.bad { border-color: var(--bad); background: var(--bad-bg); }
+.atom-check { margin-top: 10px; }
+.atom-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.atom-cell {
+  display: inline-flex; flex-direction: column; align-items: center; min-width: 56px; padding: 4px 8px;
+  border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-size: 0.85rem;
+  transition: background 0.2s, border-color 0.2s;
+}
+.atom-cell b { font-size: 0.95rem; }
+.atom-cell span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.atom-cell.ok { border-color: var(--good); background: var(--good-bg); }
+.atom-cell.bad { border-color: #f0a8a8; }
+.eq-solution { margin-top: 10px; font-weight: 600; color: var(--good); animation: viewIn 0.3s var(--ease) both; }
+
+/* MO-Schema */
+.mo-stage { max-width: 620px; }
+.mo-stage.ok { border-color: var(--good); }
+.mo-stage.bad { border-color: var(--bad); }
+.mo-box.click { cursor: pointer; }
+.mo-box.click:hover rect, .mo-box.click:focus rect { stroke-width: 3; }
+.mo-box.click:focus { outline: none; }
+.mo-svg text { font-family: Arial, Helvetica, sans-serif; user-select: none; }
+#mo-stage { max-width: 680px; }
+
+/* Galvanische Zelle */
+.gv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+.gv-side { display: grid; gap: 8px; margin: 0 !important; }
+.gv-side label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.gv-side select { font: inherit; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.gv-side input[type=range] { accent-color: var(--topic); flex: 1; min-width: 120px; }
+@media (max-width: 640px) { .gv-grid { grid-template-columns: 1fr; } }
+
+.check-inline { display: inline-flex; align-items: center; gap: 6px; }
+.check-inline input { accent-color: var(--topic); }
+table.compare td:first-child { font-weight: 600; white-space: nowrap; }

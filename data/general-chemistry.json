@@ -1,0 +1,1248 @@
+{
+  "id": "general-chemistry",
+  "title": "Allgemeine Chemie",
+  "description": "MO-Theorie, VSEPR, Säure-Base-Definitionen, Redox und Nernst, chemisches Rechnen und IMPP-Fragen.",
+  "fields": {
+    "name": "Teilchen",
+    "axe": "AXE-Typ",
+    "shape": "Molekülgeometrie",
+    "ep": "Elektronenpaar-Geometrie",
+    "angle": "Bindungswinkel",
+    "lp": "freie Paare am Zentralatom",
+    "note": "Hinweis"
+  },
+  "explain": "{name}: {axe} → {shape} (Elektronenpaare {ep}, Winkel {angle}). {note}",
+  "questionTypes": [
+    {
+      "id": "vsepr-shape",
+      "label": "VSEPR: Molekülgeometrie",
+      "prompt": "Welche Molekülgeometrie hat {name}?",
+      "answer": "shape"
+    },
+    {
+      "id": "vsepr-axe",
+      "label": "VSEPR: AXE-Typ bestimmen",
+      "prompt": "Welcher AXE-Typ beschreibt {name}?",
+      "answer": "axe"
+    },
+    {
+      "id": "vsepr-ep",
+      "label": "VSEPR: Elektronenpaar-Geometrie",
+      "prompt": "Wie sind die Elektronenpaare (bindend und frei) um das Zentralatom in {name} angeordnet?",
+      "answer": "ep",
+      "allOptions": true
+    },
+    {
+      "id": "vsepr-angle",
+      "label": "VSEPR: Bindungswinkel",
+      "prompt": "Welcher Bindungswinkel passt zu {name}?",
+      "answer": "angle"
+    }
+  ],
+  "items": [
+    {
+      "id": "co2",
+      "name": "CO₂",
+      "axe": "AX₂",
+      "shape": "linear",
+      "ep": "linear",
+      "angle": "180°",
+      "lp": "0",
+      "note": "Doppelbindungen zählen wie ein Bindungspartner."
+    },
+    {
+      "id": "becl2",
+      "name": "BeCl₂ (Gasphase)",
+      "axe": "AX₂",
+      "shape": "linear",
+      "ep": "linear",
+      "angle": "180°",
+      "lp": "0",
+      "note": "Be hat nur 2 Valenzelektronen: Elektronenmangel, Lewis-Säure."
+    },
+    {
+      "id": "hcn",
+      "name": "HCN",
+      "axe": "AX₂",
+      "shape": "linear",
+      "ep": "linear",
+      "angle": "180°",
+      "lp": "0",
+      "note": "C–H-Einfach- und C≡N-Dreifachbindung."
+    },
+    {
+      "id": "bf3",
+      "name": "BF₃",
+      "axe": "AX₃",
+      "shape": "trigonal-planar",
+      "ep": "trigonal-planar",
+      "angle": "120°",
+      "lp": "0",
+      "note": "Bor hat nur ein Elektronensextett: typische Lewis-Säure."
+    },
+    {
+      "id": "so3",
+      "name": "SO₃",
+      "axe": "AX₃",
+      "shape": "trigonal-planar",
+      "ep": "trigonal-planar",
+      "angle": "120°",
+      "lp": "0",
+      "note": "Anhydrid der Schwefelsäure."
+    },
+    {
+      "id": "no3",
+      "name": "NO₃⁻",
+      "axe": "AX₃",
+      "shape": "trigonal-planar",
+      "ep": "trigonal-planar",
+      "angle": "120°",
+      "lp": "0",
+      "note": "Mesomeriestabilisiert, alle N–O-Bindungen gleich lang."
+    },
+    {
+      "id": "co3",
+      "name": "CO₃²⁻",
+      "axe": "AX₃",
+      "shape": "trigonal-planar",
+      "ep": "trigonal-planar",
+      "angle": "120°",
+      "lp": "0",
+      "note": "Mesomeriestabilisiert wie Nitrat."
+    },
+    {
+      "id": "so2",
+      "name": "SO₂",
+      "axe": "AX₂E",
+      "shape": "gewinkelt",
+      "ep": "trigonal-planar",
+      "angle": "≈ 119°",
+      "lp": "1",
+      "note": "Ein freies Elektronenpaar am Schwefel."
+    },
+    {
+      "id": "o3",
+      "name": "O₃",
+      "axe": "AX₂E",
+      "shape": "gewinkelt",
+      "ep": "trigonal-planar",
+      "angle": "≈ 117°",
+      "lp": "1",
+      "note": "Ozon, mesomere Grenzformeln mit Formalladungen."
+    },
+    {
+      "id": "ch4",
+      "name": "CH₄",
+      "axe": "AX₄",
+      "shape": "tetraedrisch",
+      "ep": "tetraedrisch",
+      "angle": "109,5°",
+      "lp": "0",
+      "note": "Idealer Tetraederwinkel."
+    },
+    {
+      "id": "nh4",
+      "name": "NH₄⁺",
+      "axe": "AX₄",
+      "shape": "tetraedrisch",
+      "ep": "tetraedrisch",
+      "angle": "109,5°",
+      "lp": "0",
+      "note": "Isoelektronisch zu CH₄."
+    },
+    {
+      "id": "so4",
+      "name": "SO₄²⁻",
+      "axe": "AX₄",
+      "shape": "tetraedrisch",
+      "ep": "tetraedrisch",
+      "angle": "109,5°",
+      "lp": "0",
+      "note": "Sulfat."
+    },
+    {
+      "id": "po4",
+      "name": "PO₄³⁻",
+      "axe": "AX₄",
+      "shape": "tetraedrisch",
+      "ep": "tetraedrisch",
+      "angle": "109,5°",
+      "lp": "0",
+      "note": "Phosphat."
+    },
+    {
+      "id": "nh3",
+      "name": "NH₃",
+      "axe": "AX₃E",
+      "shape": "trigonal-pyramidal",
+      "ep": "tetraedrisch",
+      "angle": "≈ 107°",
+      "lp": "1",
+      "note": "Das freie Elektronenpaar braucht mehr Platz und drückt die Winkel zusammen."
+    },
+    {
+      "id": "h3o",
+      "name": "H₃O⁺",
+      "axe": "AX₃E",
+      "shape": "trigonal-pyramidal",
+      "ep": "tetraedrisch",
+      "angle": "< 109,5°",
+      "lp": "1",
+      "note": "Oxonium-Ion, isoelektronisch zu NH₃."
+    },
+    {
+      "id": "pcl3",
+      "name": "PCl₃",
+      "axe": "AX₃E",
+      "shape": "trigonal-pyramidal",
+      "ep": "tetraedrisch",
+      "angle": "≈ 100°",
+      "lp": "1",
+      "note": "Bei schwereren Zentralatomen werden die Winkel kleiner."
+    },
+    {
+      "id": "h2o",
+      "name": "H₂O",
+      "axe": "AX₂E₂",
+      "shape": "gewinkelt",
+      "ep": "tetraedrisch",
+      "angle": "104,5°",
+      "lp": "2",
+      "note": "Zwei freie Elektronenpaare am Sauerstoff."
+    },
+    {
+      "id": "h2s",
+      "name": "H₂S",
+      "axe": "AX₂E₂",
+      "shape": "gewinkelt",
+      "ep": "tetraedrisch",
+      "angle": "≈ 92°",
+      "lp": "2",
+      "note": "Fast 90°: Schwefel nutzt kaum hybridisierte Orbitale."
+    },
+    {
+      "id": "pcl5",
+      "name": "PCl₅",
+      "axe": "AX₅",
+      "shape": "trigonal-bipyramidal",
+      "ep": "trigonal-bipyramidal",
+      "angle": "90° und 120°",
+      "lp": "0",
+      "note": "Oktettaufweitung: geht bei P, nicht bei N."
+    },
+    {
+      "id": "sf4",
+      "name": "SF₄",
+      "axe": "AX₄E",
+      "shape": "wippenförmig",
+      "ep": "trigonal-bipyramidal",
+      "angle": "≈ 102° und 173°",
+      "lp": "1",
+      "note": "Das freie Paar sitzt äquatorial."
+    },
+    {
+      "id": "clf3",
+      "name": "ClF₃",
+      "axe": "AX₃E₂",
+      "shape": "T-förmig",
+      "ep": "trigonal-bipyramidal",
+      "angle": "≈ 87,5°",
+      "lp": "2",
+      "note": "Zwei freie Paare äquatorial."
+    },
+    {
+      "id": "xef2",
+      "name": "XeF₂",
+      "axe": "AX₂E₃",
+      "shape": "linear",
+      "ep": "trigonal-bipyramidal",
+      "angle": "180°",
+      "lp": "3",
+      "note": "Drei freie Paare äquatorial, F-Atome axial."
+    },
+    {
+      "id": "i3",
+      "name": "I₃⁻",
+      "axe": "AX₂E₃",
+      "shape": "linear",
+      "ep": "trigonal-bipyramidal",
+      "angle": "180°",
+      "lp": "3",
+      "note": "Triiodid, z. B. in Lugolscher Lösung und bei der Iodometrie."
+    },
+    {
+      "id": "sf6",
+      "name": "SF₆",
+      "axe": "AX₆",
+      "shape": "oktaedrisch",
+      "ep": "oktaedrisch",
+      "angle": "90°",
+      "lp": "0",
+      "note": "Sehr reaktionsträge, Isoliergas."
+    },
+    {
+      "id": "brf5",
+      "name": "BrF₅",
+      "axe": "AX₅E",
+      "shape": "quadratisch-pyramidal",
+      "ep": "oktaedrisch",
+      "angle": "≈ 85°",
+      "lp": "1",
+      "note": "Ein freies Paar."
+    },
+    {
+      "id": "xef4",
+      "name": "XeF₄",
+      "axe": "AX₄E₂",
+      "shape": "quadratisch-planar",
+      "ep": "oktaedrisch",
+      "angle": "90°",
+      "lp": "2",
+      "note": "Die zwei freien Paare stehen sich gegenüber (trans)."
+    }
+  ],
+  "animations": [
+    {
+      "id": "mo",
+      "title": "MO-Schema zum Durchklicken",
+      "type": "moDiagram",
+      "description": "Elektronen nach Aufbauprinzip und Hundscher Regel einfüllen. Bindungsordnung und Magnetismus von H₂ bis Ne₂ und den O₂-Ionen.",
+      "options": {
+        "species": [
+          "H2",
+          "He2",
+          "Li2",
+          "Be2",
+          "B2",
+          "C2",
+          "N2",
+          "O2",
+          "F2",
+          "Ne2",
+          "O2+",
+          "O2-",
+          "O2 2-"
+        ]
+      }
+    },
+    {
+      "id": "vsepr",
+      "title": "VSEPR-Modelle in 3D",
+      "type": "vsepr",
+      "description": "Alle 13 AXE-Typen zum Drehen, mit und ohne freie Elektronenpaare."
+    },
+    {
+      "id": "galvanic",
+      "title": "Galvanische Zelle und Nernst-Gleichung",
+      "type": "galvanic",
+      "description": "Daniell-Element, andere Metallpaare und Konzentrationselemente. Konzentrationen verschieben, Spannung live berechnen."
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Welche Aussage zum Sauerstoffmolekül (O₂) trifft NICHT zu?",
+      "options": [
+        "O₂ ist diamagnetisch.",
+        "O₂ hat laut MO-Schema die Bindungsordnung 2.",
+        "O₂ besitzt zwei ungepaarte Elektronen in π*-Orbitalen.",
+        "Das Hyperoxid-Ion O₂⁻ hat eine kleinere Bindungsordnung als O₂."
+      ],
+      "answer": "O₂ ist diamagnetisch.",
+      "explanation": "O₂ ist paramagnetisch (Diradikal). Das erklärt erst die MO-Theorie, nicht die Lewis-Formel."
+    },
+    {
+      "prompt": "Ordne nach steigender Bindungsordnung: O₂²⁻, O₂⁻, O₂, O₂⁺",
+      "options": [
+        "O₂²⁻ < O₂⁻ < O₂ < O₂⁺",
+        "O₂⁺ < O₂ < O₂⁻ < O₂²⁻",
+        "O₂ < O₂⁺ < O₂⁻ < O₂²⁻",
+        "alle haben Bindungsordnung 2"
+      ],
+      "answer": "O₂²⁻ < O₂⁻ < O₂ < O₂⁺",
+      "explanation": "BO: 1 < 1,5 < 2 < 2,5. Je mehr Elektronen in die antibindenden π*-Orbitale kommen, desto schwächer und länger die Bindung."
+    },
+    {
+      "prompt": "Welches Teilchen ist eine Lewis-Säure, aber keine Brønsted-Säure?",
+      "options": [
+        "BF₃",
+        "HCl",
+        "NH₄⁺",
+        "H₂O"
+      ],
+      "answer": "BF₃",
+      "explanation": "BF₃ hat ein Elektronensextett und nimmt ein Elektronenpaar auf, besitzt aber kein abspaltbares Proton."
+    },
+    {
+      "prompt": "Welche Definition stammt von Brønsted?",
+      "options": [
+        "Säuren sind Protonendonatoren, Basen Protonenakzeptoren.",
+        "Säuren bilden in Wasser H⁺, Basen OH⁻.",
+        "Säuren sind Elektronenpaarakzeptoren.",
+        "Säuren reagieren mit Metallen unter H₂-Entwicklung."
+      ],
+      "answer": "Säuren sind Protonendonatoren, Basen Protonenakzeptoren.",
+      "explanation": "Arrhenius: H⁺/OH⁻ in Wasser. Brønsted: Protonenübertragung. Lewis: Elektronenpaare."
+    },
+    {
+      "prompt": "Welche Aussage zum Arrhenius-Konzept trifft zu?",
+      "options": [
+        "Es ist auf wässrige Lösungen beschränkt.",
+        "Es erklärt, warum NH₃ eine Base ist.",
+        "Es beschreibt Säuren als Elektronenpaarakzeptoren.",
+        "Es kennt korrespondierende Säure-Base-Paare."
+      ],
+      "answer": "Es ist auf wässrige Lösungen beschränkt.",
+      "explanation": "Arrhenius: Säuren dissoziieren in Wasser zu H⁺, Basen zu OH⁻. NH₃ (ohne OH) erklärt erst Brønsted."
+    },
+    {
+      "prompt": "Welches ist die korrespondierende Base von H₂PO₄⁻?",
+      "options": [
+        "HPO₄²⁻",
+        "H₃PO₄",
+        "PO₄³⁻",
+        "H₂O"
+      ],
+      "answer": "HPO₄²⁻",
+      "explanation": "Korrespondierende Base = Säure minus ein Proton. H₂PO₄⁻ ist ein Ampholyt: Base zu H₃PO₄, Säure zu HPO₄²⁻."
+    },
+    {
+      "prompt": "Welche Teilchen sind Ampholyte?",
+      "options": [
+        "H₂O, HCO₃⁻, HSO₄⁻",
+        "Cl⁻, Na⁺, NO₃⁻",
+        "HCl, HNO₃, HClO₄",
+        "OH⁻, O²⁻, NH₂⁻"
+      ],
+      "answer": "H₂O, HCO₃⁻, HSO₄⁻",
+      "explanation": "Ampholyte können Protonen abgeben und aufnehmen."
+    },
+    {
+      "prompt": "In welcher Verbindung hat Stickstoff die Oxidationszahl +5?",
+      "options": [
+        "HNO₃",
+        "NH₃",
+        "NO₂",
+        "N₂O"
+      ],
+      "answer": "HNO₃",
+      "explanation": "HNO₃: (+1) + x + 3·(−2) = 0 → x = +5. NH₃ −3, N₂O +1, NO₂ +4."
+    },
+    {
+      "prompt": "Was passiert an der Anode einer galvanischen Zelle?",
+      "options": [
+        "Oxidation, sie ist der Minuspol.",
+        "Reduktion, sie ist der Pluspol.",
+        "Oxidation, sie ist der Pluspol.",
+        "Reduktion, sie ist der Minuspol."
+      ],
+      "answer": "Oxidation, sie ist der Minuspol.",
+      "explanation": "Merkhilfe: Anode = Oxidation (beide Vokale), Kathode = Reduktion. In der galvanischen Zelle ist die Anode der Minuspol, bei der Elektrolyse der Pluspol."
+    },
+    {
+      "prompt": "Wie ändert sich das Potenzial einer Cu/Cu²⁺-Halbzelle, wenn c(Cu²⁺) auf ein Zehntel sinkt (25 °C)?",
+      "options": [
+        "Es sinkt um etwa 0,03 V.",
+        "Es steigt um etwa 0,03 V.",
+        "Es sinkt um etwa 0,059 V.",
+        "Es bleibt gleich, weil E° konstant ist."
+      ],
+      "answer": "Es sinkt um etwa 0,03 V.",
+      "explanation": "ΔE = (0,059 V / z) · lg(0,1) = −0,0295 V bei z = 2."
+    },
+    {
+      "prompt": "Welche Größe ist in der Nernst-Gleichung NICHT enthalten?",
+      "options": [
+        "die Masse der Elektrode",
+        "die Temperatur",
+        "die Zahl der übertragenen Elektronen",
+        "die Konzentrationen von Ox und Red"
+      ],
+      "answer": "die Masse der Elektrode",
+      "explanation": "E = E° + (R·T / z·F) · ln(a(Ox)/a(Red)). Feste Stoffe haben die Aktivität 1."
+    },
+    {
+      "prompt": "Welches Molekül hat ein Dipolmoment?",
+      "options": [
+        "H₂O",
+        "CO₂",
+        "BF₃",
+        "CH₄"
+      ],
+      "answer": "H₂O",
+      "explanation": "Bei CO₂, BF₃ und CH₄ heben sich die Bindungsdipole wegen der symmetrischen Geometrie auf. H₂O ist gewinkelt."
+    },
+    {
+      "prompt": "Warum ist der H–N–H-Winkel in NH₃ kleiner als der Tetraederwinkel?",
+      "options": [
+        "Das freie Elektronenpaar braucht mehr Platz als ein bindendes.",
+        "Stickstoff ist sp²-hybridisiert.",
+        "Die H-Atome ziehen sich gegenseitig an.",
+        "NH₃ ist planar."
+      ],
+      "answer": "Das freie Elektronenpaar braucht mehr Platz als ein bindendes.",
+      "explanation": "VSEPR: freies Paar > bindendes Paar in der Abstoßung. NH₃ ≈ 107°, H₂O ≈ 104,5°."
+    },
+    {
+      "prompt": "Welches Teilchen ist isoelektronisch zu N₂?",
+      "options": [
+        "CO",
+        "O₂",
+        "NO",
+        "F₂"
+      ],
+      "answer": "CO",
+      "explanation": "N₂, CO, CN⁻ und NO⁺ haben je 10 Valenzelektronen und Bindungsordnung 3."
+    },
+    {
+      "prompt": "Welcher pH-Wert stellt sich in 0,01 M Salzsäure ein?",
+      "options": [
+        "2",
+        "1",
+        "0,01",
+        "12"
+      ],
+      "answer": "2",
+      "explanation": "HCl ist eine starke Säure: c(H₃O⁺) = 10⁻² mol/l → pH = 2."
+    },
+    {
+      "prompt": "Welches Oxidationsmittel ist am stärksten?",
+      "options": [
+        "F₂",
+        "Cl₂",
+        "Br₂",
+        "I₂"
+      ],
+      "answer": "F₂",
+      "explanation": "Das Standardpotenzial sinkt in der Gruppe: F₂/F⁻ +2,87 V, Cl₂ +1,36 V, Br₂ +1,07 V, I₂ +0,54 V. Deshalb oxidiert Chlor Bromid zu Brom, aber nicht umgekehrt."
+    },
+    {
+      "prompt": "Was sagt die Bindungsordnung 0 laut MO-Theorie aus?",
+      "options": [
+        "Das Molekül ist nicht stabil.",
+        "Das Molekül ist paramagnetisch.",
+        "Es gibt nur π-Bindungen.",
+        "Das Molekül ist besonders stabil."
+      ],
+      "answer": "Das Molekül ist nicht stabil.",
+      "explanation": "Gleich viele bindende und antibindende Elektronen: He₂, Be₂ und Ne₂ existieren nicht als stabile Moleküle."
+    },
+    {
+      "prompt": "Welche Aussage zur Hundschen Regel trifft zu?",
+      "options": [
+        "Entartete Orbitale werden zuerst einfach mit parallelem Spin besetzt.",
+        "Jedes Orbital fasst höchstens ein Elektron.",
+        "Antibindende Orbitale werden vor bindenden gefüllt.",
+        "Elektronen im selben Orbital haben gleichen Spin."
+      ],
+      "answer": "Entartete Orbitale werden zuerst einfach mit parallelem Spin besetzt.",
+      "explanation": "Pauli: höchstens 2 Elektronen mit entgegengesetztem Spin pro Orbital. Hund: erst einfach besetzen."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t-mofill",
+      "label": "MO-Schema selbst befüllen",
+      "type": "mofill",
+      "species": [
+        "H2",
+        "He2+",
+        "Li2",
+        "B2",
+        "C2",
+        "N2",
+        "N2+",
+        "O2",
+        "O2+",
+        "O2-",
+        "O2 2-",
+        "F2"
+      ]
+    },
+    {
+      "id": "t-bo",
+      "label": "Bindungsordnung berechnen",
+      "type": "calc",
+      "generator": "bondOrder",
+      "count": 5
+    },
+    {
+      "id": "t-unpaired",
+      "label": "Ungepaarte Elektronen / Magnetismus",
+      "type": "calc",
+      "generator": "unpaired",
+      "count": 3
+    },
+    {
+      "id": "t-vsepr-match",
+      "label": "VSEPR: Moleküle zuordnen",
+      "type": "match",
+      "count": 5,
+      "prompt": "Ordne jedem Teilchen seine Molekülgeometrie zu.",
+      "fromItems": {
+        "left": "name",
+        "right": "shape",
+        "n": 5
+      }
+    },
+    {
+      "id": "t-acidbase-def",
+      "label": "Arrhenius, Brønsted oder Lewis?",
+      "type": "match",
+      "sets": [
+        {
+          "prompt": "Welches Säure-Base-Konzept beschreibt die Aussage?",
+          "pairs": [
+            [
+              "Säuren bilden in wässriger Lösung H⁺-Ionen.",
+              "Arrhenius"
+            ],
+            [
+              "Säuren sind Protonendonatoren.",
+              "Brønsted"
+            ],
+            [
+              "Säuren sind Elektronenpaarakzeptoren.",
+              "Lewis"
+            ],
+            [
+              "Basen bilden in wässriger Lösung OH⁻-Ionen.",
+              "Arrhenius"
+            ],
+            [
+              "Basen sind Protonenakzeptoren.",
+              "Brønsted"
+            ],
+            [
+              "Basen sind Elektronenpaardonatoren.",
+              "Lewis"
+            ]
+          ],
+          "choices": [
+            "Arrhenius",
+            "Brønsted",
+            "Lewis"
+          ],
+          "explanation": "Arrhenius (1887): nur Wasser, H⁺/OH⁻. Brønsted (1923): Protonenübergang, korrespondierende Paare. Lewis (1923): Elektronenpaare, am allgemeinsten."
+        },
+        {
+          "prompt": "Welches Konzept braucht man mindestens, um die Reaktion als Säure-Base-Reaktion zu erklären?",
+          "pairs": [
+            [
+              "HCl + H₂O → H₃O⁺ + Cl⁻",
+              "Brønsted"
+            ],
+            [
+              "NaOH → Na⁺ + OH⁻ (in Wasser)",
+              "Arrhenius"
+            ],
+            [
+              "BF₃ + NH₃ → F₃B–NH₃",
+              "Lewis"
+            ],
+            [
+              "NH₃ + HCl → NH₄Cl (Gasphase)",
+              "Brønsted"
+            ],
+            [
+              "Ag⁺ + 2 NH₃ → [Ag(NH₃)₂]⁺",
+              "Lewis"
+            ]
+          ],
+          "choices": [
+            "Arrhenius",
+            "Brønsted",
+            "Lewis"
+          ],
+          "explanation": "Ohne Wasser oder ohne OH⁻ reicht Arrhenius nicht. Ohne Protonenübergang (BF₃, Komplexbildung) braucht man Lewis."
+        }
+      ]
+    },
+    {
+      "id": "t-acidbase-roles",
+      "label": "Säure-Base-Paare erkennen",
+      "type": "match",
+      "sets": [
+        {
+          "prompt": "NH₃ + H₂O ⇌ NH₄⁺ + OH⁻ : Welche Rolle hat jedes Teilchen?",
+          "pairs": [
+            [
+              "NH₃",
+              "Base"
+            ],
+            [
+              "H₂O",
+              "Säure"
+            ],
+            [
+              "NH₄⁺",
+              "korrespondierende Säure"
+            ],
+            [
+              "OH⁻",
+              "korrespondierende Base"
+            ]
+          ],
+          "choices": [
+            "Säure",
+            "Base",
+            "korrespondierende Säure",
+            "korrespondierende Base"
+          ],
+          "explanation": "NH₃ nimmt ein Proton auf (Base) und wird zu NH₄⁺. Wasser gibt ein Proton ab (Säure) und wird zu OH⁻."
+        },
+        {
+          "prompt": "HCl + H₂O → H₃O⁺ + Cl⁻ : Welche Rolle hat jedes Teilchen?",
+          "pairs": [
+            [
+              "HCl",
+              "Säure"
+            ],
+            [
+              "H₂O",
+              "Base"
+            ],
+            [
+              "H₃O⁺",
+              "korrespondierende Säure"
+            ],
+            [
+              "Cl⁻",
+              "korrespondierende Base"
+            ]
+          ],
+          "choices": [
+            "Säure",
+            "Base",
+            "korrespondierende Säure",
+            "korrespondierende Base"
+          ],
+          "explanation": "Wasser ist ein Ampholyt: hier Base, bei NH₃ Säure."
+        },
+        {
+          "prompt": "CH₃COOH + NH₃ ⇌ CH₃COO⁻ + NH₄⁺ : Welche Rolle hat jedes Teilchen?",
+          "pairs": [
+            [
+              "CH₃COOH",
+              "Säure"
+            ],
+            [
+              "NH₃",
+              "Base"
+            ],
+            [
+              "CH₃COO⁻",
+              "korrespondierende Base"
+            ],
+            [
+              "NH₄⁺",
+              "korrespondierende Säure"
+            ]
+          ],
+          "choices": [
+            "Säure",
+            "Base",
+            "korrespondierende Säure",
+            "korrespondierende Base"
+          ],
+          "explanation": "Säure-Base-Paare: CH₃COOH/CH₃COO⁻ und NH₄⁺/NH₃."
+        },
+        {
+          "prompt": "HCO₃⁻ + H₃O⁺ ⇌ H₂CO₃ + H₂O : Welche Rolle hat jedes Teilchen?",
+          "pairs": [
+            [
+              "HCO₃⁻",
+              "Base"
+            ],
+            [
+              "H₃O⁺",
+              "Säure"
+            ],
+            [
+              "H₂CO₃",
+              "korrespondierende Säure"
+            ],
+            [
+              "H₂O",
+              "korrespondierende Base"
+            ]
+          ],
+          "choices": [
+            "Säure",
+            "Base",
+            "korrespondierende Säure",
+            "korrespondierende Base"
+          ],
+          "explanation": "Hydrogencarbonat puffert im Blut, indem es H₃O⁺ abfängt."
+        },
+        {
+          "prompt": "Lewis-Säure oder Lewis-Base?",
+          "pairs": [
+            [
+              "BF₃ (in BF₃ + NH₃)",
+              "Lewis-Säure"
+            ],
+            [
+              "NH₃ (in BF₃ + NH₃)",
+              "Lewis-Base"
+            ],
+            [
+              "Ag⁺ (in [Ag(NH₃)₂]⁺)",
+              "Lewis-Säure"
+            ],
+            [
+              "CO₂ (in CO₂ + OH⁻ → HCO₃⁻)",
+              "Lewis-Säure"
+            ],
+            [
+              "OH⁻ (in CO₂ + OH⁻ → HCO₃⁻)",
+              "Lewis-Base"
+            ],
+            [
+              "AlCl₃ (in AlCl₃ + Cl⁻ → AlCl₄⁻)",
+              "Lewis-Säure"
+            ]
+          ],
+          "choices": [
+            "Lewis-Säure",
+            "Lewis-Base"
+          ],
+          "explanation": "Lewis-Säuren haben eine Elektronenlücke (BF₃, AlCl₃) oder sind Kationen/elektrophil (Ag⁺, C in CO₂). Lewis-Basen haben ein freies Elektronenpaar."
+        }
+      ]
+    },
+    {
+      "id": "t-ox",
+      "label": "Oxidationszahlen bestimmen",
+      "type": "calc",
+      "generator": "oxNumber",
+      "count": 6
+    },
+    {
+      "id": "t-balance",
+      "label": "Redoxgleichungen ausgleichen",
+      "type": "balance",
+      "sets": [
+        {
+          "left": [
+            "MnO4^-",
+            "Fe^2+",
+            "H^+"
+          ],
+          "right": [
+            "Mn^2+",
+            "Fe^3+",
+            "H2O"
+          ],
+          "coef": [
+            1,
+            5,
+            8,
+            1,
+            5,
+            4
+          ],
+          "explanation": "Mn: +7 → +2 (5 e⁻ aufgenommen), Fe: +2 → +3 (1 e⁻ abgegeben), also 5 Fe²⁺ pro MnO₄⁻. Ladung links: −1 + 10 + 8 = +17, rechts: +2 + 15 = +17. Grundlage der Manganometrie."
+        },
+        {
+          "left": [
+            "Cr2O7^2-",
+            "I^-",
+            "H^+"
+          ],
+          "right": [
+            "Cr^3+",
+            "I2",
+            "H2O"
+          ],
+          "coef": [
+            1,
+            6,
+            14,
+            2,
+            3,
+            7
+          ],
+          "explanation": "2 Cr: +6 → +3 nehmen zusammen 6 e⁻ auf, 6 I⁻ geben 6 e⁻ ab (→ 3 I₂). Dann mit H⁺ und H₂O die O- und H-Bilanz schließen."
+        },
+        {
+          "left": [
+            "MnO4^-",
+            "H2O2",
+            "H^+"
+          ],
+          "right": [
+            "Mn^2+",
+            "O2",
+            "H2O"
+          ],
+          "coef": [
+            2,
+            5,
+            6,
+            2,
+            5,
+            8
+          ],
+          "explanation": "H₂O₂ wird hier oxidiert (O: −1 → 0, 2 e⁻ pro Molekül). 2 MnO₄⁻ nehmen 10 e⁻ auf, 5 H₂O₂ geben 10 e⁻ ab."
+        },
+        {
+          "left": [
+            "I2",
+            "S2O3^2-"
+          ],
+          "right": [
+            "I^-",
+            "S4O6^2-"
+          ],
+          "coef": [
+            1,
+            2,
+            2,
+            1
+          ],
+          "explanation": "Iodometrie: Thiosulfat (S: +2) wird zu Tetrathionat (S: +2,5) oxidiert, Iod zu Iodid reduziert."
+        },
+        {
+          "left": [
+            "Cu",
+            "HNO3"
+          ],
+          "right": [
+            "Cu(NO3)2",
+            "NO",
+            "H2O"
+          ],
+          "coef": [
+            3,
+            8,
+            3,
+            2,
+            4
+          ],
+          "explanation": "Cu: 0 → +2 (2 e⁻), N: +5 → +2 (3 e⁻). Also 3 Cu auf 2 NO. Dazu 6 NO₃⁻ für das Kupfernitrat: insgesamt 8 HNO₃."
+        },
+        {
+          "left": [
+            "Cl2",
+            "OH^-"
+          ],
+          "right": [
+            "Cl^-",
+            "ClO^-",
+            "H2O"
+          ],
+          "coef": [
+            1,
+            2,
+            1,
+            1,
+            1
+          ],
+          "explanation": "Disproportionierung: Chlor (0) wird gleichzeitig zu Cl⁻ (−1) reduziert und zu ClO⁻ (+1) oxidiert. So entsteht Bleichlauge."
+        },
+        {
+          "left": [
+            "Au",
+            "HNO3",
+            "HCl"
+          ],
+          "right": [
+            "H[AuCl4]",
+            "NO",
+            "H2O"
+          ],
+          "coef": [
+            1,
+            1,
+            4,
+            1,
+            1,
+            2
+          ],
+          "explanation": "Königswasser: HNO₃ oxidiert Au zu Au³⁺, Chlorid bindet es als [AuCl₄]⁻ und senkt so das Potenzial von Au³⁺/Au."
+        },
+        {
+          "left": [
+            "C3H8",
+            "O2"
+          ],
+          "right": [
+            "CO2",
+            "H2O"
+          ],
+          "coef": [
+            1,
+            5,
+            3,
+            4
+          ],
+          "explanation": "Erst C, dann H, zuletzt O ausgleichen: 3 CO₂ und 4 H₂O brauchen 6 + 4 = 10 O-Atome = 5 O₂."
+        },
+        {
+          "left": [
+            "Zn",
+            "H^+"
+          ],
+          "right": [
+            "Zn^2+",
+            "H2"
+          ],
+          "coef": [
+            1,
+            2,
+            1,
+            1
+          ],
+          "explanation": "Unedle Metalle (E° < 0) lösen sich in Säuren unter Wasserstoffentwicklung."
+        }
+      ]
+    },
+    {
+      "id": "t-nernst",
+      "label": "Nernst-Gleichung rechnen",
+      "type": "calc",
+      "generator": "nernst",
+      "count": 5
+    },
+    {
+      "id": "t-ph",
+      "label": "pH-Werte berechnen",
+      "type": "calc",
+      "generator": "phCalc",
+      "count": 5
+    },
+    {
+      "id": "t-molar",
+      "label": "Molare Masse berechnen",
+      "type": "calc",
+      "generator": "molarMass",
+      "count": 4
+    },
+    {
+      "id": "t-conc",
+      "label": "Konzentrierte Säuren verdünnen",
+      "type": "calc",
+      "generator": "concAcid",
+      "count": 3
+    },
+    {
+      "id": "t-titration",
+      "label": "Titration auswerten",
+      "type": "calc",
+      "generator": "titration",
+      "count": 3
+    },
+    {
+      "id": "t-gas",
+      "label": "Gasvolumen (Stöchiometrie)",
+      "type": "calc",
+      "generator": "gasVolume",
+      "count": 3
+    },
+    {
+      "id": "t-order-strength",
+      "label": "Nach Stärke ordnen",
+      "type": "order",
+      "sets": [
+        {
+          "prompt": "Ordne nach steigender Säurestärke.",
+          "steps": [
+            "HClO",
+            "HClO₂",
+            "HClO₃",
+            "HClO₄"
+          ],
+          "explanation": "Mehr Sauerstoffatome ziehen Elektronendichte vom O–H ab und stabilisieren das Anion: HClO₄ ist eine der stärksten Säuren."
+        },
+        {
+          "prompt": "Ordne die Halogenwasserstoffsäuren nach steigender Säurestärke (in Wasser).",
+          "steps": [
+            "HF",
+            "HCl",
+            "HBr",
+            "HI"
+          ],
+          "explanation": "Entscheidend ist die H–X-Bindungsstärke, sie nimmt nach unten ab. HF ist trotz höchster Elektronegativität von F eine schwache Säure (pKs ≈ 3,2)."
+        },
+        {
+          "prompt": "Ordne nach steigender Oxidationszahl des Stickstoffs.",
+          "steps": [
+            "NH₃",
+            "N₂H₄",
+            "N₂",
+            "N₂O",
+            "NO",
+            "NO₂",
+            "HNO₃"
+          ],
+          "explanation": "−3, −2, 0, +1, +2, +4, +5"
+        },
+        {
+          "prompt": "Ordne nach steigendem Standardpotenzial (unedel → edel).",
+          "steps": [
+            "Zn/Zn²⁺ (−0,76 V)",
+            "Fe/Fe²⁺ (−0,44 V)",
+            "H₂/H⁺ (0 V)",
+            "Cu/Cu²⁺ (+0,34 V)",
+            "Ag/Ag⁺ (+0,80 V)",
+            "Au/Au³⁺ (+1,50 V)"
+          ],
+          "explanation": "Unedle Metalle (E° < 0) lösen sich in nicht oxidierenden Säuren, edle nicht."
+        },
+        {
+          "prompt": "Ordne nach steigender Bindungsordnung.",
+          "steps": [
+            "He₂ (0)",
+            "H₂⁺ (0,5)",
+            "F₂ (1)",
+            "O₂⁻ (1,5)",
+            "O₂ (2)",
+            "NO (2,5)",
+            "N₂ (3)"
+          ],
+          "explanation": "Bindungsordnung = (bindende − antibindende Elektronen) / 2."
+        }
+      ]
+    },
+    {
+      "id": "t-cloze",
+      "label": "Lückentexte",
+      "type": "cloze",
+      "sets": [
+        {
+          "text": "Nach der MO-Theorie ist die Bindungsordnung die Hälfte der Differenz aus [[bindenden]] und [[antibindenden]] Elektronen. O₂ besitzt zwei ungepaarte Elektronen in den [[π*]]-Orbitalen und ist deshalb [[paramagnetisch]].",
+          "distractors": [
+            "diamagnetisch",
+            "σ*",
+            "nichtbindenden",
+            "Valenz"
+          ]
+        },
+        {
+          "text": "Nach Brønsted ist eine Säure ein [[Protonendonator]] und eine Base ein [[Protonenakzeptor]]. Teilchen, die beides können wie H₂O oder HCO₃⁻, heißen [[Ampholyte]]. Lewis definiert Säuren als [[Elektronenpaarakzeptoren]].",
+          "distractors": [
+            "Elektronenpaardonatoren",
+            "Zwitterionen",
+            "Hydroxidbildner"
+          ]
+        },
+        {
+          "text": "Bei der Oxidation werden Elektronen [[abgegeben]], die Oxidationszahl [[steigt]]. Das Oxidationsmittel wird dabei selbst [[reduziert]]. In einer galvanischen Zelle findet die Oxidation an der [[Anode]] statt.",
+          "distractors": [
+            "aufgenommen",
+            "sinkt",
+            "oxidiert",
+            "Kathode"
+          ]
+        },
+        {
+          "text": "Die Nernst-Gleichung lautet bei 25 °C: E = E° + ([[0,059 V]] / z) · lg(c(Ox) / c(Red)). Wird c(Ox) zehnmal größer, steigt E bei z = 1 um [[59 mV]]. Ein Konzentrationselement aus zwei gleichen Halbzellen liefert Spannung nur durch den [[Konzentrationsunterschied]].",
+          "distractors": [
+            "0,59 V",
+            "8,314 V",
+            "30 mV",
+            "Temperaturunterschied"
+          ]
+        },
+        {
+          "text": "Im VSEPR-Modell stoßen sich Elektronenpaare ab. [[Freie Elektronenpaare]] brauchen mehr Platz als bindende. Deshalb ist der Winkel in H₂O mit [[104,5°]] kleiner als im Tetraeder ([[109,5°]]). Mehrfachbindungen zählen wie [[ein]] Bindungspartner.",
+          "distractors": [
+            "Bindende Paare",
+            "120°",
+            "90°",
+            "zwei"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t-tf",
+      "label": "Richtig oder falsch?",
+      "type": "truefalse",
+      "count": 4,
+      "n": 5,
+      "statements": [
+        {
+          "s": "Im MO-Schema von N₂ liegt das σ2p-Orbital energetisch über den π2p-Orbitalen.",
+          "a": true,
+          "why": "s-p-Mischung bei Li₂ bis N₂. Ab O₂ ist die Reihenfolge umgekehrt."
+        },
+        {
+          "s": "F₂ hat eine Bindungsordnung von 2.",
+          "a": false,
+          "why": "F₂ hat BO 1: 8 bindende, 6 antibindende Valenzelektronen."
+        },
+        {
+          "s": "Je höher die Bindungsordnung, desto kürzer und stärker ist die Bindung.",
+          "a": true,
+          "why": "z. B. O₂⁺ (2,5) < O₂ (2) < O₂⁻ (1,5) in der Bindungslänge."
+        },
+        {
+          "s": "Antibindende Molekülorbitale liegen energetisch höher als die Atomorbitale, aus denen sie entstehen.",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "Das Arrhenius-Konzept kann die basische Wirkung von NH₃ nicht befriedigend erklären, das Brønsted-Konzept schon.",
+          "a": true,
+          "why": "NH₃ enthält kein OH⁻, das es abspalten könnte. Nach Brønsted nimmt es ein Proton auf und ist damit eine Base."
+        },
+        {
+          "s": "Jede Brønsted-Base ist auch eine Lewis-Base.",
+          "a": true,
+          "why": "Um ein Proton aufzunehmen, braucht man ein freies Elektronenpaar."
+        },
+        {
+          "s": "Jede Lewis-Säure ist auch eine Brønsted-Säure.",
+          "a": false,
+          "why": "Gegenbeispiel: BF₃ oder AlCl₃ haben kein Proton."
+        },
+        {
+          "s": "Das Chlorid-Ion ist die korrespondierende Base der Salzsäure.",
+          "a": true,
+          "why": "Allerdings eine extrem schwache Base."
+        },
+        {
+          "s": "Der pH-Wert einer 10⁻⁸ M HCl-Lösung beträgt 8.",
+          "a": false,
+          "why": "Eine Säure macht Wasser nicht basisch. Die Autoprotolyse des Wassers (10⁻⁷ M H₃O⁺) überwiegt, der pH liegt knapp unter 7."
+        },
+        {
+          "s": "Ein Reduktionsmittel gibt Elektronen ab und wird dabei oxidiert.",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "Unedle Metalle haben ein positives Standardpotenzial.",
+          "a": false,
+          "why": "Unedle Metalle haben E° < 0 (gegen die Normalwasserstoffelektrode)."
+        },
+        {
+          "s": "Die Normalwasserstoffelektrode hat per Definition E° = 0 V.",
+          "a": true,
+          "why": "Platinelektrode, p(H₂) = 1 bar, a(H₃O⁺) = 1."
+        },
+        {
+          "s": "SF₆ ist ein Beispiel für Oktettaufweitung.",
+          "a": true,
+          "why": "Schwefel hat 12 Elektronen um sich. Bei Elementen der 2. Periode (z. B. O) geht das nicht."
+        },
+        {
+          "s": "BF₃ ist trigonal-pyramidal gebaut.",
+          "a": false,
+          "why": "BF₃ ist trigonal-planar (AX₃), Bor hat kein freies Elektronenpaar."
+        },
+        {
+          "s": "XeF₄ ist quadratisch-planar, weil zwei freie Elektronenpaare trans zueinander stehen.",
+          "a": true,
+          "why": "AX₄E₂ im Oktaeder."
+        },
+        {
+          "s": "Bei der Elektrolyse ist die Anode der Pluspol.",
+          "a": true,
+          "why": "Die Oxidation findet immer an der Anode statt. In der galvanischen Zelle ist sie der Minuspol, bei der Elektrolyse der Pluspol."
+        }
+      ]
+    }
+  ]
+}

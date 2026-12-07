@@ -1035,4 +1035,694 @@
     return player.stop;
   };
 
+
+  // ===================================================================
+  // CHEMIE
+  // ===================================================================
+
+  // Kleiner 3D-Helfer: Punkt um y (Drehung) und x (Neigung) drehen
+  function rot3(p, ay, ax) {
+    const [x, y, z] = p;
+    const cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
+    const x1 = cy * x + sy * z, z1 = -sy * x + cy * z;
+    const y2 = cx * y - sx * z1, z2 = sx * y + cx * z1;
+    return [x1, y2, z2];
+  }
+  // Ziehen mit Maus/Finger dreht, sonst langsame Eigendrehung
+  function orbit(svg, state, redraw) {
+    let drag = null;
+    svg.style.touchAction = "none";
+    svg.style.cursor = "grab";
+    svg.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, ay: state.ay, ax: state.ax }; svg.setPointerCapture(e.pointerId); state.auto = false; svg.style.cursor = "grabbing"; });
+    svg.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      state.ay = drag.ay + (e.clientX - drag.x) * 0.01;
+      state.ax = Math.max(-1.4, Math.min(1.4, drag.ax + (e.clientY - drag.y) * 0.01));
+      redraw();
+    });
+    const end = () => { drag = null; svg.style.cursor = "grab"; };
+    svg.addEventListener("pointerup", end);
+    svg.addEventListener("pointercancel", end);
+  }
+
+  // ----------------------- MO-Schema -----------------------
+  const MO_NOTES = {
+    "H2+": "Ein einzelnes Elektron im bindenden σ1s reicht für eine (halbe) Bindung.",
+    H2: "Beide Elektronen im bindenden σ1s: Einfachbindung.",
+    "He2+": "Ein Elektron sitzt antibindend, Bindungsordnung ½. He₂⁺ existiert in der Gasphase.",
+    He2: "Bindend und antibindend sind gleich besetzt: Bindungsordnung 0. Deshalb ist Helium einatomig.",
+    Li2: "Nur σ2s ist besetzt: Einfachbindung. Li₂ gibt es im Lithiumdampf.",
+    Be2: "σ2s und σ*2s heben sich auf: Bindungsordnung 0, kein stabiles Molekül.",
+    B2: "B₂ ist paramagnetisch. Das geht nur, weil π2p durch die s-p-Mischung unter σ2p liegt und die zwei Elektronen nach Hund die beiden π-Orbitale einzeln besetzen.",
+    C2: "Bindungsordnung 2 aus zwei π-Bindungen, σ2p bleibt leer. Diamagnetisch.",
+    "N2+": "Ein Elektron aus σ2p entfernt: Bindungsordnung 2,5, paramagnetisch.",
+    N2: "Dreifachbindung (1 σ + 2 π), Bindungsenergie ≈ 945 kJ/mol. Deshalb ist N₂ so reaktionsträge und Haber-Bosch braucht Katalysator und hohe Temperatur.",
+    "O2+": "Ein π*-Elektron weniger als O₂: Bindungsordnung 2,5, kürzere und stärkere Bindung als in O₂.",
+    O2: "Zwei ungepaarte Elektronen in den entarteten π*-Orbitalen: O₂ ist paramagnetisch (Diradikal). Die Lewis-Formel O=O kann das nicht erklären, die MO-Theorie schon.",
+    "O2-": "Hyperoxid O₂⁻: Bindungsordnung 1,5, ein ungepaartes Elektron (Radikal).",
+    "O2 2-": "Peroxid O₂²⁻ (z. B. in H₂O₂, Na₂O₂): Bindungsordnung 1, diamagnetisch, längste O–O-Bindung der Reihe.",
+    F2: "Bindungsordnung 1. Ab O₂ liegt σ2p unter π2p (keine s-p-Mischung mehr).",
+    Ne2: "Alle MOs voll besetzt, Bindungsordnung 0: Neon ist einatomig."
+  };
+
+  A.moDiagram = function (box, opts) {
+    const list = opts.species || ["H2", "He2", "N2", "O2", "F2"];
+    let id = list[0], k = 0, timer = null;
+    box.innerHTML = `
+      <div class="toggle" role="group" aria-label="Molekül">${list.map((s, i) => `<button data-s="${esc(s)}" class="${i === 0 ? "on" : ""}">${esc(Chem.SPECIES[s].label)}</button>`).join("")}</div>
+      <div class="anim-stage" id="mo-stage"></div>
+      <div class="anim-controls">
+        <button class="btn" id="mo-play">▶ Elektronen einfüllen</button>
+        <button class="btn secondary" id="mo-one">+1 Elektron</button>
+        <button class="btn secondary" id="mo-all">Alle auf einmal</button>
+        <button class="btn secondary" id="mo-reset">Leeren</button>
+      </div>
+      <div class="stat-row">
+        <div>Elektronen<b id="mo-e"></b></div>
+        <div>bindend / antibindend<b id="mo-ba"></b></div>
+        <div>Bindungsordnung<b id="mo-bo"></b></div>
+        <div>Magnetismus<b id="mo-mag"></b></div>
+      </div>
+      <div class="anim-info"><div class="muted" id="mo-note"></div></div>`;
+    const $ = (s) => box.querySelector(s);
+    const stop = () => { if (timer) { timer.pause(); timer = null; } $("#mo-play").textContent = "▶ Elektronen einfüllen"; };
+    function draw(hl) {
+      const sp = Chem.SPECIES[id];
+      const order = Chem.fillOrder(sp.set);
+      const occ = Chem.boxes(sp.set).map(() => 0);
+      order.slice(0, k).forEach((i) => { occ[i] += 1; });
+      $("#mo-stage").innerHTML = Chem.moSvg(id, occ, { highlight: hl, showAtoms: true });
+      const a = Chem.analyse(sp.set, occ);
+      $("#mo-e").textContent = `${k} / ${sp.e}`;
+      $("#mo-ba").textContent = `${a.bond} / ${a.anti}`;
+      $("#mo-bo").textContent = k === sp.e ? fmtNum(a.order) : "…";
+      $("#mo-mag").textContent = k === sp.e ? a.magnetic : "…";
+      $("#mo-note").textContent = k === sp.e ? MO_NOTES[id] || "" : `Aufbauprinzip: von unten nach oben auffüllen. Hundsche Regel: entartete Orbitale (π) erst einfach, dann doppelt besetzen. ${sp.neutral ? "" : "Ion: die Atomorbitale links und rechts sind hier leer gezeichnet."}`;
+    }
+    const fmtNum = (v) => v.toLocaleString("de-DE");
+    function step() {
+      const sp = Chem.SPECIES[id];
+      if (k >= sp.e) { stop(); return false; }
+      k += 1;
+      draw(Chem.fillOrder(sp.set)[k - 1]);
+      return true;
+    }
+    $("#mo-play").addEventListener("click", () => {
+      if (timer) { stop(); return; }
+      if (k >= Chem.SPECIES[id].e) k = 0;
+      let acc = 0;
+      timer = loop((dt) => { acc += dt; if (acc > 650) { acc = 0; if (!step()) stop(); } });
+      timer.play();
+      $("#mo-play").textContent = "⏸ Pause";
+    });
+    $("#mo-one").addEventListener("click", () => { stop(); step(); });
+    $("#mo-all").addEventListener("click", () => { stop(); k = Chem.SPECIES[id].e; draw(); });
+    $("#mo-reset").addEventListener("click", () => { stop(); k = 0; draw(); });
+    box.querySelectorAll(".toggle button").forEach((b) => b.addEventListener("click", () => {
+      stop();
+      id = b.dataset.s; k = 0;
+      box.querySelectorAll(".toggle button").forEach((x) => x.classList.toggle("on", x === b));
+      draw();
+    }));
+    draw();
+    return stop;
+  };
+
+  // ----------------------- VSEPR in 3D -----------------------
+  const V3 = (() => {
+    const n = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
+    const t = Math.sqrt(8 / 9);
+    return {
+      2: [[1, 0, 0], [-1, 0, 0]],
+      3: [[0, 1, 0], [Math.sin(2.0944), Math.cos(2.0944), 0], [-Math.sin(2.0944), Math.cos(2.0944), 0]],
+      4: [[0, 1, 0], [t, -1 / 3, 0], [t * Math.cos(2.0944), -1 / 3, t * Math.sin(2.0944)], [t * Math.cos(4.1888), -1 / 3, t * Math.sin(4.1888)]].map(n),
+      // trigonale Bipyramide: zuerst äquatorial (freie Paare gehen dorthin), dann axial
+      5: [[1, 0, 0], [Math.cos(2.0944), 0, Math.sin(2.0944)], [Math.cos(4.1888), 0, Math.sin(4.1888)], [0, 1, 0], [0, -1, 0]],
+      6: [[0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]]
+    };
+  })();
+  const VSEPR_SHAPES = [
+    { axe: "AX₂", d: 2, lp: [], name: "linear", ep: "linear", angle: "180°", ex: "CO₂, BeCl₂ (Gas), HCN" },
+    { axe: "AX₃", d: 3, lp: [], name: "trigonal-planar", ep: "trigonal-planar", angle: "120°", ex: "BF₃, SO₃, NO₃⁻, CO₃²⁻" },
+    { axe: "AX₂E", d: 3, lp: [0], name: "gewinkelt", ep: "trigonal-planar", angle: "< 120° (SO₂ ≈ 119°)", ex: "SO₂, O₃, NO₂⁻" },
+    { axe: "AX₄", d: 4, lp: [], name: "tetraedrisch", ep: "tetraedrisch", angle: "109,5°", ex: "CH₄, NH₄⁺, SO₄²⁻, PO₄³⁻" },
+    { axe: "AX₃E", d: 4, lp: [0], name: "trigonal-pyramidal", ep: "tetraedrisch", angle: "≈ 107° (NH₃)", ex: "NH₃, H₃O⁺, PCl₃" },
+    { axe: "AX₂E₂", d: 4, lp: [0, 1], name: "gewinkelt", ep: "tetraedrisch", angle: "≈ 104,5° (H₂O)", ex: "H₂O, H₂S, OF₂" },
+    { axe: "AX₅", d: 5, lp: [], name: "trigonal-bipyramidal", ep: "trigonal-bipyramidal", angle: "90° und 120°", ex: "PCl₅, PF₅" },
+    { axe: "AX₄E", d: 5, lp: [0], name: "wippenförmig (Sägebock)", ep: "trigonal-bipyramidal", angle: "< 90° / < 120°", ex: "SF₄" },
+    { axe: "AX₃E₂", d: 5, lp: [0, 1], name: "T-förmig", ep: "trigonal-bipyramidal", angle: "< 90°", ex: "ClF₃, BrF₃" },
+    { axe: "AX₂E₃", d: 5, lp: [0, 1, 2], name: "linear", ep: "trigonal-bipyramidal", angle: "180°", ex: "XeF₂, I₃⁻" },
+    { axe: "AX₆", d: 6, lp: [], name: "oktaedrisch", ep: "oktaedrisch", angle: "90°", ex: "SF₆, [Fe(CN)₆]³⁻" },
+    { axe: "AX₅E", d: 6, lp: [0], name: "quadratisch-pyramidal", ep: "oktaedrisch", angle: "< 90°", ex: "BrF₅, IF₅" },
+    { axe: "AX₄E₂", d: 6, lp: [0, 1], name: "quadratisch-planar", ep: "oktaedrisch", angle: "90°", ex: "XeF₄, ICl₄⁻" }
+  ];
+
+  A.vsepr = function (box) {
+    let cur = VSEPR_SHAPES[3];
+    const st = { ay: 0.5, ax: 0.35, auto: true, showLp: true };
+    box.innerHTML = `
+      <div class="anim-controls"><label>Typ <select id="vs-sel">${VSEPR_SHAPES.map((s, i) => `<option value="${i}" ${i === 3 ? "selected" : ""}>${s.axe} · ${s.name}</option>`).join("")}</select></label>
+        <label class="check-inline"><input type="checkbox" id="vs-lp" checked> freie Elektronenpaare zeigen</label>
+        <button class="btn secondary" id="vs-spin">⟳ Drehen an/aus</button></div>
+      <div class="anim-stage"><svg viewBox="0 0 600 340" id="vs-svg"></svg></div>
+      <p class="muted small">Ziehen zum Drehen. A = Zentralatom, X = Bindungspartner, E = freies Elektronenpaar.</p>
+      <div class="stat-row">
+        <div>Elektronenpaar-Geometrie<b id="vs-ep"></b></div>
+        <div>Molekülgeometrie<b id="vs-name"></b></div>
+        <div>Bindungswinkel<b id="vs-angle"></b></div>
+        <div>Beispiele<b id="vs-ex"></b></div>
+      </div>
+      <div class="anim-info"><div class="muted" id="vs-note"></div></div>`;
+    const svg = box.querySelector("#vs-svg");
+    const $ = (s) => box.querySelector(s);
+    function draw() {
+      const S = 120, cx = 300, cy = 170;
+      const dirs = V3[cur.d];
+      const objs = [];
+      dirs.forEach((v, i) => {
+        const lp = cur.lp.includes(i);
+        const p = rot3(v, st.ay, st.ax);
+        objs.push({ lp, p, z: p[2] });
+      });
+      let s = `<defs>
+        <radialGradient id="vs-a" cx="35%" cy="30%"><stop offset="0" stop-color="#fff"/><stop offset="0.35" stop-color="#ff8787"/><stop offset="1" stop-color="#c92a2a"/></radialGradient>
+        <radialGradient id="vs-x" cx="35%" cy="30%"><stop offset="0" stop-color="#fff"/><stop offset="0.35" stop-color="#74c0fc"/><stop offset="1" stop-color="#1864ab"/></radialGradient>
+        <radialGradient id="vs-e" cx="50%" cy="50%"><stop offset="0" stop-color="#ffe066" stop-opacity="0.85"/><stop offset="1" stop-color="#fab005" stop-opacity="0.35"/></radialGradient></defs>`;
+      const back = objs.filter((o) => o.z < 0).sort((a, b) => a.z - b.z);
+      const front = objs.filter((o) => o.z >= 0).sort((a, b) => a.z - b.z);
+      const item = (o) => {
+        const px = cx + o.p[0] * S, py = cy - o.p[1] * S;
+        const sc = 1 + o.p[2] * 0.18;
+        if (o.lp) {
+          if (!st.showLp) return "";
+          const ang = Math.atan2(-(o.p[1]), o.p[0]) * 180 / Math.PI;
+          const len = Math.hypot(o.p[0], o.p[1]);
+          const L = 30 + 42 * len, mx = cx + o.p[0] * S * 0.42, my = cy - o.p[1] * S * 0.42;
+          return `<g transform="translate(${mx.toFixed(1)} ${my.toFixed(1)}) rotate(${ang.toFixed(1)})"><ellipse rx="${(L * 0.75).toFixed(1)}" ry="${(24 * sc).toFixed(1)}" fill="url(#vs-e)" stroke="#f08c00" stroke-width="1"/><circle cx="${(L * 0.2).toFixed(1)}" cy="-6" r="3.2" fill="#5c3c00"/><circle cx="${(L * 0.2).toFixed(1)}" cy="6" r="3.2" fill="#5c3c00"/></g>`;
+        }
+        return `<line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="#868e96" stroke-width="${(9 * sc).toFixed(1)}" stroke-linecap="round"/>
+          <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${(22 * sc).toFixed(1)}" fill="url(#vs-x)"/><text x="${px.toFixed(1)}" y="${(py + 5).toFixed(1)}" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">X</text>`;
+      };
+      s += back.map(item).join("");
+      s += `<circle cx="${cx}" cy="${cy}" r="30" fill="url(#vs-a)"/><text x="${cx}" y="${cy + 6}" font-size="18" font-weight="800" fill="#fff" text-anchor="middle">A</text>`;
+      s += front.map(item).join("");
+      s += `<text x="16" y="28" font-size="20" font-weight="800" fill="#495057">${esc(cur.axe)}</text>`;
+      svg.innerHTML = s;
+    }
+    function info() {
+      $("#vs-ep").textContent = cur.ep;
+      $("#vs-name").textContent = cur.name;
+      $("#vs-angle").textContent = cur.angle;
+      $("#vs-ex").textContent = cur.ex;
+      $("#vs-note").textContent = cur.lp.length
+        ? `Die Elektronenpaar-Geometrie zählt alle ${cur.d} Elektronenpaare, die Molekülgeometrie nur die Atome. Freie Elektronenpaare brauchen mehr Platz als bindende und drücken die Bindungswinkel zusammen.${cur.d === 5 ? " In der trigonalen Bipyramide sitzen freie Paare immer äquatorial, dort haben sie mehr Platz." : ""}${cur.axe === "AX₄E₂" ? " Die zwei freien Paare stehen sich gegenüber (trans)." : ""}`
+        : "Ohne freie Elektronenpaare stimmen Elektronenpaar- und Molekülgeometrie überein. Doppelbindungen zählen bei VSEPR wie ein Bindungspartner.";
+    }
+    $("#vs-sel").addEventListener("change", (e) => { cur = VSEPR_SHAPES[Number(e.target.value)]; info(); draw(); });
+    $("#vs-lp").addEventListener("change", (e) => { st.showLp = e.target.checked; draw(); });
+    $("#vs-spin").addEventListener("click", () => { st.auto = !st.auto; });
+    orbit(svg, st, draw);
+    const spin = loop((dt) => { if (st.auto && !prefersReduced) { st.ay += dt * 0.0006; draw(); } });
+    spin.play();
+    info(); draw();
+    return () => spin.pause();
+  };
+
+  // ----------------------- Galvanische Zelle / Nernst -----------------------
+  const METALS = {
+    Zn: { e0: -0.76, z: 2, color: "#a5b4c3", sol: "#f1f3f5" },
+    Fe: { e0: -0.44, z: 2, color: "#6c757d", sol: "#ebfbee" },
+    Ni: { e0: -0.25, z: 2, color: "#adb5bd", sol: "#d3f9d8" },
+    Pb: { e0: -0.13, z: 2, color: "#5f6b7a", sol: "#f1f3f5" },
+    Cu: { e0: 0.34, z: 2, color: "#d9480f", sol: "#74c0fc" },
+    Ag: { e0: 0.8, z: 1, color: "#ced4da", sol: "#f8f9fa" }
+  };
+  A.galvanic = function (box) {
+    const st = { L: "Zn", R: "Cu", cL: 1, cR: 1, t: 0 };
+    const ionName = (m) => `${m}${METALS[m].z === 1 ? "⁺" : "²⁺"}`;
+    const opt = (sel) => Object.keys(METALS).map((m) => `<option ${m === sel ? "selected" : ""}>${m}</option>`).join("");
+    box.innerHTML = `
+      <div class="anim-stage"><svg viewBox="0 0 640 360" id="gv-svg"></svg></div>
+      <div class="gv-grid">
+        <div class="card gv-side"><label>Linke Halbzelle <select id="gv-L">${opt("Zn")}</select></label>
+          <label>c(<span id="gv-ionL"></span>) <input type="range" id="gv-cL" min="-4" max="0" step="0.1" value="0"> <b id="gv-cLv"></b></label>
+          <div class="small muted" id="gv-EL"></div></div>
+        <div class="card gv-side"><label>Rechte Halbzelle <select id="gv-R">${opt("Cu")}</select></label>
+          <label>c(<span id="gv-ionR"></span>) <input type="range" id="gv-cR" min="-4" max="0" step="0.1" value="0"> <b id="gv-cRv"></b></label>
+          <div class="small muted" id="gv-ER"></div></div>
+      </div>
+      <div class="stat-row"><div>Zellspannung ΔE<b id="gv-dE"></b></div><div>Minuspol (Anode, Oxidation)<b id="gv-an"></b></div><div>Pluspol (Kathode, Reduktion)<b id="gv-ka"></b></div></div>
+      <div class="anim-info"><div class="step">Nernst-Gleichung (25 °C)</div><div class="muted" id="gv-eq"></div></div>`;
+    const svg = box.querySelector("#gv-svg");
+    const $ = (s) => box.querySelector(s);
+    const E = (m, c) => METALS[m].e0 + (0.059 / METALS[m].z) * Math.log10(c);
+    const fmtV = (v) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toLocaleString("de-DE", { minimumFractionDigits: 3, maximumFractionDigits: 3 })} V`;
+    const fmtC = (c) => c.toLocaleString("de-DE", { maximumSignificantDigits: 2 });
+    function info() {
+      const eL = E(st.L, st.cL), eR = E(st.R, st.cR), dE = Math.abs(eR - eL);
+      $("#gv-ionL").textContent = ionName(st.L); $("#gv-ionR").textContent = ionName(st.R);
+      $("#gv-cLv").textContent = `${fmtC(st.cL)} mol/l`; $("#gv-cRv").textContent = `${fmtC(st.cR)} mol/l`;
+      $("#gv-EL").textContent = `E = ${fmtV(eL)} (E° = ${fmtV(METALS[st.L].e0)})`;
+      $("#gv-ER").textContent = `E = ${fmtV(eR)} (E° = ${fmtV(METALS[st.R].e0)})`;
+      $("#gv-dE").textContent = fmtV(dE).replace("+", "");
+      const flat = dE < 0.0005;
+      const an = eL < eR ? "L" : "R", ka = an === "L" ? "R" : "L";
+      $("#gv-an").textContent = flat ? "–" : `${st[an]} → ${ionName(st[an])} + ${METALS[st[an]].z} e⁻`;
+      $("#gv-ka").textContent = flat ? "–" : `${ionName(st[ka])} + ${METALS[st[ka]].z} e⁻ → ${st[ka]}`;
+      $("#gv-eq").textContent = `E = E° + (0,059 V / z) · lg c(Mᶻ⁺). ΔE = E(Kathode) − E(Anode). ${st.L === st.R ? "Gleiches Metall auf beiden Seiten = Konzentrationselement: Die Spannung kommt nur vom Konzentrationsunterschied, ΔE = (0,059 V / z) · lg(c₁/c₂)." : "Das unedlere Metall (kleineres Potenzial) wird oxidiert und geht in Lösung, am edleren scheidet sich Metall ab."}${flat ? " Keine Spannung: Es fließt kein Strom." : ""}`;
+    }
+    function draw() {
+      const eL = E(st.L, st.cL), eR = E(st.R, st.cR), dE = eR - eL;
+      const flow = Math.abs(dE) < 0.0005 ? 0 : Math.sign(dE); // +1: Elektronen links → rechts
+      const ml = METALS[st.L], mr = METALS[st.R];
+      const solOp = (c) => 0.25 + 0.75 * ((Math.log10(c) + 4) / 4);
+      let s = "";
+      // Becher und Lösungen
+      [[60, st.cL, ml], [390, st.cR, mr]].forEach(([x, c, m]) => {
+        s += `<rect x="${x}" y="190" width="190" height="140" fill="${m.sol}" opacity="${solOp(c).toFixed(2)}"/>`;
+        s += `<path d="M${x} 160 V330 H${x + 190} V160" fill="none" stroke="#495057" stroke-width="3"/>`;
+      });
+      // Salzbrücke
+      s += `<path d="M205 250 V120 H435 V250" fill="none" stroke="#e9ecef" stroke-width="26" stroke-linejoin="round"/><path d="M205 250 V120 H435 V250" fill="none" stroke="#adb5bd" stroke-width="28" stroke-linejoin="round" opacity="0.35"/>`;
+      s += `<text x="320" y="112" font-size="12" text-anchor="middle" fill="#495057">Salzbrücke (KNO₃)</text>`;
+      // Elektroden
+      s += `<rect x="110" y="140" width="26" height="160" fill="${ml.color}" stroke="#343a40"/><rect x="504" y="140" width="26" height="160" fill="${mr.color}" stroke="#343a40"/>`;
+      s += `<text x="102" y="160" font-size="15" font-weight="700" text-anchor="end">${st.L}</text><text x="538" y="160" font-size="15" font-weight="700">${st.R}</text>`;
+      // Draht und Voltmeter
+      s += `<path d="M123 140 V50 H517 V140" fill="none" stroke="#343a40" stroke-width="3"/>`;
+      s += `<circle cx="320" cy="50" r="30" fill="#fff" stroke="#343a40" stroke-width="3"/><text x="320" y="47" font-size="13" font-weight="700" text-anchor="middle">${Math.abs(dE).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</text><text x="320" y="63" font-size="11" text-anchor="middle">V</text>`;
+      if (flow) {
+        const minus = flow > 0 ? 123 : 517, plus = flow > 0 ? 517 : 123;
+        s += `<text x="${minus}" y="178" font-size="22" font-weight="800" fill="#c92a2a" text-anchor="middle">−</text><text x="${plus}" y="178" font-size="22" font-weight="800" fill="#2b8a3e" text-anchor="middle">+</text>`;
+        // Elektronen auf dem Draht
+        const path = [[123, 140], [123, 50], [517, 50], [517, 140]];
+        const segs = [90, 394, 90], total = 574;
+        for (let k = 0; k < 9; k++) {
+          let d = ((st.t * 0.12 * Math.min(1, Math.abs(dE) + 0.15) + k * total / 9) % total);
+          if (flow < 0) d = total - d;
+          let i = 0; while (i < 2 && d > segs[i]) { d -= segs[i]; i++; }
+          const a = path[i], b = path[i + 1], f = d / segs[i];
+          const x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f;
+          if (Math.hypot(x - 320, y - 50) < 30) continue;
+          s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#fab005" stroke="#e67700"/><text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" font-size="8" text-anchor="middle" fill="#5c3c00">e⁻</text>`;
+        }
+        s += `<text x="${flow > 0 ? 200 : 440}" y="38" font-size="12" text-anchor="middle" fill="#e67700">Elektronenfluss ${flow > 0 ? "→" : "←"}</text>`;
+        // Ionen: an der Anode gehen sie in Lösung, an der Kathode werden sie entladen
+        const anX = flow > 0 ? 136 : 504, kaX = flow > 0 ? 504 : 136, dir = flow > 0 ? 1 : -1;
+        for (let k = 0; k < 3; k++) {
+          const ph = ((st.t / 1800) + k / 3) % 1;
+          const ax = anX + dir * (8 + ph * 60), ay = 220 + k * 30;
+          s += `<circle cx="${ax.toFixed(1)}" cy="${ay}" r="9" fill="#e7f5ff" stroke="#1c7ed6" opacity="${(1 - ph * 0.6).toFixed(2)}"/><text x="${ax.toFixed(1)}" y="${ay + 3}" font-size="7" text-anchor="middle" fill="#1c7ed6">${flow > 0 ? st.L : st.R}</text>`;
+          const kx = kaX - dir * (68 - ph * 60), ky = 235 + k * 30;
+          s += `<circle cx="${kx.toFixed(1)}" cy="${ky}" r="9" fill="#fff4e6" stroke="#e8590c" opacity="${(0.4 + ph * 0.6).toFixed(2)}"/><text x="${kx.toFixed(1)}" y="${ky + 3}" font-size="7" text-anchor="middle" fill="#e8590c">${flow > 0 ? st.R : st.L}</text>`;
+        }
+        // Anionen in der Salzbrücke wandern zur Anode
+        for (let k = 0; k < 4; k++) {
+          let d = ((st.t * 0.05 + k * 140) % 560);
+          const x = flow > 0 ? 435 - d * (230 / 560) : 205 + d * (230 / 560);
+          s += `<circle cx="${x.toFixed(1)}" cy="120" r="7" fill="#fff" stroke="#7048e8"/><text x="${x.toFixed(1)}" y="123" font-size="8" text-anchor="middle" fill="#7048e8">−</text>`;
+        }
+      } else {
+        s += `<text x="200" y="38" font-size="12" text-anchor="middle" fill="#868e96">kein Stromfluss (ΔE = 0)</text>`;
+      }
+      s += `<text x="155" y="350" font-size="12" text-anchor="middle" fill="#495057">${st.L} | ${ionName(st.L)}</text><text x="485" y="350" font-size="12" text-anchor="middle" fill="#495057">${ionName(st.R)} | ${st.R}</text>`;
+      svg.innerHTML = s;
+    }
+    const update = () => { info(); draw(); };
+    $("#gv-L").addEventListener("change", (e) => { st.L = e.target.value; update(); });
+    $("#gv-R").addEventListener("change", (e) => { st.R = e.target.value; update(); });
+    $("#gv-cL").addEventListener("input", (e) => { st.cL = Math.pow(10, Number(e.target.value)); update(); });
+    $("#gv-cR").addEventListener("input", (e) => { st.cR = Math.pow(10, Number(e.target.value)); update(); });
+    const anim = loop((dt) => { st.t += dt; draw(); });
+    if (!prefersReduced) anim.play();
+    update();
+    return () => anim.pause();
+  };
+
+  // ----------------------- Haber-Bosch -----------------------
+  // Gleichgewicht ½ N₂ + 3/2 H₂ ⇌ NH₃, Kp nach Gillespie & Beattie (1930), ideales Gas, N₂ : H₂ = 1 : 3
+  function nh3Fraction(tC, pBar) {
+    const T = tC + 273.15, P = pBar / 1.01325;
+    const lgK = -2.691122 * Math.log10(T) - 5.519265e-5 * T + 1.848863e-7 * T * T + 2001.6 / T + 2.6899;
+    const r = Math.pow(10, lgK) * P * Math.pow(0.25, 0.5) * Math.pow(0.75, 1.5); // y / (1−y)² = r
+    // r·y² − (2r+1)·y + r = 0
+    return ((2 * r + 1) - Math.sqrt((2 * r + 1) * (2 * r + 1) - 4 * r * r)) / (2 * r);
+  }
+
+  A.haberBosch = function (box) {
+    const st = { T: 450, p: 200, cat: true, t: 0 };
+    box.innerHTML = `
+      <div class="anim-stage"><svg viewBox="0 0 640 300" id="hb-plot"></svg></div>
+      <div class="anim-controls">
+        <label>Temperatur <input type="range" id="hb-T" min="200" max="700" step="10" value="450"> <b id="hb-Tv"></b></label>
+        <label>Druck <input type="range" id="hb-p" min="0" max="3" step="0.02" value="2.301"> <b id="hb-pv"></b></label>
+        <label class="check-inline"><input type="checkbox" id="hb-cat" checked> Eisenkatalysator</label>
+      </div>
+      <div class="stat-row">
+        <div>NH₃ im Gleichgewicht<b id="hb-y"></b></div>
+        <div>Geschwindigkeit (qualitativ)<b id="hb-rate"></b></div>
+        <div>Bewertung<b id="hb-verdict"></b></div>
+      </div>
+      <div class="anim-info"><div class="muted">N₂ + 3 H₂ ⇌ 2 NH₃, ΔH = −92 kJ/mol. Exotherm und Volumen nimmt ab (4 → 2 Teilchen): Nach Le Chatelier liefern niedrige Temperatur und hoher Druck mehr NH₃. Bei niedriger Temperatur ist die Reaktion aber viel zu langsam. Kompromiss in der Technik: etwa 400 bis 500 °C, 150 bis 300 bar, Eisenkatalysator. Werte: Näherung für ideale Gase.</div></div>
+      <h2>Anlage im Kreislauf</h2>
+      <div class="anim-stage"><svg viewBox="0 0 640 220" id="hb-flow"></svg></div>
+      <p class="muted small">Pro Durchgang setzen sich nur etwa 15 % um. Ammoniak wird durch Kühlen flüssig abgetrennt, das unverbrauchte Gas läuft zurück in den Reaktor. So wird am Ende fast alles umgesetzt.</p>`;
+    const $ = (s) => box.querySelector(s);
+    const X = (t) => 70 + ((t - 200) / 500) * 540, Y = (y) => 260 - y * 240;
+    const pressures = [10, 50, 100, 200, 300, 1000];
+    function plot() {
+      let s = `<rect x="70" y="20" width="540" height="240" fill="#fafbff"/>`;
+      for (let y = 0; y <= 1.0001; y += 0.2) s += `<line x1="70" x2="610" y1="${Y(y)}" y2="${Y(y)}" stroke="#e3e6ef"/><text x="62" y="${Y(y) + 4}" font-size="11" text-anchor="end" fill="#555">${Math.round(y * 100)} %</text>`;
+      for (let t = 200; t <= 700; t += 100) s += `<text x="${X(t)}" y="278" font-size="11" text-anchor="middle" fill="#555">${t} °C</text>`;
+      s += `<text x="16" y="140" font-size="11" fill="#555" transform="rotate(-90 16 140)" text-anchor="middle">Stoffmengenanteil NH₃</text>`;
+      s += `<rect x="${X(400)}" y="20" width="${X(500) - X(400)}" height="240" fill="#fff3bf" opacity="0.7"/><text x="${X(450)}" y="34" font-size="11" text-anchor="middle" fill="#e67700">technisch</text>`;
+      pressures.forEach((p) => {
+        let d = "";
+        for (let t = 200; t <= 700; t += 5) d += `${t === 200 ? "M" : "L"}${X(t).toFixed(1)},${Y(nh3Fraction(t, p)).toFixed(1)} `;
+        s += `<path d="${d}" fill="none" stroke="#adb5bd" stroke-width="1.5"/>`;
+        s += `<text x="${X(212)}" y="${(Y(nh3Fraction(212, p)) - 5).toFixed(1)}" font-size="10" fill="#868e96">${p} bar</text>`;
+      });
+      let d = "";
+      for (let t = 200; t <= 700; t += 5) d += `${t === 200 ? "M" : "L"}${X(t).toFixed(1)},${Y(nh3Fraction(t, st.p)).toFixed(1)} `;
+      s += `<path d="${d}" fill="none" stroke="#e8590c" stroke-width="3"/>`;
+      const y = nh3Fraction(st.T, st.p);
+      s += `<line x1="${X(st.T)}" x2="${X(st.T)}" y1="20" y2="260" stroke="#1c64c4" stroke-dasharray="4 4"/><circle cx="${X(st.T)}" cy="${Y(y)}" r="8" fill="#1c64c4" stroke="#fff" stroke-width="2"/>`;
+      $("#hb-plot").innerHTML = s;
+      const pct = (y * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 });
+      $("#hb-y").textContent = `${pct} %`;
+      $("#hb-Tv").textContent = `${st.T} °C`;
+      $("#hb-pv").textContent = `${Math.round(st.p)} bar`;
+      // grobe Geschwindigkeit: Arrhenius-artig, Katalysator senkt die Aktivierungsenergie
+      const Ea = st.cat ? 60e3 : 230e3;
+      const k = Math.exp(-Ea / 8.314 * (1 / (st.T + 273.15) - 1 / 723.15));
+      const level = st.cat ? k : k * 1e-3;
+      const rate = level > 0.5 ? "schnell" : level > 0.08 ? "brauchbar" : level > 0.005 ? "langsam" : "praktisch null";
+      $("#hb-rate").textContent = rate;
+      $("#hb-verdict").textContent = !st.cat ? "ohne Katalysator zu langsam" : st.T < 380 ? "viel NH₃, aber zu langsam" : st.T > 550 ? "schnell, aber wenig NH₃" : st.p < 100 ? "zu wenig Druck" : st.p > 400 ? "gut, aber teure Anlage" : "technischer Kompromiss ✓";
+    }
+    function flow() {
+      // Stationen: Frischgas → Verdichter → Reaktor → Kühler/Abscheider → zurück
+      const pts = [[150, 110], [270, 110], [270, 60], [420, 60], [420, 110], [540, 110], [540, 180], [150, 180], [150, 110]];
+      let len = 0; const seg = [];
+      for (let i = 0; i < pts.length - 1; i++) { const l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); seg.push(l); len += l; }
+      let s = `<polyline points="${pts.map((p) => p.join(",")).join(" ")}" fill="none" stroke="#ced4da" stroke-width="10" stroke-linejoin="round"/>`;
+      s += `<path d="M20 110 H150" stroke="#ced4da" stroke-width="10"/><text x="20" y="96" font-size="11" fill="#495057">Frischgas N₂ + 3 H₂</text>`;
+      for (let k = 0; k < 14; k++) {
+        let d = (st.t * 0.06 + k * len / 14) % len;
+        let i = 0; while (d > seg[i]) { d -= seg[i]; i++; }
+        const a = pts[i], b = pts[i + 1], f = d / seg[i];
+        const x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f;
+        const nh3 = i >= 4 && i < 6 && !(i === 5 && f > 0.6);
+        s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${nh3 && k % 4 === 0 ? "#1c7ed6" : "#868e96"}"/>`;
+      }
+      s += `<rect x="120" y="90" width="60" height="40" rx="8" fill="#e7f5ff" stroke="#1c7ed6"/><text x="150" y="114" font-size="11" text-anchor="middle">Verdichter</text>`;
+      s += `<rect x="310" y="30" width="80" height="70" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="350" y="58" font-size="12" font-weight="700" text-anchor="middle">Reaktor</text><text x="350" y="74" font-size="10" text-anchor="middle">Fe-Kat., 450 °C</text><text x="350" y="88" font-size="10" text-anchor="middle">200 bar</text>`;
+      s += `<rect x="505" y="90" width="70" height="50" rx="8" fill="#e6fcf5" stroke="#0ca678"/><text x="540" y="112" font-size="11" text-anchor="middle">Kühler,</text><text x="540" y="126" font-size="11" text-anchor="middle">Abscheider</text>`;
+      s += `<path d="M540 140 V205" stroke="#74c0fc" stroke-width="6"/><text x="560" y="210" font-size="11" fill="#1c7ed6">NH₃ (flüssig)</text>`;
+      s += `<text x="345" y="198" font-size="11" text-anchor="middle" fill="#495057">Kreisgas: unverbrauchtes N₂ und H₂</text>`;
+      $("#hb-flow").innerHTML = s;
+    }
+    $("#hb-T").addEventListener("input", (e) => { st.T = Number(e.target.value); plot(); });
+    $("#hb-p").addEventListener("input", (e) => { st.p = Math.pow(10, Number(e.target.value)); plot(); });
+    $("#hb-cat").addEventListener("change", (e) => { st.cat = e.target.checked; plot(); });
+    st.p = 200;
+    const anim = loop((dt) => { st.t += dt; flow(); });
+    if (!prefersReduced) anim.play();
+    plot(); flow();
+    return () => anim.pause();
+  };
+
+  // ----------------------- Thermitschweißen -----------------------
+  A.thermite = function (box) {
+    box.innerHTML = `<div class="anim-stage"><svg viewBox="0 0 600 330" id="th-svg"></svg></div>`;
+    const svg = box.querySelector("#th-svg");
+    const steps = [
+      { title: "Thermitgemisch", text: "Im Tiegel liegt ein Gemisch aus Eisen(III)-oxid und Aluminiumgrieß (Massenverhältnis etwa 3 : 1). Darunter: zwei Schienenenden mit einer Lücke, umgeben von einer feuerfesten Form." },
+      { title: "Zündung", text: "Die Reaktion hat eine hohe Aktivierungsenergie und startet nicht von allein. Gezündet wird mit einem Zündstab oder brennenden Magnesiumband." },
+      { title: "Redoxreaktion", text: "Fe₂O₃ + 2 Al → Al₂O₃ + 2 Fe, ΔH ≈ −850 kJ/mol. Aluminium (0 → +3) ist das stärkere Reduktionsmittel und reduziert Eisen (+3 → 0). Es wird so heiß (≈ 2400 °C), dass das Eisen schmilzt.", ms: 3000 },
+      { title: "Trennung im Tiegel", text: "Flüssiges Eisen ist viel dichter (≈ 7 g/cm³) und sinkt nach unten. Die leichte Aluminiumoxid-Schlacke schwimmt oben." },
+      { title: "Abstich und Schweißen", text: "Das flüssige Eisen fließt in die Form und füllt die Lücke. Dabei schmelzen die Schienenenden an und verbinden sich (aluminothermisches Schweißen, Goldschmidt 1895).", ms: 3000 },
+      { title: "Abkühlen und Schleifen", text: "Nach dem Erstarren werden Form und Schlacke entfernt und der Überstand abgeschliffen. Ergebnis: ein lückenlos verschweißtes Gleis, ganz ohne Strom." }
+    ].map((s) => Object.assign({ ms: 2400 }, s));
+    const hot = (t) => { // glühende Farbe
+      const c = [[255, 244, 200], [255, 160, 40], [200, 60, 20], [110, 110, 120]];
+      const f = Math.max(0, Math.min(2.999, t * 3)), i = Math.floor(f), r = f - i;
+      const m = (k) => Math.round(c[i][k] + (c[i + 1][k] - c[i][k]) * r);
+      return `rgb(${m(0)},${m(1)},${m(2)})`;
+    };
+    function draw(i, t) {
+      const e = ease(t);
+      let s = `<defs><radialGradient id="th-glow"><stop offset="0" stop-color="#fff3bf" stop-opacity="0.95"/><stop offset="0.5" stop-color="#ff922b" stop-opacity="0.5"/><stop offset="1" stop-color="#ff922b" stop-opacity="0"/></radialGradient></defs>`;
+      // Schienen
+      s += `<rect x="30" y="250" width="240" height="26" fill="#868e96"/><rect x="330" y="250" width="240" height="26" fill="#868e96"/><rect x="30" y="276" width="540" height="12" fill="#5c4033" opacity="0.5"/>`;
+      s += `<text x="150" y="304" font-size="12" text-anchor="middle" fill="#495057">Schiene</text><text x="450" y="304" font-size="12" text-anchor="middle" fill="#495057">Schiene</text>`;
+      // Form um die Lücke
+      s += `<path d="M250 240 H350 V292 H250 Z" fill="none" stroke="#c0a080" stroke-width="6"/>`;
+      // Füllung der Lücke
+      let gap = 0, gapCol = hot(0.2);
+      if (i === 4) gap = e;
+      if (i >= 5) { gap = 1; gapCol = hot(0.33 + e * 0.67); }
+      if (i === 4) gapCol = hot(0.2);
+      if (gap > 0) s += `<rect x="270" y="${276 - 26 * gap}" width="60" height="${26 * gap}" fill="${gapCol}"/>`;
+      if (i >= 5 && t > 0.6) s += `<rect x="262" y="246" width="76" height="4" fill="#868e96" opacity="${(t - 0.6) * 2.5}"/>`;
+      // Tiegel
+      const tx = 300, ty = 40;
+      s += `<path d="M${tx - 90} ${ty} L${tx + 90} ${ty} L${tx + 40} ${ty + 150} L${tx - 40} ${ty + 150} Z" fill="#dee2e6" stroke="#495057" stroke-width="3"/>`;
+      s += `<path d="M${tx - 8} ${ty + 150} V${ty + 168} H${tx + 8} V${ty + 150}" fill="#adb5bd" stroke="#495057" stroke-width="2"/>`;
+      // Inhalt
+      const fillTop = ty + 50;
+      if (i <= 1) {
+        s += `<path d="M${tx - 73} ${fillTop} L${tx + 73} ${fillTop} L${tx + 38} ${ty + 145} L${tx - 38} ${ty + 145} Z" fill="#a0522d"/>`;
+        for (let k = 0; k < 60; k++) { const x = tx - 60 + ((k * 37) % 120), y = fillTop + 8 + ((k * 23) % 80); if (Math.abs(x - tx) < 70 - (y - fillTop) * 0.36) s += `<circle cx="${x}" cy="${y}" r="2" fill="#ced4da"/>`; }
+        s += `<text x="${tx + 110}" y="${ty + 70}" font-size="12" fill="#a0522d">Fe₂O₃ (rotbraun)</text><text x="${tx + 110}" y="${ty + 86}" font-size="12" fill="#868e96">+ Al-Grieß</text>`;
+      }
+      if (i === 1) {
+        s += `<path d="M${tx + 20} ${fillTop - 50} q10 20 -10 50" fill="none" stroke="#adb5bd" stroke-width="4"/>`;
+        s += `<circle cx="${tx + 20}" cy="${fillTop - 52}" r="${8 + 6 * Math.abs(Math.sin(t * 20))}" fill="url(#th-glow)"/><circle cx="${tx + 20}" cy="${fillTop - 52}" r="4" fill="#fff"/>`;
+        s += `<text x="${tx + 40}" y="${fillTop - 50}" font-size="12" fill="#495057">Mg-Band brennt</text>`;
+      }
+      if (i === 2) {
+        const glow = e;
+        s += `<path d="M${tx - 73} ${fillTop} L${tx + 73} ${fillTop} L${tx + 38} ${ty + 145} L${tx - 38} ${ty + 145} Z" fill="${hot(0.33 - glow * 0.33)}"/>`;
+        s += `<circle cx="${tx}" cy="${fillTop + 10}" r="${60 + 60 * glow}" fill="url(#th-glow)" opacity="${glow}"/>`;
+        for (let k = 0; k < 18; k++) {
+          const a = (k / 18) * Math.PI - Math.PI, r = 30 + ((t * 300 + k * 47) % 140);
+          s += `<circle cx="${tx + Math.cos(a) * r}" cy="${fillTop + Math.sin(a) * r * 0.8}" r="2.4" fill="#ffd43b" opacity="${glow * (1 - r / 180)}"/>`;
+        }
+        s += `<text x="${tx}" y="${ty - 10}" font-size="14" font-weight="700" fill="#e8590c" text-anchor="middle" opacity="${glow}">≈ 2400 °C</text>`;
+      }
+      if (i === 3 || i === 4) {
+        const drain = i === 4 ? e : 0;
+        const ironTop = ty + 100 + 45 * drain;
+        s += `<path d="M${tx - 73} ${fillTop + 18 * drain} L${tx + 73} ${fillTop + 18 * drain} L${tx + 58} ${ironTop} L${tx - 58} ${ironTop} Z" fill="#e9ecef" stroke="#adb5bd"/>`;
+        s += `<text x="${tx + 110}" y="${fillTop + 25}" font-size="12" fill="#495057">Al₂O₃-Schlacke</text>`;
+        if (drain < 0.98) {
+          const w = (y) => 40 + (ty + 150 - y) * 0.33;
+          s += `<path d="M${tx - w(ironTop)} ${ironTop} L${tx + w(ironTop)} ${ironTop} L${tx + 40} ${ty + 148} L${tx - 40} ${ty + 148} Z" fill="${hot(0.22)}"/>`;
+          s += `<text x="${tx + 110}" y="${ironTop + 25}" font-size="12" fill="#d9480f">flüssiges Eisen</text>`;
+        }
+        if (i === 3) {
+          // Tropfen sinken
+          for (let k = 0; k < 6; k++) { const yy = fillTop + 10 + ((t * 90 + k * 15) % 50); s += `<circle cx="${tx - 40 + k * 16}" cy="${yy}" r="3" fill="${hot(0.22)}"/>`; }
+        }
+        if (i === 4 && t < 0.95) s += `<rect x="${tx - 5}" y="${ty + 168}" width="10" height="${250 - (ty + 168) + 26 * (1 - gap)}" fill="${hot(0.2)}"/>`;
+      }
+      if (i >= 5) {
+        s += `<path d="M${tx - 73} ${fillTop + 18} L${tx + 73} ${fillTop + 18} L${tx + 40} ${ty + 145} L${tx - 40} ${ty + 145} Z" fill="#e9ecef" stroke="#adb5bd"/>`;
+      }
+      // Gleichung
+      s += `<text x="20" y="28" font-size="14" font-weight="700" fill="#495057">Fe₂O₃ + 2 Al → Al₂O₃ + 2 Fe</text>`;
+      svg.innerHTML = s;
+    }
+    const player = stepper(box, steps, draw);
+    return player.stop;
+  };
+
+  // ----------------------- Linde-Verfahren -----------------------
+  A.linde = function (box) {
+    box.innerHTML = `<div class="anim-stage"><svg viewBox="0 0 640 340" id="li-svg"></svg></div>`;
+    const svg = box.querySelector("#li-svg");
+    const steps = [
+      { title: "Luft reinigen", text: "Angesaugte Luft wird gefiltert, Wasser und CO₂ werden entfernt. Sie würden sonst später als Eis und Trockeneis die Leitungen verstopfen.", hl: "in" },
+      { title: "Verdichten", text: "Der Kompressor verdichtet die Luft auf etwa 200 bar. Dabei erwärmt sie sich stark.", hl: "comp" },
+      { title: "Kühlen", text: "Ein Wasserkühler bringt die verdichtete Luft zurück auf etwa Raumtemperatur.", hl: "cool" },
+      { title: "Gegenstrom-Wärmetauscher", text: "Die Hochdruckluft strömt nach unten und wird dabei vom zurückströmenden kalten Gas vorgekühlt.", hl: "hx" },
+      { title: "Drosselventil: Joule-Thomson-Effekt", text: "Die Luft entspannt sich auf etwa 1 bar. Reale Gase kühlen sich dabei ab, weil die Moleküle Arbeit gegen ihre gegenseitige Anziehung leisten müssen (Joule-Thomson-Effekt, unterhalb der Inversionstemperatur).", hl: "valve" },
+      { title: "Kreislauf: es wird immer kälter", text: "Das abgekühlte Gas strömt zurück durch den Wärmetauscher und kühlt die nachfolgende Luft vor. Mit jedem Durchgang ist die Luft vor der Drossel kälter.", hl: "loop", ms: 5000 },
+      { title: "Verflüssigung", text: "Bei etwa −194 °C wird ein Teil der Luft nach dem Entspannen flüssig und sammelt sich im Abscheider. Der gasförmige Rest geht zurück in den Kreislauf.", hl: "sep" },
+      { title: "Fraktionierte Destillation", text: "Flüssige Luft wird in einer Rektifikationskolonne getrennt: Stickstoff (Sdp. −196 °C) siedet zuerst und steigt nach oben, dann Argon (−186 °C), Sauerstoff (−183 °C) reichert sich unten flüssig an.", hl: "dist", ms: 3000 }
+    ].map((s) => Object.assign({ ms: 2400 }, s));
+    function draw(i, t) {
+      const s0 = steps[i];
+      const e = ease(t);
+      const H = (k) => (s0.hl === k ? ' stroke="#e8590c" stroke-width="3"' : ' stroke="#495057" stroke-width="1.5"');
+      let tempValve = 20;
+      if (i >= 4) tempValve = -25;
+      if (i === 5) tempValve = -25 - 165 * e;
+      if (i >= 6) tempValve = -194;
+      let s = "";
+      // Leitungen
+      s += `<path d="M20 70 H90" stroke="#adb5bd" stroke-width="8"/><text x="20" y="58" font-size="11" fill="#495057">Luft</text>`;
+      s += `<path d="M150 70 H220 M280 70 H350 V110" fill="none" stroke="#ff8787" stroke-width="8"/>`;
+      // Wärmetauscher (zwei Rohre nebeneinander)
+      s += `<rect x="330" y="110" width="80" height="140" rx="8" fill="#f8f9fa"${H("hx")}/>`;
+      const hotTube = i >= 5 ? `rgb(${Math.round(255 - 180 * Math.min(1, i === 5 ? e : 1))},${Math.round(135 + 40 * (i === 5 ? e : 1))},${Math.round(135 + 120 * (i === 5 ? e : 1))})` : "#ff8787";
+      s += `<path d="M350 110 V250" stroke="${hotTube}" stroke-width="8"/><path d="M390 250 V110" stroke="#74c0fc" stroke-width="8" opacity="${i >= 4 ? 1 : 0.3}"/>`;
+      s += `<text x="322" y="175" font-size="11" text-anchor="end">Gegenstrom-</text><text x="322" y="189" font-size="11" text-anchor="end">Wärmetauscher</text>`;
+      // Drossel und Abscheider
+      s += `<path d="M350 250 V275" stroke="${hotTube}" stroke-width="8"/>`;
+      s += `<g transform="translate(350 285)"><polygon points="-14,-10 14,10 14,-10 -14,10" fill="#fff"${H("valve")}/></g><text x="300" y="290" font-size="11" text-anchor="end">Drossel</text>`;
+      s += `<rect x="335" y="298" width="70" height="36" rx="6" fill="#f8f9fa"${H("sep")}/>`;
+      const liq = i >= 6 ? (i === 6 ? e : 1) : 0;
+      if (liq) s += `<rect x="337" y="${332 - 22 * liq}" width="66" height="${22 * liq}" rx="4" fill="#a5d8ff"/>`;
+      s += `<path d="M390 298 V250" stroke="#74c0fc" stroke-width="8" opacity="${i >= 4 ? 1 : 0.3}"/>`;
+      // Rücklauf zum Verdichter
+      s += `<path d="M390 110 V90 H120 V78" fill="none" stroke="#74c0fc" stroke-width="6" opacity="${i >= 5 ? 1 : 0.25}"/>`;
+      // Geräte
+      s += `<circle cx="120" cy="70" r="30" fill="#e7f5ff"${H("comp")}/><text x="120" y="66" font-size="11" text-anchor="middle">Ver-</text><text x="120" y="79" font-size="11" text-anchor="middle">dichter</text>`;
+      s += `<rect x="220" y="45" width="60" height="50" rx="8" fill="#e6fcf5"${H("cool")}/><text x="250" y="66" font-size="11" text-anchor="middle">Kühler</text><text x="250" y="80" font-size="10" text-anchor="middle">(Wasser)</text>`;
+      s += `<rect x="60" y="48" width="20" height="44" fill="#fff"${H("in")}/><text x="70" y="110" font-size="10" text-anchor="middle">Filter</text>`;
+      // Temperaturen
+      const p = (x, y, txt, col = "#495057") => `<text x="${x}" y="${y}" font-size="12" font-weight="700" fill="${col}">${txt}</text>`;
+      if (i >= 1) s += p(160, 40, i === 1 ? `≈ ${Math.round(20 + 280 * e)} °C, 200 bar` : "200 bar", "#c92a2a");
+      if (i >= 2) s += p(290, 40, "≈ 20 °C", "#2b8a3e");
+      if (i >= 4) s += `<text x="300" y="308" font-size="12" font-weight="700" fill="#1c7ed6" text-anchor="end">${tempValve < 0 ? "−" : ""}${Math.abs(Math.round(tempValve))} °C, 1 bar</text>`;
+      if (i === 4) s += `<g opacity="${e}">${[0, 1, 2].map((k) => `<circle cx="${370 + k * 10}" cy="${280 + (k % 2) * 8}" r="3" fill="#1c7ed6"/>`).join("")}</g>`;
+      if (i === 5) s += p(420, 200, `Durchgang ${1 + Math.floor(e * 7)}`, "#495057");
+      if (i >= 6) s += `<text x="328" y="328" font-size="12" font-weight="700" fill="#1c7ed6" text-anchor="end">flüssige Luft</text>`;
+      // Kolonne
+      if (i >= 7) {
+        s += `<rect x="490" y="60" width="60" height="245" rx="10" fill="#f8f9fa"${H("dist")}/>`;
+        for (let k = 0; k < 6; k++) s += `<line x1="494" x2="546" y1="${95 + k * 35}" y2="${95 + k * 35}" stroke="#ced4da"/>`;
+        s += `<path d="M405 316 H470 V290 H490" fill="none" stroke="#a5d8ff" stroke-width="6"/>`;
+        s += `<rect x="492" y="${303 - 70 * e}" width="56" height="${70 * e}" fill="#74c0fc" opacity="0.7"/>`;
+        for (let k = 0; k < 8; k++) { const yy = 290 - ((t * 260 + k * 30) % 220); s += `<circle cx="${502 + (k * 13) % 40}" cy="${yy}" r="3.5" fill="#4dabf7" opacity="${e}"/>`; }
+        s += `<path d="M550 75 H585" stroke="#4dabf7" stroke-width="5"/><text x="590" y="72" font-size="12" font-weight="700" fill="#1c7ed6">N₂</text><text x="590" y="86" font-size="10" fill="#1c7ed6">−196 °C</text>`;
+        s += `<path d="M550 180 H585" stroke="#adb5bd" stroke-width="4"/><text x="590" y="177" font-size="12" font-weight="700" fill="#495057">Ar</text><text x="590" y="191" font-size="10" fill="#495057">−186 °C</text>`;
+        s += `<path d="M550 290 H585" stroke="#228be6" stroke-width="5"/><text x="590" y="287" font-size="12" font-weight="700" fill="#1864ab">O₂ (fl.)</text><text x="590" y="301" font-size="10" fill="#1864ab">−183 °C</text>`;
+      }
+      // Fließpunkte
+      const dot = (x, y, c) => `<circle cx="${x}" cy="${y}" r="4" fill="${c}"/>`;
+      const ph = (t * 3) % 1;
+      if (i <= 2) s += dot(20 + 300 * ph, 70, "#868e96");
+      if (i === 3 || i === 4) s += dot(350, 110 + 165 * ph, "#e03131");
+      if (i >= 5) { s += dot(350, 110 + 165 * ph, "#e03131"); s += dot(390, 298 - 200 * ph, "#1c7ed6"); }
+      svg.innerHTML = s;
+    }
+    const player = stepper(box, steps, draw);
+    return player.stop;
+  };
+
+  // ----------------------- Graphit und Diamant -----------------------
+  function diamondAtoms() {
+    // Ausschnitt um ein Atom: Nachbarn bis zur 3. Schale, alle über Bindungen verbunden
+    const fcc = [[0, 0, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [0.5, 0.5, 0]];
+    const pts = [];
+    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (let k = -2; k <= 2; k++) {
+      fcc.forEach((f) => [[0, 0, 0], [0.25, 0.25, 0.25]].forEach((b) => {
+        const p = [f[0] + b[0] + i, f[1] + b[1] + j, f[2] + b[2] + k];
+        if (Math.hypot(p[0] - 0.125, p[1] - 0.125, p[2] - 0.125) < 0.86) pts.push(p);
+      }));
+    }
+    const atoms = pts.map((p) => p.map((v) => (v - 0.125) * 1.9));
+    const bonds = [];
+    const d0 = Math.sqrt(3) / 4 * 1.9;
+    atoms.forEach((a, i) => atoms.forEach((b, j) => { if (j > i && Math.abs(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) - d0) < 0.02) bonds.push([i, j]); }));
+    // Atome ohne Bindung weglassen
+    const used = new Set(bonds.flat());
+    const keep = atoms.map((_, i) => used.has(i));
+    const idx = []; let n = 0; keep.forEach((k, i) => { idx[i] = k ? n++ : -1; });
+    return { atoms: atoms.filter((_, i) => keep[i]), bonds: bonds.map(([a, b]) => [idx[a], idx[b]]) };
+  }
+
+  function graphiteAtoms() {
+    // Bienenwaben-Ausschnitt, Schichten ABA, Abstand 335 pm bei C–C 142 pm
+    const a = 0.42, sp = a * 335 / 142;
+    const atoms = [], bonds = [], layerOf = [];
+    const a1 = [1.5 * a, Math.sqrt(3) / 2 * a], a2 = [1.5 * a, -Math.sqrt(3) / 2 * a];
+    for (let L = 0; L < 3; L++) {
+      const shift = L === 1 ? a : 0; // Schicht B ist verschoben
+      const start = atoms.length;
+      for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) {
+        [0, a].forEach((bx) => {
+          const x = i * a1[0] + j * a2[0] + bx + shift - a / 2, z = i * a1[1] + j * a2[1];
+          if (Math.hypot(x, z) < 0.98) { atoms.push([x, (1 - L) * sp, z]); layerOf.push(L); }
+        });
+      }
+      for (let p = start; p < atoms.length; p++) for (let q = p + 1; q < atoms.length; q++) {
+        const d = Math.hypot(atoms[p][0] - atoms[q][0], atoms[p][2] - atoms[q][2]);
+        if (Math.abs(d - a) < 0.02) bonds.push([p, q]);
+      }
+    }
+    return { atoms, bonds, layerOf, sp };
+  }
+
+  A.carbon = function (box) {
+    const st = { ay: 0.6, ax: 0.35, auto: true, form: "diamond", t: 0 };
+    const D = diamondAtoms(), G = graphiteAtoms();
+    box.innerHTML = `
+      <div class="toggle" role="group" aria-label="Modifikation"><button data-f="diamond" class="on">Diamant</button><button data-f="graphite">Graphit</button></div>
+      <div class="anim-stage"><svg viewBox="0 0 600 360" id="cb-svg"></svg></div>
+      <p class="muted small">Ziehen zum Drehen.</p>
+      <div class="table-wrap"><table class="compare">
+        <thead><tr><th></th><th>Diamant</th><th>Graphit</th></tr></thead>
+        <tbody>
+          <tr><td>Hybridisierung</td><td>sp³, tetraedrisch (109,5°)</td><td>sp², trigonal-planar (120°)</td></tr>
+          <tr><td>Struktur</td><td>dreidimensionales Netz aus Einfachbindungen</td><td>Schichten aus Sechsringen, delokalisierte π-Elektronen</td></tr>
+          <tr><td>C–C-Abstand</td><td>154 pm</td><td>142 pm in der Schicht, 335 pm zwischen den Schichten</td></tr>
+          <tr><td>Zusammenhalt</td><td>nur kovalente Bindungen</td><td>kovalent in der Schicht, zwischen den Schichten nur Van-der-Waals-Kräfte</td></tr>
+          <tr><td>Härte</td><td>härtester natürlicher Stoff (Mohs 10)</td><td>weich, Schichten gleiten (Mohs 1–2), Bleistift, Schmiermittel</td></tr>
+          <tr><td>Elektrische Leitfähigkeit</td><td>Isolator (alle Elektronen in σ-Bindungen)</td><td>leitet entlang der Schichten (π-Elektronen)</td></tr>
+          <tr><td>Wärmeleitfähigkeit</td><td>sehr hoch</td><td>gut, entlang der Schichten</td></tr>
+          <tr><td>Dichte</td><td>3,51 g/cm³</td><td>2,26 g/cm³</td></tr>
+          <tr><td>Aussehen</td><td>farblos, durchsichtig, stark lichtbrechend</td><td>schwarz-grau, metallisch glänzend, undurchsichtig</td></tr>
+          <tr><td>Stabilität</td><td>bei Normalbedingungen metastabil, entsteht bei hohem Druck</td><td>thermodynamisch stabile Form bei Normalbedingungen</td></tr>
+        </tbody></table></div>`;
+    const svg = box.querySelector("#cb-svg");
+    function draw() {
+      const M = st.form === "diamond" ? D : G;
+      const S = st.form === "diamond" ? 105 : 112, cx = 300, cy = st.form === "diamond" ? 180 : 200;
+      const P = M.atoms.map((p) => { const r = rot3(p, st.ay, st.ax); return [cx + r[0] * S, cy - r[1] * S, r[2]]; });
+      let s = "";
+      const items = [];
+      M.bonds.forEach(([a, b]) => items.push({ z: (P[a][2] + P[b][2]) / 2 - 0.01, svg: `<line x1="${P[a][0].toFixed(1)}" y1="${P[a][1].toFixed(1)}" x2="${P[b][0].toFixed(1)}" y2="${P[b][1].toFixed(1)}" stroke="#495057" stroke-width="${(4 + P[a][2] * 1.2).toFixed(1)}" stroke-linecap="round" opacity="${(0.55 + 0.3 * ((P[a][2] + 1.5) / 3)).toFixed(2)}"/>` }));
+      if (st.form === "graphite") {
+        // Van-der-Waals-Abstand andeuten
+        const cA = rot3([-1.25, G.sp, -1.0], st.ay, st.ax), cB = rot3([-1.25, 0, -1.0], st.ay, st.ax);
+        s += `<line x1="${cx + cA[0] * S}" y1="${cy - cA[1] * S}" x2="${cx + cB[0] * S}" y2="${cy - cB[1] * S}" stroke="#ae3ec9" stroke-width="2" stroke-dasharray="4 4"/><text x="${cx + cA[0] * S - 8}" y="${(cy - (cA[1] + cB[1]) / 2 * S).toFixed(1)}" font-size="12" fill="#ae3ec9" text-anchor="end">335 pm</text>`;
+      }
+      P.forEach((p, i) => {
+        const r = 9 + p[2] * 2.2;
+        const col = st.form === "graphite" ? ["#495057", "#0c8599", "#495057"][G.layerOf[i]] : "#5c7cfa";
+        items.push({ z: p[2], svg: `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${Math.max(4, r).toFixed(1)}" fill="${col}" stroke="#fff" stroke-width="1.5"/>` });
+      });
+      if (st.form === "graphite" && !prefersReduced) {
+        // wandernde π-Elektronen innerhalb einer Schicht
+        for (let k = 0; k < 6; k++) {
+          const L = k % 3;
+          const ids = G.layerOf.map((l, i) => (l === L ? i : -1)).filter((i) => i >= 0);
+          const a = ids[Math.floor((st.t / 400 + k * 7) % ids.length)];
+          const p = P[a];
+          items.push({ z: p[2] + 0.02, svg: `<circle cx="${p[0].toFixed(1)}" cy="${(p[1] - 10).toFixed(1)}" r="4" fill="#fab005" stroke="#e67700"/>` });
+        }
+      }
+      items.sort((a, b) => a.z - b.z).forEach((it) => { s += it.svg; });
+      s += `<text x="16" y="28" font-size="16" font-weight="800" fill="#495057">${st.form === "diamond" ? "Diamant: jedes C hat 4 Nachbarn (sp³)" : "Graphit: jedes C hat 3 Nachbarn (sp²), Schichten ABA"}</text>`;
+      if (st.form === "graphite") s += `<text x="16" y="48" font-size="12" fill="#e67700">● delokalisierte π-Elektronen bewegen sich in der Schicht</text>`;
+      svg.innerHTML = s;
+    }
+    box.querySelectorAll(".toggle button").forEach((b) => b.addEventListener("click", () => {
+      st.form = b.dataset.f;
+      st.ax = st.form === "graphite" ? 0.42 : 0.35;
+      box.querySelectorAll(".toggle button").forEach((x) => x.classList.toggle("on", x === b));
+      draw();
+    }));
+    orbit(svg, st, draw);
+    const spin = loop((dt) => { st.t += dt; if (st.auto && !prefersReduced) st.ay += dt * 0.0004; draw(); });
+    spin.play();
+    draw();
+    return () => spin.pause();
+  };
+
+
 })();

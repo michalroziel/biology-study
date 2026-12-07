@@ -1,0 +1,1022 @@
+{
+  "id": "inorganic-chemistry",
+  "title": "Anorganische Chemie",
+  "description": "Trivialnamen, Besonderheiten von N, O, P, S und Brom, Graphit und Diamant, Haber-Bosch, Linde-Verfahren und Thermitschweißen.",
+  "fields": {
+    "name": "Trivialname",
+    "formula": "Formel",
+    "kind": "Stoffklasse",
+    "note": "Hinweis"
+  },
+  "explain": "{name} = {formula} ({kind}). {note}",
+  "questionTypes": [
+    {
+      "id": "tn-formula",
+      "label": "Trivialname → Formel",
+      "prompt": "Was verbirgt sich hinter dem Trivialnamen „{name}“?",
+      "answer": "formula",
+      "preferSame": "kind"
+    },
+    {
+      "id": "tn-name",
+      "label": "Formel → Trivialname",
+      "prompt": "Welcher Trivialname gehört zu {formula}?",
+      "answer": "name",
+      "preferSame": "kind"
+    },
+    {
+      "id": "tn-kind",
+      "label": "Säure, Base, Salz, Oxid?",
+      "prompt": "Zu welcher Stoffklasse gehört „{name}“?",
+      "answer": "kind",
+      "allOptions": true
+    }
+  ],
+  "items": [
+    {
+      "id": "koenigswasser",
+      "name": "Königswasser",
+      "formula": "konz. HCl + konz. HNO₃ (3 : 1)",
+      "kind": "Gemisch",
+      "note": "Löst Gold und Platin. HNO₃ oxidiert, Cl⁻ bildet stabile Chlorokomplexe ([AuCl₄]⁻)."
+    },
+    {
+      "id": "scheidewasser",
+      "name": "Scheidewasser",
+      "formula": "HNO₃ (ca. 50 %)",
+      "kind": "Säure",
+      "note": "Löst Silber, aber nicht Gold: früher zum Trennen (Scheiden) von Gold und Silber."
+    },
+    {
+      "id": "salzsaeure",
+      "name": "Salzsäure",
+      "formula": "HCl (wässrige Lösung)",
+      "kind": "Säure",
+      "note": "Konzentriert ca. 37 %. Auch Bestandteil der Magensäure."
+    },
+    {
+      "id": "flusssaeure",
+      "name": "Flusssäure",
+      "formula": "HF (wässrige Lösung)",
+      "kind": "Säure",
+      "note": "Ätzt Glas (SiO₂ → SiF₄). Sehr gefährlich: dringt in die Haut ein, bindet Calcium."
+    },
+    {
+      "id": "blausaeure",
+      "name": "Blausäure",
+      "formula": "HCN",
+      "kind": "Säure",
+      "note": "Sehr giftig (hemmt die Cytochrom-c-Oxidase), Geruch nach Bittermandeln."
+    },
+    {
+      "id": "vitrioloel",
+      "name": "Vitriolöl",
+      "formula": "H₂SO₄ (konzentriert)",
+      "kind": "Säure",
+      "note": "Historischer Name der Schwefelsäure. Wirkt stark wasserentziehend."
+    },
+    {
+      "id": "oleum",
+      "name": "Oleum (rauchende Schwefelsäure)",
+      "formula": "H₂SO₄ mit gelöstem SO₃ (H₂S₂O₇)",
+      "kind": "Säure",
+      "note": "Zwischenprodukt im Kontaktverfahren."
+    },
+    {
+      "id": "salmiakgeist",
+      "name": "Salmiakgeist",
+      "formula": "NH₃ (wässrige Lösung)",
+      "kind": "Base",
+      "note": "Ammoniak-Lösung, konzentriert ca. 25 %."
+    },
+    {
+      "id": "salmiak",
+      "name": "Salmiak",
+      "formula": "NH₄Cl",
+      "kind": "Salz",
+      "note": "Ammoniumchlorid, z. B. in Lakritz und Hustenmitteln."
+    },
+    {
+      "id": "aetznatron",
+      "name": "Ätznatron",
+      "formula": "NaOH (fest)",
+      "kind": "Base",
+      "note": "Festes Natriumhydroxid, stark hygroskopisch."
+    },
+    {
+      "id": "natronlauge",
+      "name": "Natronlauge",
+      "formula": "NaOH (wässrige Lösung)",
+      "kind": "Base",
+      "note": "Starke Base."
+    },
+    {
+      "id": "kalilauge",
+      "name": "Kalilauge",
+      "formula": "KOH (wässrige Lösung)",
+      "kind": "Base",
+      "note": "Starke Base."
+    },
+    {
+      "id": "branntkalk",
+      "name": "Branntkalk",
+      "formula": "CaO",
+      "kind": "Oxid",
+      "note": "Entsteht beim Brennen von Kalk: CaCO₃ → CaO + CO₂."
+    },
+    {
+      "id": "loeschkalk",
+      "name": "Löschkalk",
+      "formula": "Ca(OH)₂ (fest)",
+      "kind": "Base",
+      "note": "CaO + H₂O → Ca(OH)₂, stark exotherm."
+    },
+    {
+      "id": "kalkwasser",
+      "name": "Kalkwasser",
+      "formula": "Ca(OH)₂ (wässrige Lösung)",
+      "kind": "Base",
+      "note": "Nachweis von CO₂: es trübt sich durch ausfallendes CaCO₃."
+    },
+    {
+      "id": "kalk",
+      "name": "Kalk (Kalkstein, Marmor)",
+      "formula": "CaCO₃",
+      "kind": "Salz",
+      "note": "Calciumcarbonat."
+    },
+    {
+      "id": "gips",
+      "name": "Gips",
+      "formula": "CaSO₄ · 2 H₂O",
+      "kind": "Salz",
+      "note": "Gebrannter Gips ist CaSO₄ · ½ H₂O."
+    },
+    {
+      "id": "soda",
+      "name": "Soda",
+      "formula": "Na₂CO₃",
+      "kind": "Salz",
+      "note": "Natriumcarbonat."
+    },
+    {
+      "id": "natron",
+      "name": "Natron (Speisenatron)",
+      "formula": "NaHCO₃",
+      "kind": "Salz",
+      "note": "Natriumhydrogencarbonat, Antazidum und Backpulver-Bestandteil."
+    },
+    {
+      "id": "pottasche",
+      "name": "Pottasche",
+      "formula": "K₂CO₃",
+      "kind": "Salz",
+      "note": "Kaliumcarbonat."
+    },
+    {
+      "id": "glaubersalz",
+      "name": "Glaubersalz",
+      "formula": "Na₂SO₄ · 10 H₂O",
+      "kind": "Salz",
+      "note": "Abführmittel."
+    },
+    {
+      "id": "bittersalz",
+      "name": "Bittersalz",
+      "formula": "MgSO₄ · 7 H₂O",
+      "kind": "Salz",
+      "note": "Abführmittel."
+    },
+    {
+      "id": "kupfervitriol",
+      "name": "Kupfervitriol",
+      "formula": "CuSO₄ · 5 H₂O",
+      "kind": "Salz",
+      "note": "Blau; wasserfreies CuSO₄ ist weiß (Wassernachweis)."
+    },
+    {
+      "id": "eisenvitriol",
+      "name": "Eisenvitriol",
+      "formula": "FeSO₄ · 7 H₂O",
+      "kind": "Salz",
+      "note": "Grün."
+    },
+    {
+      "id": "hoellenstein",
+      "name": "Höllenstein",
+      "formula": "AgNO₃",
+      "kind": "Salz",
+      "note": "Silbernitrat, ätzend; Fällungsreagenz für Halogenide."
+    },
+    {
+      "id": "lachgas",
+      "name": "Lachgas",
+      "formula": "N₂O",
+      "kind": "Oxid",
+      "note": "Distickstoffmonoxid, Narkosemittel."
+    },
+    {
+      "id": "chilesalpeter",
+      "name": "Chilesalpeter",
+      "formula": "NaNO₃",
+      "kind": "Salz",
+      "note": "Natriumnitrat."
+    },
+    {
+      "id": "kalisalpeter",
+      "name": "Kalisalpeter",
+      "formula": "KNO₃",
+      "kind": "Salz",
+      "note": "Kaliumnitrat, Bestandteil von Schwarzpulver."
+    },
+    {
+      "id": "javelle",
+      "name": "Eau de Javel (Bleichlauge)",
+      "formula": "NaOCl (wässrige Lösung)",
+      "kind": "Salz",
+      "note": "Hypochlorit, Desinfektion und Bleiche."
+    },
+    {
+      "id": "gelbes-bls",
+      "name": "Gelbes Blutlaugensalz",
+      "formula": "K₄[Fe(CN)₆]",
+      "kind": "Salz",
+      "note": "Kaliumhexacyanidoferrat(II)."
+    },
+    {
+      "id": "rotes-bls",
+      "name": "Rotes Blutlaugensalz",
+      "formula": "K₃[Fe(CN)₆]",
+      "kind": "Salz",
+      "note": "Kaliumhexacyanidoferrat(III)."
+    },
+    {
+      "id": "berliner-blau",
+      "name": "Berliner Blau",
+      "formula": "Fe₄[Fe(CN)₆]₃",
+      "kind": "Salz",
+      "note": "Fe³⁺ + gelbes Blutlaugensalz. Arzneimittel bei Thallium- und Cäsiumvergiftung."
+    },
+    {
+      "id": "alaun",
+      "name": "Alaun",
+      "formula": "KAl(SO₄)₂ · 12 H₂O",
+      "kind": "Salz",
+      "note": "Kaliumaluminiumsulfat, blutstillend (adstringierend)."
+    },
+    {
+      "id": "kalomel",
+      "name": "Kalomel",
+      "formula": "Hg₂Cl₂",
+      "kind": "Salz",
+      "note": "Quecksilber(I)-chlorid, in der Kalomel-Bezugselektrode."
+    },
+    {
+      "id": "borax",
+      "name": "Borax",
+      "formula": "Na₂B₄O₇ · 10 H₂O",
+      "kind": "Salz",
+      "note": "Natriumtetraborat."
+    },
+    {
+      "id": "kochsalz",
+      "name": "Kochsalz",
+      "formula": "NaCl",
+      "kind": "Salz",
+      "note": "Physiologische Kochsalzlösung: 0,9 %."
+    },
+    {
+      "id": "wasserglas",
+      "name": "Wasserglas",
+      "formula": "Na₂SiO₃ (wässrige Lösung)",
+      "kind": "Salz",
+      "note": "Natriumsilikat-Lösung."
+    },
+    {
+      "id": "kieselsaeure",
+      "name": "Quarz (Kieselsäureanhydrid)",
+      "formula": "SiO₂",
+      "kind": "Oxid",
+      "note": "Siliciumdioxid, Grundstoff von Glas."
+    }
+  ],
+  "animations": [
+    {
+      "id": "carbon",
+      "title": "Graphit und Diamant",
+      "type": "carbon",
+      "description": "Beide Gitter in 3D zum Drehen, mit Vergleichstabelle: Hybridisierung, Härte, Leitfähigkeit, Dichte."
+    },
+    {
+      "id": "haber",
+      "title": "Haber-Bosch-Verfahren",
+      "type": "haberBosch",
+      "description": "Temperatur und Druck verschieben und sehen, wie viel Ammoniak im Gleichgewicht entsteht. Mit Kreislauf der Anlage."
+    },
+    {
+      "id": "linde",
+      "title": "Linde-Verfahren",
+      "type": "linde",
+      "description": "Luftverflüssigung mit Joule-Thomson-Effekt und Gegenstrom, dann fraktionierte Destillation."
+    },
+    {
+      "id": "thermite",
+      "title": "Thermitschweißen",
+      "type": "thermite",
+      "description": "Aluminothermie Schritt für Schritt: Zündung, Redoxreaktion bei 2400 °C, Schienen verschweißen."
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Warum löst Königswasser Gold, konzentrierte Salpetersäure allein aber nicht?",
+      "options": [
+        "Chlorid bindet Au³⁺ als [AuCl₄]⁻ und senkt so das Redoxpotenzial von Au³⁺/Au.",
+        "Salzsäure ist ein stärkeres Oxidationsmittel als Salpetersäure.",
+        "Im Gemisch entsteht elementarer Wasserstoff, der Gold reduziert.",
+        "Gold reagiert nur mit Chlorid-Ionen, nicht mit Nitrat."
+      ],
+      "answer": "Chlorid bindet Au³⁺ als [AuCl₄]⁻ und senkt so das Redoxpotenzial von Au³⁺/Au.",
+      "explanation": "Die Oxidation übernimmt HNO₃ (bzw. daraus entstehendes Cl₂ und NOCl). Die Komplexbildung entzieht Au³⁺ dem Gleichgewicht."
+    },
+    {
+      "prompt": "Welche Aussage zu Graphit trifft NICHT zu?",
+      "options": [
+        "Graphit ist härter als Diamant.",
+        "Graphit leitet den elektrischen Strom entlang der Schichten.",
+        "In Graphit sind die C-Atome sp²-hybridisiert.",
+        "Die Schichten werden durch Van-der-Waals-Kräfte zusammengehalten."
+      ],
+      "answer": "Graphit ist härter als Diamant.",
+      "explanation": "Diamant ist der härteste natürliche Stoff. Graphit ist weich, die Schichten gleiten aufeinander."
+    },
+    {
+      "prompt": "Welche Modifikation des Kohlenstoffs ist bei Normalbedingungen thermodynamisch stabil?",
+      "options": [
+        "Graphit",
+        "Diamant",
+        "Fulleren C₆₀",
+        "alle gleich"
+      ],
+      "answer": "Graphit",
+      "explanation": "Diamant ist metastabil: Die Umwandlung in Graphit ist extrem langsam. Diamanten entstehen bei hohem Druck."
+    },
+    {
+      "prompt": "Warum bildet Stickstoff N₂-Moleküle, Phosphor dagegen P₄-Tetraeder?",
+      "options": [
+        "Elemente der 2. Periode bilden stabile pπ-pπ-Mehrfachbindungen, schwerere Homologe kaum (Doppelbindungsregel).",
+        "Phosphor hat mehr Valenzelektronen als Stickstoff.",
+        "Stickstoff ist ein Metall.",
+        "P₄ ist gasförmig, N₂ fest."
+      ],
+      "answer": "Elemente der 2. Periode bilden stabile pπ-pπ-Mehrfachbindungen, schwerere Homologe kaum (Doppelbindungsregel).",
+      "explanation": "Gleiches Muster bei O₂ (Doppelbindung) und S₈ (nur Einfachbindungen)."
+    },
+    {
+      "prompt": "Welche Verbindung gibt es NICHT?",
+      "options": [
+        "NCl₅",
+        "PCl₅",
+        "PCl₃",
+        "NCl₃"
+      ],
+      "answer": "NCl₅",
+      "explanation": "Stickstoff (2. Periode) ist zu klein für fünf Bindungspartner und kann sein Oktett nicht aufweiten. Phosphor kann es (PCl₅)."
+    },
+    {
+      "prompt": "Welche Aussage zum weißen Phosphor trifft zu?",
+      "options": [
+        "Er entzündet sich an der Luft von selbst und wird unter Wasser aufbewahrt.",
+        "Er ist die thermodynamisch stabilste Phosphormodifikation.",
+        "Er besteht aus polymeren Ketten und ist ungiftig.",
+        "Er wird für die Reibfläche von Streichholzschachteln verwendet."
+      ],
+      "answer": "Er entzündet sich an der Luft von selbst und wird unter Wasser aufbewahrt.",
+      "explanation": "Weißer P: P₄-Tetraeder mit 60°-Winkeln, gespannt, reaktiv, sehr giftig. Roter P (polymer) ist auf der Reibfläche. Am stabilsten ist schwarzer P."
+    },
+    {
+      "prompt": "Welches Element ist bei Raumtemperatur ein flüssiges Nichtmetall?",
+      "options": [
+        "Brom",
+        "Iod",
+        "Quecksilber",
+        "Chlor"
+      ],
+      "answer": "Brom",
+      "explanation": "Brom ist rotbraun, flüchtig und giftig (Sdp. 59 °C). Quecksilber ist ebenfalls flüssig, aber ein Metall."
+    },
+    {
+      "prompt": "Wie erkennt man Bromid mit Silbernitrat?",
+      "options": [
+        "Hellgelber Niederschlag (AgBr), in verdünnter NH₃-Lösung kaum, in konzentrierter teilweise löslich.",
+        "Weißer Niederschlag, der sich in verdünnter NH₃-Lösung löst.",
+        "Gelber Niederschlag, auch in konzentrierter NH₃-Lösung unlöslich.",
+        "Kein Niederschlag."
+      ],
+      "answer": "Hellgelber Niederschlag (AgBr), in verdünnter NH₃-Lösung kaum, in konzentrierter teilweise löslich.",
+      "explanation": "AgCl: weiß, löslich in verd. NH₃. AgBr: hellgelb, schwer löslich. AgI: gelb, unlöslich auch in konz. NH₃."
+    },
+    {
+      "prompt": "Mit welchem Reagenz macht man Bromid als elementares Brom sichtbar?",
+      "options": [
+        "Chlorwasser, dann mit einem organischen Lösungsmittel ausschütteln (braune Phase)",
+        "Iodlösung",
+        "Natronlauge",
+        "Bariumchlorid"
+      ],
+      "answer": "Chlorwasser, dann mit einem organischen Lösungsmittel ausschütteln (braune Phase)",
+      "explanation": "Cl₂ ist das stärkere Oxidationsmittel: Cl₂ + 2 Br⁻ → 2 Cl⁻ + Br₂."
+    },
+    {
+      "prompt": "Warum ist O₂ paramagnetisch?",
+      "options": [
+        "Zwei ungepaarte Elektronen in den π*-Orbitalen",
+        "Es hat eine Dreifachbindung.",
+        "Alle Elektronen sind gepaart.",
+        "Sauerstoff ist ein Metall."
+      ],
+      "answer": "Zwei ungepaarte Elektronen in den π*-Orbitalen",
+      "explanation": "Flüssiger Sauerstoff bleibt zwischen den Polen eines Magneten hängen."
+    },
+    {
+      "prompt": "Welche Aussage zu Ozon (O₃) trifft zu?",
+      "options": [
+        "Es ist gewinkelt gebaut und ein starkes Oxidationsmittel.",
+        "Es ist linear gebaut.",
+        "Es ist paramagnetisch wie O₂.",
+        "Es ist stabiler als O₂."
+      ],
+      "answer": "Es ist gewinkelt gebaut und ein starkes Oxidationsmittel.",
+      "explanation": "O₃: AX₂E, ≈ 117°, diamagnetisch, zerfällt zu O₂."
+    },
+    {
+      "prompt": "Was passiert mit geschmolzenem Schwefel bei etwa 160 °C?",
+      "options": [
+        "Die S₈-Ringe brechen auf und bilden lange Ketten: die Schmelze wird zähflüssig.",
+        "Schwefel verdampft vollständig.",
+        "Er wandelt sich in weißen Schwefel um.",
+        "Er wird farblos und dünnflüssig."
+      ],
+      "answer": "Die S₈-Ringe brechen auf und bilden lange Ketten: die Schmelze wird zähflüssig.",
+      "explanation": "Abgeschreckt entsteht daraus plastischer Schwefel."
+    },
+    {
+      "prompt": "Welche Bedingungen nutzt das Haber-Bosch-Verfahren technisch?",
+      "options": [
+        "ca. 450 °C, ca. 200 bar, Eisenkatalysator",
+        "Raumtemperatur, 1 bar, Platinkatalysator",
+        "ca. 1000 °C, 1 bar, ohne Katalysator",
+        "ca. 450 °C, 1 bar, Vanadiumoxid"
+      ],
+      "answer": "ca. 450 °C, ca. 200 bar, Eisenkatalysator",
+      "explanation": "Kompromiss: hoher Druck für viel NH₃, mittlere Temperatur für ausreichende Geschwindigkeit. V₂O₅ ist der Katalysator im Kontaktverfahren (SO₃)."
+    },
+    {
+      "prompt": "Warum arbeitet man bei Haber-Bosch nicht bei Raumtemperatur, obwohl das Gleichgewicht dort fast vollständig auf der NH₃-Seite liegt?",
+      "options": [
+        "Die Reaktion wäre viel zu langsam.",
+        "Bei Raumtemperatur ist die Reaktion endotherm.",
+        "Bei Raumtemperatur zerfällt der Katalysator.",
+        "N₂ ist bei Raumtemperatur flüssig."
+      ],
+      "answer": "Die Reaktion wäre viel zu langsam.",
+      "explanation": "Die N≡N-Bindung (945 kJ/mol) bricht nur mit hoher Aktivierungsenergie auf, selbst mit Katalysator."
+    },
+    {
+      "prompt": "Auf welchem physikalischen Effekt beruht die Abkühlung im Linde-Verfahren?",
+      "options": [
+        "Joule-Thomson-Effekt",
+        "Peltier-Effekt",
+        "Tyndall-Effekt",
+        "Photoelektrischer Effekt"
+      ],
+      "answer": "Joule-Thomson-Effekt",
+      "explanation": "Reale Gase kühlen sich bei der Drosselentspannung ab, wenn sie unterhalb der Inversionstemperatur sind."
+    },
+    {
+      "prompt": "Was destilliert bei der Luftzerlegung zuerst ab (niedrigster Siedepunkt)?",
+      "options": [
+        "Stickstoff (−196 °C)",
+        "Sauerstoff (−183 °C)",
+        "Argon (−186 °C)",
+        "Kohlendioxid"
+      ],
+      "answer": "Stickstoff (−196 °C)",
+      "explanation": "Sauerstoff reichert sich in der flüssigen Phase an. CO₂ wird schon vorher entfernt."
+    },
+    {
+      "prompt": "Welche Rolle spielt Aluminium beim Thermitverfahren?",
+      "options": [
+        "Reduktionsmittel",
+        "Oxidationsmittel",
+        "Katalysator",
+        "Flussmittel"
+      ],
+      "answer": "Reduktionsmittel",
+      "explanation": "Al hat eine höhere Sauerstoffaffinität als Fe und reduziert Fe₂O₃ zu Fe: 2 Al → 2 Al³⁺ + 6 e⁻."
+    },
+    {
+      "prompt": "Welche Aussage zum Thermitschweißen trifft NICHT zu?",
+      "options": [
+        "Die Reaktion braucht dauerhaft Strom.",
+        "Die Reaktion ist stark exotherm.",
+        "Es entsteht flüssiges Eisen.",
+        "Die Schlacke besteht aus Aluminiumoxid."
+      ],
+      "answer": "Die Reaktion braucht dauerhaft Strom.",
+      "explanation": "Einmal gezündet, liefert die Reaktion selbst genug Wärme. Deshalb eignet sie sich gut für Gleisbaustellen."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t-tn-match",
+      "label": "Trivialnamen zuordnen",
+      "type": "match",
+      "count": 5,
+      "prompt": "Ordne jedem Trivialnamen die richtige Formel zu.",
+      "fromItems": {
+        "left": "name",
+        "right": "formula",
+        "n": 5
+      }
+    },
+    {
+      "id": "t-elements",
+      "label": "Besonderheiten von N, O, P, S, Br",
+      "type": "match",
+      "sets": [
+        {
+          "prompt": "Welches Element hat diese Besonderheit?",
+          "pairs": [
+            [
+              "bildet ein paramagnetisches zweiatomiges Molekül",
+              "Sauerstoff"
+            ],
+            [
+              "einziges bei Raumtemperatur flüssiges Nichtmetall",
+              "Brom"
+            ],
+            [
+              "kommt als S₈-Ring vor (Kronenform)",
+              "Schwefel"
+            ],
+            [
+              "weiße Modifikation entzündet sich an der Luft von selbst",
+              "Phosphor"
+            ],
+            [
+              "Hauptbestandteil der Luft (78 Vol.-%), sehr reaktionsträge",
+              "Stickstoff"
+            ]
+          ],
+          "choices": [
+            "Stickstoff",
+            "Sauerstoff",
+            "Phosphor",
+            "Schwefel",
+            "Brom"
+          ]
+        },
+        {
+          "prompt": "Welche Modifikation ist gemeint?",
+          "pairs": [
+            [
+              "P₄-Tetraeder, sehr reaktiv, giftig, leuchtet im Dunkeln",
+              "weißer Phosphor"
+            ],
+            [
+              "polymer, ungiftig, auf der Reibfläche von Streichholzschachteln",
+              "roter Phosphor"
+            ],
+            [
+              "schichtartig, thermodynamisch stabilste Phosphormodifikation",
+              "schwarzer Phosphor"
+            ],
+            [
+              "bei Raumtemperatur stabile Schwefelmodifikation (S₈)",
+              "rhombischer Schwefel"
+            ],
+            [
+              "Schwefelmodifikation oberhalb von 95,3 °C",
+              "monokliner Schwefel"
+            ],
+            [
+              "gewinkeltes, diamagnetisches Sauerstoffmolekül",
+              "Ozon"
+            ]
+          ],
+          "choices": [
+            "weißer Phosphor",
+            "roter Phosphor",
+            "schwarzer Phosphor",
+            "rhombischer Schwefel",
+            "monokliner Schwefel",
+            "Ozon"
+          ]
+        },
+        {
+          "prompt": "Welcher Stoff ist gemeint?",
+          "pairs": [
+            [
+              "H₂O ist flüssig, dieses Homologe aber gasförmig (keine starken H-Brücken)",
+              "H₂S"
+            ],
+            [
+              "giftiges, farbloses Gas, riecht stechend, Edukt der Salpetersäure (Ostwald-Verfahren)",
+              "NH₃"
+            ],
+            [
+              "entsteht beim Verbrennen von Schwefel, stechender Geruch",
+              "SO₂"
+            ],
+            [
+              "braunes Gas, steht im Gleichgewicht mit farblosem N₂O₄",
+              "NO₂"
+            ],
+            [
+              "wichtiges Narkosegas",
+              "N₂O"
+            ]
+          ],
+          "choices": [
+            "H₂S",
+            "NH₃",
+            "SO₂",
+            "NO₂",
+            "N₂O"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t-processes-order",
+      "label": "Verfahren: Schritte ordnen",
+      "type": "order",
+      "sets": [
+        {
+          "prompt": "Bringe die Schritte des Haber-Bosch-Verfahrens in die richtige Reihenfolge.",
+          "steps": [
+            "Wasserstoff aus Erdgas herstellen (Dampfreformierung), Stickstoff aus der Luft",
+            "Synthesegas N₂ : H₂ = 1 : 3 reinigen und auf ca. 200 bar verdichten",
+            "Am Eisenkatalysator bei ca. 450 °C umsetzen",
+            "Gasgemisch kühlen: Ammoniak wird flüssig und abgetrennt",
+            "Unverbrauchtes N₂ und H₂ zurück in den Reaktor (Kreislauf)"
+          ],
+          "explanation": "Pro Durchgang reagieren nur etwa 15 %, durch den Kreislauf wird trotzdem fast alles umgesetzt."
+        },
+        {
+          "prompt": "Bringe die Schritte des Linde-Verfahrens in die richtige Reihenfolge.",
+          "steps": [
+            "Luft filtern, H₂O und CO₂ entfernen",
+            "Auf ca. 200 bar verdichten",
+            "Mit Wasser auf Raumtemperatur kühlen",
+            "Im Gegenstrom-Wärmetauscher vorkühlen",
+            "An der Drossel auf ca. 1 bar entspannen (Joule-Thomson-Effekt)",
+            "Flüssige Luft sammeln, kaltes Restgas zurückführen",
+            "Fraktionierte Destillation: N₂, Ar und O₂ trennen"
+          ],
+          "explanation": "Der Gegenstrom sorgt dafür, dass es mit jedem Umlauf kälter wird."
+        },
+        {
+          "prompt": "Bringe die Schritte beim Thermitschweißen in die richtige Reihenfolge.",
+          "steps": [
+            "Form um die Lücke zwischen den Schienenenden setzen und vorwärmen",
+            "Tiegel mit Fe₂O₃/Al-Gemisch darüber setzen",
+            "Mit Zündstab oder Magnesiumband zünden",
+            "Fe₂O₃ + 2 Al → Al₂O₃ + 2 Fe, ca. 2400 °C",
+            "Flüssiges Eisen sinkt nach unten, Schlacke schwimmt oben",
+            "Eisen in die Form abstechen, es verschweißt die Schienen",
+            "Abkühlen lassen, Form entfernen, Überstand abschleifen"
+          ],
+          "explanation": "Aluminothermisches Verfahren nach Hans Goldschmidt (1895)."
+        },
+        {
+          "prompt": "Ordne die Halogene nach steigender Oxidationskraft.",
+          "steps": [
+            "I₂",
+            "Br₂",
+            "Cl₂",
+            "F₂"
+          ],
+          "explanation": "Jedes Halogen oxidiert die Halogenide unter sich: Cl₂ + 2 Br⁻ → 2 Cl⁻ + Br₂."
+        },
+        {
+          "prompt": "Ordne nach steigendem Siedepunkt.",
+          "steps": [
+            "N₂ (−196 °C)",
+            "Ar (−186 °C)",
+            "O₂ (−183 °C)",
+            "CO₂ (sublimiert bei −78 °C)",
+            "H₂O (100 °C)"
+          ],
+          "explanation": "Darauf beruht die fraktionierte Destillation flüssiger Luft."
+        }
+      ]
+    },
+    {
+      "id": "t-processes-cloze",
+      "label": "Verfahren: Lückentexte",
+      "type": "cloze",
+      "sets": [
+        {
+          "text": "Beim Haber-Bosch-Verfahren reagieren Stickstoff und Wasserstoff zu Ammoniak. Die Reaktion ist [[exotherm]] und das Gasvolumen [[nimmt ab]]. Nach Le Chatelier begünstigen daher niedrige Temperatur und [[hoher Druck]] die Ausbeute. Damit die Reaktion schnell genug läuft, nutzt man einen [[Eisen]]-Katalysator bei etwa 450 °C.",
+          "distractors": [
+            "endotherm",
+            "nimmt zu",
+            "niedriger Druck",
+            "Platin"
+          ]
+        },
+        {
+          "text": "Im Linde-Verfahren wird Luft verdichtet, gekühlt und an einer Drossel entspannt. Dabei kühlt sie sich durch den [[Joule-Thomson-Effekt]] ab. Im [[Gegenstrom]]-Wärmetauscher kühlt das kalte Gas die nachströmende Luft vor. Die flüssige Luft wird durch [[fraktionierte Destillation]] getrennt, wobei [[Stickstoff]] zuerst verdampft.",
+          "distractors": [
+            "Peltier-Effekt",
+            "Gleichstrom",
+            "Filtration",
+            "Sauerstoff"
+          ]
+        },
+        {
+          "text": "Beim Thermitverfahren reduziert [[Aluminium]] das [[Eisen(III)-oxid]] zu Eisen. Die Reaktion ist so stark [[exotherm]], dass das entstehende Eisen [[flüssig]] ist. Die Schlacke aus [[Aluminiumoxid]] schwimmt oben.",
+          "distractors": [
+            "Magnesium",
+            "Eisen(II)-sulfat",
+            "endotherm",
+            "gasförmig",
+            "Eisencarbid"
+          ]
+        },
+        {
+          "text": "Im Diamant ist jedes C-Atom [[sp³]]-hybridisiert und [[tetraedrisch]] von vier Nachbarn umgeben. Im Graphit ist jedes C-Atom [[sp²]]-hybridisiert und bildet [[Schichten]] aus Sechsringen. Die delokalisierten [[π-Elektronen]] machen Graphit elektrisch leitfähig.",
+          "distractors": [
+            "sp",
+            "oktaedrisch",
+            "Ketten",
+            "Protonen"
+          ]
+        },
+        {
+          "text": "Elemente der 2. Periode wie N und O bilden stabile [[Mehrfachbindungen]], deshalb sind N₂ und O₂ zweiatomig. Ihre schwereren Homologen P und S bevorzugen [[Einfachbindungen]] und bilden P₄ und S₈. Außerdem können P und S ihr Oktett [[aufweiten]], z. B. in PCl₅ und [[SF₆]].",
+          "distractors": [
+            "Ionenbindungen",
+            "Wasserstoffbrücken",
+            "verkleinern",
+            "NCl₅"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t-tf",
+      "label": "Richtig oder falsch?",
+      "type": "truefalse",
+      "count": 4,
+      "n": 5,
+      "statements": [
+        {
+          "s": "Königswasser besteht aus konzentrierter Salzsäure und Salpetersäure im Verhältnis 3 : 1.",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "Scheidewasser löst Gold, aber nicht Silber.",
+          "a": false,
+          "why": "Umgekehrt: Scheidewasser (HNO₃) löst Silber, Gold bleibt zurück."
+        },
+        {
+          "s": "Salmiakgeist ist eine wässrige Ammoniaklösung.",
+          "a": true,
+          "why": "Salmiak (ohne „Geist“) ist dagegen NH₄Cl."
+        },
+        {
+          "s": "Branntkalk ist Calciumhydroxid.",
+          "a": false,
+          "why": "Branntkalk = CaO. Löschkalk = Ca(OH)₂."
+        },
+        {
+          "s": "Flusssäure ätzt Glas.",
+          "a": true,
+          "why": "SiO₂ + 4 HF → SiF₄ + 2 H₂O"
+        },
+        {
+          "s": "Natron und Soda sind dasselbe.",
+          "a": false,
+          "why": "Natron = NaHCO₃, Soda = Na₂CO₃."
+        },
+        {
+          "s": "Diamant leitet den elektrischen Strom besser als Graphit.",
+          "a": false,
+          "why": "Diamant ist ein Isolator, Graphit leitet entlang der Schichten."
+        },
+        {
+          "s": "Diamant hat eine höhere Dichte als Graphit.",
+          "a": true,
+          "why": "3,51 g/cm³ gegenüber 2,26 g/cm³."
+        },
+        {
+          "s": "Graphit und Diamant sind Allotrope (Modifikationen) desselben Elements.",
+          "a": true,
+          "why": "Auch Fullerene und Graphen sind Kohlenstoffmodifikationen."
+        },
+        {
+          "s": "Die N≡N-Dreifachbindung ist der Grund, warum N₂ so reaktionsträge ist.",
+          "a": true,
+          "why": "Bindungsenergie ≈ 945 kJ/mol."
+        },
+        {
+          "s": "Roter Phosphor ist giftiger als weißer Phosphor.",
+          "a": false,
+          "why": "Weißer Phosphor ist sehr giftig, roter praktisch ungiftig."
+        },
+        {
+          "s": "Schwefel kommt in den Oxidationsstufen −2 bis +6 vor.",
+          "a": true,
+          "why": "z. B. H₂S (−2), S₈ (0), SO₂ (+4), H₂SO₄ (+6)."
+        },
+        {
+          "s": "Sauerstoff hat nach Fluor die höchste Elektronegativität.",
+          "a": true,
+          "why": "F 3,98, O 3,44 (Pauling)."
+        },
+        {
+          "s": "Bromide wurden früher als Beruhigungs- und Antiepileptika eingesetzt.",
+          "a": true,
+          "why": "z. B. Kaliumbromid. Bei Überdosierung droht Bromismus."
+        },
+        {
+          "s": "Beim Haber-Bosch-Verfahren steigt die NH₃-Ausbeute im Gleichgewicht mit steigender Temperatur.",
+          "a": false,
+          "why": "Die Reaktion ist exotherm, höhere Temperatur senkt die Gleichgewichtsausbeute. Man erhöht sie nur wegen der Geschwindigkeit."
+        },
+        {
+          "s": "Der Katalysator verschiebt das Gleichgewicht der Ammoniaksynthese zur NH₃-Seite.",
+          "a": false,
+          "why": "Ein Katalysator beschleunigt Hin- und Rückreaktion gleichermaßen. Das Gleichgewicht stellt sich nur schneller ein."
+        },
+        {
+          "s": "Beim Linde-Verfahren kühlt sich die Luft beim Verdichten ab.",
+          "a": false,
+          "why": "Beim Verdichten erwärmt sie sich. Abkühlung gibt es bei der Entspannung an der Drossel."
+        },
+        {
+          "s": "Beim Thermitverfahren ist Aluminium das Oxidationsmittel.",
+          "a": false,
+          "why": "Aluminium wird oxidiert, es ist das Reduktionsmittel. Fe₂O₃ ist das Oxidationsmittel."
+        },
+        {
+          "s": "Silberbromid ist hellgelb und in verdünnter Ammoniaklösung schwer löslich.",
+          "a": true,
+          "why": "AgCl dagegen ist weiß und löst sich in verdünnter NH₃-Lösung als [Ag(NH₃)₂]⁺."
+        }
+      ]
+    },
+    {
+      "id": "t-thermite-calc",
+      "label": "Thermit-Stöchiometrie",
+      "type": "calc",
+      "generator": "thermite",
+      "count": 3
+    },
+    {
+      "id": "t-haber-calc",
+      "label": "Haber-Bosch-Stöchiometrie",
+      "type": "calc",
+      "generator": "haber",
+      "count": 3
+    },
+    {
+      "id": "t-balance",
+      "label": "Gleichungen zu den Verfahren ausgleichen",
+      "type": "balance",
+      "sets": [
+        {
+          "left": [
+            "Fe2O3",
+            "Al"
+          ],
+          "right": [
+            "Al2O3",
+            "Fe"
+          ],
+          "coef": [
+            1,
+            2,
+            1,
+            2
+          ],
+          "explanation": "Thermitreaktion."
+        },
+        {
+          "left": [
+            "N2",
+            "H2"
+          ],
+          "right": [
+            "NH3"
+          ],
+          "coef": [
+            1,
+            3,
+            2
+          ],
+          "explanation": "Haber-Bosch."
+        },
+        {
+          "left": [
+            "NH3",
+            "O2"
+          ],
+          "right": [
+            "NO",
+            "H2O"
+          ],
+          "coef": [
+            4,
+            5,
+            4,
+            6
+          ],
+          "explanation": "Ostwald-Verfahren, 1. Schritt (Pt/Rh-Netz): Ammoniak wird zu NO verbrannt, daraus entsteht Salpetersäure."
+        },
+        {
+          "left": [
+            "SO2",
+            "O2"
+          ],
+          "right": [
+            "SO3"
+          ],
+          "coef": [
+            2,
+            1,
+            2
+          ],
+          "explanation": "Kontaktverfahren (V₂O₅-Katalysator) zur Schwefelsäure."
+        },
+        {
+          "left": [
+            "CaCO3"
+          ],
+          "right": [
+            "CaO",
+            "CO2"
+          ],
+          "coef": [
+            1,
+            1,
+            1
+          ],
+          "explanation": "Kalkbrennen: Kalk → Branntkalk."
+        },
+        {
+          "left": [
+            "Cl2",
+            "Br^-"
+          ],
+          "right": [
+            "Cl^-",
+            "Br2"
+          ],
+          "coef": [
+            1,
+            2,
+            2,
+            1
+          ],
+          "explanation": "Chlor oxidiert Bromid: Nachweis und Gewinnung von Brom."
+        },
+        {
+          "left": [
+            "P4",
+            "O2"
+          ],
+          "right": [
+            "P4O10"
+          ],
+          "coef": [
+            1,
+            5,
+            1
+          ],
+          "explanation": "Weißer Phosphor verbrennt zu Phosphor(V)-oxid."
+        },
+        {
+          "left": [
+            "SiO2",
+            "HF"
+          ],
+          "right": [
+            "SiF4",
+            "H2O"
+          ],
+          "coef": [
+            1,
+            4,
+            1,
+            2
+          ],
+          "explanation": "Flusssäure ätzt Glas."
+        }
+      ]
+    }
+  ]
+}
