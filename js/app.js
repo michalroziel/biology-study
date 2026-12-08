@@ -255,34 +255,73 @@
       <section class="hero">
         ${HERO_ART}
         <h1>Übungen fürs Pharmaziestudium</h1>
-        <p>Wähle ein Thema, stell dir die Fragetypen zusammen und leg los. Mit Strukturformeln, Zellskizzen, Animationen und Rechenaufgaben.</p>
+        <p>Wähle Chemie oder Biologie, dann ein Thema, und leg los. Mit Strukturformeln, Zellskizzen, Animationen und Rechenaufgaben.</p>
         <div class="hero-stats">
           <div><b>${topics.length}</b>Themen</div>
           <div><b>${total}</b>Aufgaben</div>
           <div><b>${anims}</b>Animationen</div>
         </div>
       </section>
-      ${window.Extras ? Extras.todayStrip() : ""}
-      ${window.Extras ? Extras.toolGrid() : ""}
-      <h2 class="section-title">Themen</h2>
-      <div class="topic-grid stagger">
-        ${topics.map((t, i) => {
-          const topic = loaded[i];
-          const best = readBest(t.id);
-          const nAnim = topic && topic.animations ? topic.animations.length : 0;
+      <div class="area-grid stagger">
+        ${AREAS.map((a) => {
+          const list = topics.filter((t) => (t.area || "bio") === a.id);
+          const n = list.reduce((sum, t) => { const tp = loaded[topics.indexOf(t)]; return sum + (tp ? countQuestions(tp) : 0); }, 0);
           return `
-          <a class="topic-card" href="#/t/${esc(t.id)}" style="--c:${esc(t.color || "var(--accent)")}">
-            <span class="topic-icon" aria-hidden="true">${esc(t.icon || "📘")}</span>
-            <h3>${esc(t.title)}</h3>
-            <p class="muted">${esc(t.description || "")}</p>
-            <div class="chips">
-              ${topic ? `<span class="chip">${countQuestions(topic)} Aufgaben</span>` : ""}
-              ${nAnim ? `<span class="chip">▶ ${nAnim} Animation${nAnim > 1 ? "en" : ""}</span>` : ""}
-            </div>
-            ${best ? `<div class="best">Bestes Ergebnis: ${best.pct} %<div class="bar"><span style="width:${best.pct}%"></span></div></div>` : ""}
+          <a class="area-card${a.next ? " next" : ""}" href="#/bereich/${a.id}" style="--c:${a.color}">
+            ${a.next ? `<span class="area-flag">Nächste Klausur</span>` : ""}
+            <span class="area-icon" aria-hidden="true">${a.icon}</span>
+            <span class="area-body"><b>${a.title}</b>
+              <small>${list.map((t) => esc(t.short || t.title)).join(" · ")}</small>
+              <span class="chips"><span class="chip">${list.length} Themen</span><span class="chip">${n} Aufgaben</span></span></span>
+            <span class="area-arrow" aria-hidden="true">→</span>
           </a>`;
         }).join("")}
       </div>
+      ${window.Extras ? Extras.todayStrip() : ""}
+      ${window.Extras ? Extras.toolGrid() : ""}
+    `;
+  }
+
+  // Fächer auf der Startseite; topics.json ordnet jedes Thema per "area" zu.
+  const AREAS = [
+    { id: "chemie", title: "Chemie", icon: "⚗️", color: "#c2255c", next: true },
+    { id: "bio", title: "Biologie", icon: "🧬", color: "#2b8a3e" }
+  ];
+
+  function topicCard(t, topic) {
+    const best = readBest(t.id);
+    const nAnim = topic && topic.animations ? topic.animations.length : 0;
+    return `
+      <a class="topic-card" href="#/t/${esc(t.id)}" style="--c:${esc(t.color || "var(--accent)")}">
+        <span class="topic-icon" aria-hidden="true">${esc(t.icon || "📘")}</span>
+        <h3>${esc(t.title)}</h3>
+        <p class="muted">${esc(t.description || "")}</p>
+        <div class="chips">
+          ${topic ? `<span class="chip">${countQuestions(topic)} Aufgaben</span>` : ""}
+          ${nAnim ? `<span class="chip">▶ ${nAnim} Animation${nAnim > 1 ? "en" : ""}</span>` : ""}
+        </div>
+        ${best ? `<div class="best">Bestes Ergebnis: ${best.pct} %<div class="bar"><span style="width:${best.pct}%"></span></div></div>` : ""}
+      </a>`;
+  }
+
+  async function viewArea(areaId) {
+    const area = AREAS.find((a) => a.id === areaId);
+    if (!area) return viewNotFound();
+    const topics = (await getTopics()).filter((t) => (t.area || "bio") === areaId);
+    document.documentElement.style.setProperty("--topic", area.color);
+    const loaded = await Promise.all(topics.map((t) => getTopic(t.id).catch(() => null)));
+    const other = AREAS.find((a) => a.id !== areaId);
+    app.innerHTML = `
+      <a class="back" href="#/">← Startseite</a>
+      <div class="topic-head"><span class="topic-icon" aria-hidden="true">${area.icon}</span><h1>${area.title}</h1></div>
+      <div class="tool-row area-tools">
+        <a class="tool-link" href="#/klausur">📝 Klausur-Simulation</a>
+        <a class="tool-link" href="#/fehlerkiste">📥 Fehlerkiste</a>
+        ${areaId === "chemie" ? `<a class="tool-link" href="#/pse">🧱 Periodensystem</a>` : ""}
+        ${topics.map((t) => `<a class="tool-link" href="#/formeln/${esc(t.id)}">📐 Spickzettel ${esc(t.short || t.title)}</a>`).join("")}
+      </div>
+      <div class="topic-grid stagger">${topics.map((t, i) => topicCard(t, loaded[i])).join("")}</div>
+      <p class="muted small area-switch">Zur <a href="#/bereich/${other.id}">${other.icon} ${other.title}</a> wechseln</p>
     `;
   }
 
@@ -317,7 +356,7 @@
     const weak = allTypeIds(topic).filter((tid) => { const m = window.Store ? Store.mastery(prog[tid]) : null; return m != null && m < 70; });
 
     app.innerHTML = `
-      <a class="back" href="#/">← Alle Themen</a>
+      <a class="back" href="#/bereich/${esc(entry.area || "bio")}">← ${(AREAS.find((a) => a.id === (entry.area || "bio")) || { title: "Alle Themen" }).title}</a>
       <div class="topic-head">
         <span class="topic-icon" aria-hidden="true">${esc(entry.icon || "📘")}</span>
         <h1>${esc(topic.title)}</h1>
@@ -636,7 +675,8 @@
     setTopicColor(null);
     const loaded = await Promise.all(topics.map((t) => getTopic(t.id).catch(() => null)));
     const saved = (() => { try { return JSON.parse(localStorage.getItem("ps-exam-settings")) || null; } catch { return null; } })();
-    const on = (tid) => !saved || saved.topics.includes(tid);
+    const nextArea = (AREAS.find((a) => a.next) || {}).id;
+    const on = (tid) => (saved ? saved.topics.includes(tid) : !nextArea || (topics.find((t) => t.id === tid) || {}).area === nextArea);
     const val = (k, d) => (saved && saved[k] != null ? String(saved[k]) : d);
     const history = window.Store ? Store.exams() : [];
     app.innerHTML = `
@@ -983,6 +1023,7 @@
     const X = window.Extras;
     try {
       if (parts[0] === "klausur") await viewExamSetup();
+      else if (parts[0] === "bereich") await viewArea(parts[1]);
       else if (X && parts[0] === "fehlerkiste") await X.review();
       else if (X && parts[0] === "karten") await X.cards(parts[1]);
       else if (X && parts[0] === "formeln") await X.formulas(parts[1]);
@@ -1015,7 +1056,8 @@
     if (!nav) return;
     const topics = await getTopics().catch(() => []);
     const tools = [["klausur", "📝", "Klausur"], ["karten", "🃏", "Karteikarten"], ["formeln", "📐", "Formeln"], ["pse", "🧱", "PSE"]];
-    nav.innerHTML = topics.map((t) => `<a href="#/t/${esc(t.id)}" ${t.id === activeId ? 'aria-current="page"' : ""}><span aria-hidden="true">${esc(t.icon || "")}</span> ${esc(t.short || t.title)}</a>`).join("")
+    const link = (t) => `<a href="#/t/${esc(t.id)}" ${t.id === activeId ? 'aria-current="page"' : ""}><span aria-hidden="true">${esc(t.icon || "")}</span> ${esc(t.short || t.title)}</a>`;
+    nav.innerHTML = AREAS.map((a) => topics.filter((t) => (t.area || "bio") === a.id).map(link).join("")).filter(Boolean).join(`<span class="nav-sep" aria-hidden="true"></span>`)
       + `<span class="nav-sep" aria-hidden="true"></span>`
       + tools.map(([r, i, l]) => `<a href="#/${r}" ${r === activeId ? 'aria-current="page"' : ""}><span aria-hidden="true">${i}</span> ${l}</a>`).join("");
     const cur = nav.querySelector('[aria-current="page"]');
