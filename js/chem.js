@@ -164,59 +164,85 @@
     return { s, p };
   }
 
-  // Pfeile für 0/1/2 Elektronen in einem Kästchen
-  function arrows(x, y, w, n, color = "#182033", extra = "") {
+  // Elektron als Halbpfeil (wie im Lehrbuch): n = 1 → ↿, n = 2 → ↿⇂
+  function spin(x, y, up, color, extra = "") {
+    const h = 9;
+    return up
+      ? `<path d="M${x} ${y + h} V${y - h} l-4.5 6" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`
+      : `<path d="M${x} ${y - h} V${y + h} l4.5 -6" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+  }
+  function arrows(x, y, w, n, color = "#1b2540", extra = "") {
     let s = "";
-    if (n >= 1) s += `<text x="${x + (n === 2 ? w * 0.33 : w / 2)}" y="${y + 6}" font-size="20" text-anchor="middle" fill="${color}" ${extra}>↑</text>`;
-    if (n === 2) s += `<text x="${x + w * 0.67}" y="${y + 6}" font-size="20" text-anchor="middle" fill="${color}" ${extra}>↓</text>`;
+    if (n >= 1) s += spin(x + (n === 2 ? w * 0.36 : w / 2), y, true, color, extra);
+    if (n === 2) s += spin(x + w * 0.64, y, false, color, extra);
     return s;
   }
 
-  // SVG eines MO-Schemas. occ: Elektronen pro Kästchen. opts.clickable: data-box-Attribute
-  // opts.highlight: Kästchenindex, der hervorgehoben wird. opts.showAtoms: Atomorbitale besetzt zeigen
+  // Geometrie eines MO-Kästchens (für Animationen, z. B. fallende Elektronen)
+  const MO_BW = 44, MO_BH = 28, MO_W = 600;
+  function moBox(id, i) {
+    const b = boxes(SPECIES[id].set)[i];
+    return { x: MO_W / 2 - (b.deg * MO_BW) / 2 + b.sub * MO_BW, y: b.y, w: MO_BW, h: MO_BH };
+  }
+
+  let moUid = 0;
+  // SVG eines MO-Schemas. occ: Elektronen pro Kästchen.
+  // opts.clickable: data-box-Attribute, opts.highlight: Kästchen hervorheben,
+  // opts.showAtoms: Atomorbitale besetzt zeigen, opts.drop: { box, t, n } fallendes Elektron
   function moSvg(id, occ, opts = {}) {
     const sp = SPECIES[id];
     const bx = boxes(sp.set);
-    const W = 600, H = sp.set === "1s" ? 300 : 400;
-    const BW = 42, BH = 26;
+    const u = `mo${++moUid}`;
+    const W = MO_W, H = sp.set === "1s" ? 300 : 400;
+    const BW = MO_BW, BH = MO_BH;
     const cx = W / 2;
-    let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" class="mo-svg">`;
-    s += `<line x1="22" y1="${H - 20}" x2="22" y2="20" stroke="#868e96" stroke-width="1.5" marker-end="url(#mo-arr)"/>`;
-    s += `<defs><marker id="mo-arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker></defs>`;
-    s += `<text x="16" y="${H / 2}" font-size="12" fill="#868e96" transform="rotate(-90 16 ${H / 2})" text-anchor="middle">Energie</text>`;
-    s += `<text x="105" y="18" font-size="14" text-anchor="middle" fill="#495057" font-weight="700">${esc(sp.atom)}</text>`;
-    s += `<text x="${W - 105}" y="18" font-size="14" text-anchor="middle" fill="#495057" font-weight="700">${esc(sp.atom)}</text>`;
-    s += `<text x="${cx}" y="18" font-size="14" text-anchor="middle" fill="#495057" font-weight="700">${esc(sp.label)}</text>`;
+    let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" class="mo-svg">
+      <defs>
+        <linearGradient id="${u}-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f6ff"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+        <linearGradient id="${u}-ax" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c5cbe0"/><stop offset="1" stop-color="#5c6ac4"/></linearGradient>
+        <linearGradient id="${u}-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1fcf3"/><stop offset="1" stop-color="#c9f0d3"/></linearGradient>
+        <linearGradient id="${u}-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff5f5"/><stop offset="1" stop-color="#ffd8d8"/></linearGradient>
+        <linearGradient id="${u}-ao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eceff6"/></linearGradient>
+        <linearGradient id="${u}-hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff9db"/><stop offset="1" stop-color="#ffe066"/></linearGradient>
+        <filter id="${u}-sh" x="-20%" y="-30%" width="140%" height="170%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.6" flood-color="#1b2540" flood-opacity="0.18"/></filter>
+        <filter id="${u}-gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+        <marker id="${u}-arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5c6ac4"/></marker>
+      </defs>
+      <rect width="${W}" height="${H}" rx="12" fill="url(#${u}-bg)"/>`;
+    s += `<line x1="24" y1="${H - 22}" x2="24" y2="26" stroke="url(#${u}-ax)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#${u}-arr)"/>`;
+    s += `<text x="16" y="${H / 2}" font-size="12" fill="#6b74a8" font-weight="600" transform="rotate(-90 16 ${H / 2})" text-anchor="middle" letter-spacing="1">ENERGIE</text>`;
+    const head = (x, t, main) => `<text x="${x}" y="22" font-size="${main ? 16 : 14}" text-anchor="middle" fill="${main ? "#1b2540" : "#6b74a8"}" font-weight="800">${esc(t)}</text>`;
+    s += head(105, `Atom ${sp.atom}`) + head(W - 105, `Atom ${sp.atom}`) + head(cx, `Molekül ${sp.label}`, true);
 
     // Atomorbitale links/rechts
-    const ao = sp.set === "1s"
-      ? [{ name: "1s", y: 200, n: 1 }]
-      : [{ name: "2s", y: 315, n: 1 }, { name: "2p", y: 155, n: 3 }];
+    const ao = sp.set === "1s" ? [{ name: "1s", y: 200, n: 1 }] : [{ name: "2s", y: 315, n: 1 }, { name: "2p", y: 155, n: 3 }];
     const aoOcc = opts.showAtoms !== false && sp.neutral ? atomOcc(sp.atom) : null;
     const aoBoxes = (side) => ao.map((a) => {
       const total = a.n * BW;
       const x0 = side === "L" ? 105 - total / 2 : W - 105 - total / 2;
       return { a, x0, total };
     });
-    ["L", "R"].forEach((side) => {
-      aoBoxes(side).forEach(({ a, x0 }) => {
-        for (let k = 0; k < a.n; k++) {
-          const x = x0 + k * BW;
-          s += `<rect x="${x}" y="${a.y - BH / 2}" width="${BW}" height="${BH}" fill="#fff" stroke="#868e96" stroke-width="1.4"/>`;
-          if (aoOcc) s += arrows(x, a.y, BW, a.name.endsWith("s") ? aoOcc.s : aoOcc.p[k], "#868e96");
-        }
-        s += `<text x="${side === "L" ? x0 - 8 : x0 + a.n * BW + 8}" y="${a.y + 5}" font-size="13" fill="#868e96" text-anchor="${side === "L" ? "end" : "start"}">${a.name}</text>`;
-      });
-    });
 
-    // Verbindungslinien AO → MO
+    // Verbindungslinien AO → MO (zuerst, damit sie hinter den Kästchen liegen)
     const levels = MO_SETS[sp.set];
     levels.forEach((o) => {
       const fromAO = sp.set === "1s" ? ao[0] : o.key.includes("2s") ? ao[0] : ao[1];
       const span = (o.deg * BW) / 2;
       const aoL = aoBoxes("L").find((b) => b.a === fromAO), aoR = aoBoxes("R").find((b) => b.a === fromAO);
-      s += `<line x1="${aoL.x0 + aoL.total}" y1="${fromAO.y}" x2="${cx - span}" y2="${o.y}" stroke="#ced4da" stroke-dasharray="4 4"/>`;
-      s += `<line x1="${aoR.x0}" y1="${fromAO.y}" x2="${cx + span}" y2="${o.y}" stroke="#ced4da" stroke-dasharray="4 4"/>`;
+      const col = o.b > 0 ? "#8ce99a" : "#ffa8a8";
+      s += `<path d="M${aoL.x0 + aoL.total + 2} ${fromAO.y} C${aoL.x0 + aoL.total + 40} ${fromAO.y}, ${cx - span - 40} ${o.y}, ${cx - span - 2} ${o.y}" fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+      s += `<path d="M${aoR.x0 - 2} ${fromAO.y} C${aoR.x0 - 40} ${fromAO.y}, ${cx + span + 40} ${o.y}, ${cx + span + 2} ${o.y}" fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+    });
+
+    ["L", "R"].forEach((side) => {
+      aoBoxes(side).forEach(({ a, x0 }) => {
+        for (let k = 0; k < a.n; k++) {
+          const x = x0 + k * BW;
+          s += `<rect x="${x + 1}" y="${a.y - BH / 2}" width="${BW - 2}" height="${BH}" rx="6" fill="url(#${u}-ao)" stroke="#aab1c8" stroke-width="1.3" filter="url(#${u}-sh)"/>`;
+          if (aoOcc) s += arrows(x, a.y, BW, a.name.endsWith("s") ? aoOcc.s : aoOcc.p[k], "#7a83a6");
+        }
+        s += `<text x="${side === "L" ? x0 - 8 : x0 + a.n * BW + 8}" y="${a.y + 5}" font-size="13" font-weight="700" fill="#7a83a6" text-anchor="${side === "L" ? "end" : "start"}">${a.name}</text>`;
+      });
     });
 
     // MO-Kästchen
@@ -224,17 +250,38 @@
       const x = cx - (b.deg * BW) / 2 + b.sub * BW;
       const anti = b.b < 0;
       const hl = opts.highlight === i;
+      if (hl) s += `<rect x="${x - 2}" y="${b.y - BH / 2 - 2}" width="${BW + 4}" height="${BH + 4}" rx="8" fill="#ffd43b" opacity="0.55" filter="url(#${u}-gl)"/>`;
       s += `<g class="mo-box${opts.clickable ? " click" : ""}" ${opts.clickable ? `data-box="${i}" tabindex="0" role="button" aria-label="${esc(b.key)} ${b.deg > 1 ? b.sub + 1 : ""}"` : ""}>`;
-      s += `<rect x="${x}" y="${b.y - BH / 2}" width="${BW}" height="${BH}" fill="${hl ? "#fff3bf" : anti ? "#fff5f5" : "#ebfbee"}" stroke="${anti ? "#e03131" : "#2b8a3e"}" stroke-width="${hl ? 3 : 1.6}"/>`;
-      s += arrows(x, b.y, BW, occ[i] || 0, "#182033");
+      s += `<rect x="${x + 1}" y="${b.y - BH / 2}" width="${BW - 2}" height="${BH}" rx="6" fill="url(#${u}-${hl ? "hl" : anti ? "a" : "b"})" stroke="${anti ? "#e03131" : "#2f9e44"}" stroke-width="${hl ? 2.6 : 1.6}" filter="url(#${u}-sh)"/>`;
+      s += arrows(x, b.y, BW, occ[i] || 0);
       s += `</g>`;
       if (b.sub === b.deg - 1) {
-        s += `<text x="${x + BW + 10}" y="${b.y + 5}" font-size="14" fill="${anti ? "#c92a2a" : "#2b8a3e"}">${esc(b.key)}</text>`;
+        const lx = x + BW + 10;
+        const label = b.key;
+        const pw = 14 + label.length * 8;
+        s += `<rect x="${lx}" y="${b.y - 11}" width="${pw}" height="22" rx="11" fill="${anti ? "#fff0f0" : "#ebfbee"}"/>`;
+        s += `<text x="${lx + pw / 2}" y="${b.y + 5}" font-size="13" font-weight="700" text-anchor="middle" fill="${anti ? "#c92a2a" : "#2b8a3e"}">${esc(label)}</text>`;
       }
     });
-    if (sp.set !== "1s") s += `<text x="${cx}" y="${H - 6}" font-size="11" text-anchor="middle" fill="#868e96">1s-Elektronen (Rumpf) nicht gezeigt</text>`;
+
+    // fallendes Elektron
+    if (opts.drop) {
+      const bxp = moBox(id, opts.drop.box);
+      const t = Math.min(1, opts.drop.t);
+      const e = 1 - Math.pow(1 - t, 3);
+      const n = opts.drop.n; // 1 = erstes (↑), 2 = zweites (↓)
+      const tx = bxp.x + (n === 2 ? bxp.w * 0.64 : bxp.w / 2);
+      const y = 34 + (bxp.y - 34) * e;
+      if (t < 1) {
+        s += `<line x1="${tx}" y1="${Math.max(34, y - 60)}" x2="${tx}" y2="${y - 10}" stroke="#ffd43b" stroke-width="5" stroke-linecap="round" opacity="0.35"/>`;
+        s += `<circle cx="${tx}" cy="${y}" r="13" fill="#ffd43b" opacity="0.55" filter="url(#${u}-gl)"/>`;
+        s += spin(tx, y, n !== 2, "#e67700");
+      }
+      if (t >= 1) s += `<circle cx="${tx}" cy="${bxp.y}" r="${(10 + 18 * (opts.drop.after || 0)).toFixed(1)}" fill="none" stroke="#fab005" stroke-width="2" opacity="${(1 - (opts.drop.after || 0)).toFixed(2)}"/>`;
+    }
+    if (sp.set !== "1s") s += `<text x="${cx}" y="${H - 8}" font-size="11" text-anchor="middle" fill="#9aa1bd">1s-Elektronen (Rumpf) nicht gezeigt</text>`;
     return s + "</svg>";
   }
 
-  window.Chem = { esc, pretty, parse, molarMass, MASS, MO_SETS, SPECIES, boxes, fillOrder, occupancy, analyse, atomOcc, moSvg };
+  window.Chem = { esc, pretty, parse, molarMass, MASS, MO_SETS, SPECIES, boxes, fillOrder, occupancy, analyse, atomOcc, moSvg, moBox };
 })();

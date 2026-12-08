@@ -983,3 +983,14 @@ label.btn { cursor: pointer; }
   .area-grid { grid-template-columns: 1fr; gap: 16px; }
   .area-card { padding: 16px; }
 }
+
+/* Chemie-Animationen (Restyle 2026-12-08) */
+.chem-stage { padding: 6px; overflow: hidden; background: linear-gradient(180deg, #fbfcff, #f1f4fb); }
+.chem-stage text { font-family: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+.chem-stage svg { border-radius: calc(var(--radius) - 4px); }
+.dark-stage { background: #0d1326; border-color: #1c2540; }
+.bo-meter { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 6px; }
+.bo-meter i { width: 10px; height: 10px; border-radius: 3px; background: var(--border); transition: background .3s, transform .3s; }
+.bo-meter i.on { background: var(--topic, #4c6ef5); transform: scale(1.08); }
+.rate-bar { display: inline-block; width: 90px; height: 8px; border-radius: 99px; background: var(--border); overflow: hidden; vertical-align: middle; margin-left: 6px; }
+.rate-bar > span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #ffa94d, #f03e3e); transition: width .4s; }
