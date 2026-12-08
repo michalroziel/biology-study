@@ -65,13 +65,13 @@
     return field in visualFields(topic);
   }
 
-  function visualHtml(itemId, field, size = "large") {
-    return `<div class="structure" data-size="${size}" data-field="${esc(field)}" data-item="${esc(itemId)}"></div>`;
+  function visualHtml(itemId, field, size = "large", topicId = "") {
+    return `<div class="structure" data-size="${size}" data-field="${esc(field)}" data-item="${esc(itemId)}"${topicId ? ` data-topic="${esc(topicId)}"` : ""}></div>`;
   }
 
   function drawVisuals(root) {
     root.querySelectorAll(".structure[data-item]").forEach((box) => {
-      const topic = currentTopic;
+      const topic = (box.dataset.topic && topicCache.get(box.dataset.topic)) || currentTopic;
       const item = topic && (topic.items || []).find((i) => i.id === box.dataset.item);
       const field = box.dataset.field;
       const drawer = topic && window.Visuals && window.Visuals[visualFields(topic)[field]];
@@ -152,19 +152,64 @@
     };
   }
 
+  // Jede Frage bekommt einen Schlüssel, aus dem sie sich später wieder
+  // erzeugen lässt (Fehlerkiste), und ihr Unterthema (Fortschritt).
+  //   qt|Thema|Fragetyp|Eintrag   task|Thema|Aufgabe|Nr.   st|Thema|Nr.
+  function tagged(make, topic, key, sub) {
+    return () => Object.assign(make(), { key, topicId: topic.id, sub });
+  }
+
   function buildPool(topic, typeIds) {
     const pool = [];
     for (const qt of topic.questionTypes || []) {
       if (!typeIds.includes(qt.id)) continue;
-      for (const item of topic.items) pool.push(() => questionFromType(topic, qt, item));
+      for (const item of topic.items) pool.push(tagged(() => questionFromType(topic, qt, item), topic, `qt|${topic.id}|${qt.id}|${item.id}`, qt.id));
     }
     for (const spec of topic.tasks || []) {
-      if (typeIds.includes(spec.id) && window.Tasks) pool.push(...Tasks.makers(topic, spec));
+      if (typeIds.includes(spec.id) && window.Tasks) {
+        Tasks.makers(topic, spec).forEach((make, i) => pool.push(tagged(make, topic, `task|${topic.id}|${spec.id}|${i}`, spec.id)));
+      }
     }
     if (typeIds.includes("__static") && topic.questions) {
-      for (const q of topic.questions) pool.push(() => staticQuestion(q));
+      topic.questions.forEach((q, i) => pool.push(tagged(() => staticQuestion(q), topic, `st|${topic.id}|${i}`, "__static")));
     }
     return pool;
+  }
+
+  function allTypeIds(topic) {
+    const ids = (topic.questionTypes || []).map((q) => q.id).concat((topic.tasks || []).map((t) => t.id));
+    if ((topic.questions || []).length) ids.push("__static");
+    return ids;
+  }
+
+  function subLabel(topic, sub) {
+    if (sub === "__static") return "Wissensfragen";
+    const x = (topic.questionTypes || []).concat(topic.tasks || []).find((t) => t.id === sub);
+    return x ? x.label : sub;
+  }
+
+  // Frage aus ihrem Schlüssel neu erzeugen (Rechenaufgaben mit neuen Zahlen)
+  async function questionByKey(key) {
+    const [kind, tid, a, b] = key.split("|");
+    const topic = await getTopic(tid).catch(() => null);
+    if (!topic) return null;
+    let make = null;
+    let sub = a;
+    if (kind === "qt") {
+      const qt = (topic.questionTypes || []).find((x) => x.id === a);
+      const item = qt && (topic.items || []).find((i) => i.id === b);
+      if (item) make = () => questionFromType(topic, qt, item);
+    } else if (kind === "task") {
+      const spec = (topic.tasks || []).find((t) => t.id === a);
+      const list = spec && window.Tasks ? Tasks.makers(topic, spec) : [];
+      make = list[Number(b)] || list[0] || null;
+    } else if (kind === "st") {
+      const q = (topic.questions || [])[Number(a)];
+      if (q) make = () => staticQuestion(q);
+      sub = "__static";
+    }
+    if (!make) return null;
+    return Object.assign(make(), { key, topicId: tid, sub });
   }
 
   // ---------- Ansichten ----------
@@ -204,6 +249,7 @@
     setTopicColor(null);
     const loaded = await Promise.all(topics.map((t) => getTopic(t.id).catch(() => null)));
     const total = loaded.reduce((n, t) => n + (t ? countQuestions(t) : 0), 0);
+    if (window.Store) Store.setTopicCount(topics.length);
     const anims = loaded.reduce((n, t) => n + (t && t.animations ? t.animations.length : 0), 0);
     app.innerHTML = `
       <section class="hero">
@@ -216,6 +262,9 @@
           <div><b>${anims}</b>Animationen</div>
         </div>
       </section>
+      ${window.Extras ? Extras.todayStrip() : ""}
+      ${window.Extras ? Extras.toolGrid() : ""}
+      <h2 class="section-title">Themen</h2>
       <div class="topic-grid stagger">
         ${topics.map((t, i) => {
           const topic = loaded[i];
@@ -258,6 +307,14 @@
     const tasks = (topic.tasks || []).map((t) => ({ id: t.id, label: t.label }));
     const checked = (tid) => !saved || saved.types.includes(tid);
     const count = saved ? saved.count : "10";
+    const prog = window.Store ? Store.progress(id) : {};
+    const meter = (tid) => {
+      const m = window.Store ? Store.mastery(prog[tid]) : null;
+      if (m == null) return "";
+      const lvl = m >= 80 ? "good" : m >= 50 ? "mid" : "low";
+      return `<span class="mini ${lvl}" title="Letzte ${prog[tid].last.length} Antworten: ${m} % richtig"><i style="width:${m}%"></i></span>`;
+    };
+    const weak = allTypeIds(topic).filter((tid) => { const m = window.Store ? Store.mastery(prog[tid]) : null; return m != null && m < 70; });
 
     app.innerHTML = `
       <a class="back" href="#/">← Alle Themen</a>
@@ -283,11 +340,12 @@
             <button type="button" data-all="1">alle</button><button type="button" data-all="0">keine</button>
           </div>
           ${types.length ? `<div class="group-title">Fragen</div><div class="check-grid">${types.map((t) => `
-            <label class="check"><input type="checkbox" name="type" value="${esc(t.id)}" ${checked(t.id) ? "checked" : ""}> ${esc(t.label)}</label>
+            <label class="check"><input type="checkbox" name="type" value="${esc(t.id)}" ${checked(t.id) ? "checked" : ""}> ${esc(t.label)}${meter(t.id)}</label>
           `).join("")}</div>` : ""}
           ${tasks.length ? `<div class="group-title">Interaktive Aufgaben</div><div class="check-grid">${tasks.map((t) => `
-            <label class="check"><input type="checkbox" name="type" value="${esc(t.id)}" ${checked(t.id) ? "checked" : ""}> ${esc(t.label)}</label>
+            <label class="check"><input type="checkbox" name="type" value="${esc(t.id)}" ${checked(t.id) ? "checked" : ""}> ${esc(t.label)}${meter(t.id)}</label>
           `).join("")}</div>` : ""}
+          ${Object.keys(prog).length ? `<p class="muted small legend-line">Der Balken zeigt, wie viel von deinen letzten 10 Antworten pro Fragetyp richtig war.</p>` : ""}
         </fieldset>
         <fieldset>
           <legend>Wie viele?</legend>
@@ -297,10 +355,21 @@
         </fieldset>
         <div class="actions">
           <button class="btn" type="submit">Quiz starten →</button>
-          ${(topic.items || []).length ? `<a class="btn secondary" href="#/t/${esc(id)}/overview">Übersichtstabelle</a>` : ""}
+          ${weak.length ? `<button class="btn secondary" type="button" id="weak">🎯 Schwächen üben (${weak.length} ${weak.length === 1 ? "Typ" : "Typen"})</button>` : ""}
         </div>
       </form>
+      <div class="tool-row">
+        <a class="tool-link" href="#/karten/${esc(id)}">🃏 Karteikarten</a>
+        <a class="tool-link" href="#/formeln/${esc(id)}">📐 Spickzettel</a>
+        ${(topic.items || []).length ? `<a class="tool-link" href="#/t/${esc(id)}/overview">📋 Übersichtstabelle</a>` : ""}
+        <a class="tool-link" href="#/fortschritt">📈 Fortschritt</a>
+      </div>
     `;
+    const weakBtn = document.getElementById("weak");
+    if (weakBtn) weakBtn.addEventListener("click", () => {
+      const pool = shuffle(buildPool(topic, weak));
+      startSession(topic, pool.slice(0, 15).map((make) => make()));
+    });
 
     const form = document.getElementById("setup");
     form.querySelectorAll("[data-all]").forEach((b) => b.addEventListener("click", () => {
@@ -328,9 +397,17 @@
     box.textContent = text;
   }
 
-  function startSession(topic, questions) {
-    session = { topic, questions, index: 0, answers: [], streak: 0 };
+  // opts: { mode: "topic" | "review" | "mixed", back, backLabel }
+  // Bei gemischten Runden ist topic ein Platzhalter mit id/title.
+  function startSession(topic, questions, opts = {}) {
+    if (!questions.length) return;
+    session = { topic, questions, index: 0, answers: [], streak: 0, mode: opts.mode || "topic",
+      back: opts.back || `#/t/${topic.id}`, backLabel: opts.backLabel || topic.title };
     renderQuestion();
+  }
+
+  function useQuestionTopic(q) {
+    if (q && q.topicId && topicCache.has(q.topicId)) currentTopic = topicCache.get(q.topicId);
   }
 
   function optionLabel(q, value) {
@@ -340,6 +417,7 @@
   function renderQuestion() {
     const { topic, questions, index } = session;
     const q = questions[index];
+    useQuestionTopic(q);
     const pct = Math.round((index / questions.length) * 100);
     if (q.kind) return renderTask(q, topic, index, questions.length, pct);
     app.innerHTML = `
@@ -371,9 +449,15 @@
       if (bar) bar.style.width = `${pct}%`;
     }));
     return `
-      <a class="back" href="#/t/${esc(topic.id)}">← Abbrechen</a>
-      <div class="quiz-top"><span>${label}</span><span class="streak ${session.streak >= 2 ? "on" : ""}" id="streak">🔥 ${session.streak} in Folge</span></div>
+      <a class="back" href="${esc(session.back)}">← Abbrechen</a>
+      <div class="quiz-top"><span>${label}${session.mode !== "topic" && q0TopicName() ? ` · <span class="q-topic">${esc(q0TopicName())}</span>` : ""}</span><span class="streak ${session.streak >= 2 ? "on" : ""}" id="streak">🔥 ${session.streak} in Folge</span></div>
       <div class="progress"><span style="width:${session.index ? prev : 0}%"></span></div>`;
+  }
+
+  function q0TopicName() {
+    const q = session.questions[session.index];
+    const t = q && q.topicId && topicsIndex && topicsIndex.find((x) => x.id === q.topicId);
+    return t ? `${t.icon || ""} ${t.short || t.title}` : "";
   }
 
   function updateStreak(ok) {
@@ -405,6 +489,7 @@
     const ans = getAnswer();
     const ok = Tasks.check(q, ans);
     session.answers.push({ q, ok, chosenText: Tasks.answerText(q, ans), correctText: Tasks.correctText(q) });
+    if (window.Store) Store.record(q, ok);
     updateStreak(ok);
     Tasks.reveal(q, el, ans);
     document.getElementById("check").remove();
@@ -429,6 +514,7 @@
     const chosen = q.options[i];
     const ok = chosen === q.answer;
     session.answers.push({ q, chosen, ok });
+    if (window.Store) Store.record(q, ok);
     updateStreak(ok);
 
     app.querySelectorAll(".option").forEach((btn) => {
@@ -476,11 +562,15 @@
     const right = answers.filter((a) => a.ok).length;
     const wrong = answers.filter((a) => !a.ok);
     const pct = Math.round((right / answers.length) * 100);
-    writeBest(topic.id, pct);
+    if (session.mode === "topic") writeBest(topic.id, pct);
+    if (window.Store) Store.roundDone(pct, answers.length);
+    const boxNote = session.mode === "review"
+      ? `${right} ${right === 1 ? "Frage rückt" : "Fragen rücken"} ein Fach weiter${wrong.length ? `, ${wrong.length} ${wrong.length === 1 ? "geht" : "gehen"} zurück in Fach 1` : ""}.`
+      : wrong.length ? "Falsche Antworten liegen jetzt auch in der Fehlerkiste." : "";
     const R = 58, C = 2 * Math.PI * R;
     const verdict = pct === 100 ? "Alles richtig. Stark!" : pct >= 80 ? "Sehr gut!" : pct >= 50 ? "Gut, da geht noch was." : "Dranbleiben, Übung macht's.";
     app.innerHTML = `
-      <a class="back" href="#/t/${esc(topic.id)}">← Zurück zu ${esc(topic.title)}</a>
+      <a class="back" href="${esc(session.back)}">← Zurück zu ${esc(session.backLabel)}</a>
       <h1>Auswertung</h1>
       <div class="result-head">
         <svg class="ring" viewBox="0 0 140 140" aria-label="${pct} Prozent richtig">
@@ -490,17 +580,19 @@
           <text class="sub" x="70" y="94" text-anchor="middle">${right} von ${answers.length}</text>
         </svg>
         <div class="result-text"><div class="big">${verdict}</div>
-          <div class="muted">${wrong.length ? `${wrong.length} ${wrong.length === 1 ? "Frage" : "Fragen"} zum Wiederholen` : "Keine Fehler in dieser Runde."}</div></div>
+          <div class="muted">${wrong.length ? `${wrong.length} ${wrong.length === 1 ? "Frage" : "Fragen"} zum Wiederholen` : "Keine Fehler in dieser Runde."}</div>
+          ${boxNote ? `<div class="muted small">📥 ${esc(boxNote)}</div>` : ""}</div>
       </div>
       <div class="actions">
         ${wrong.length ? `<button class="btn" id="retry-wrong">Fehler wiederholen (${wrong.length})</button>` : ""}
-        <a class="btn secondary" href="#/t/${esc(topic.id)}">Neue Runde</a>
+        <a class="btn secondary" href="${esc(session.back)}">${session.mode === "topic" ? "Neue Runde" : "Zurück"}</a>
+        ${session.mode !== "review" && window.Store && Store.boxDue().length ? `<a class="btn secondary" href="#/fehlerkiste">📥 Fehlerkiste (${Store.boxDue().length} fällig)</a>` : ""}
       </div>
       ${wrong.length ? `<h2>Falsch beantwortet</h2>` : ""}
       ${wrong.map((a) => `
         <div class="card review-item">
           <div><strong>${esc(a.q.prompt)}</strong></div>
-          ${a.q.show && a.q.showField ? visualHtml(a.q.show, a.q.showField, "medium") : ""}
+          ${a.q.show && a.q.showField ? visualHtml(a.q.show, a.q.showField, "medium", a.q.topicId) : ""}
           <div class="your">Deine Antwort: ${esc(a.chosenText != null ? a.chosenText : optionLabel(a.q, a.chosen))}</div>
           <div class="right">Richtig: ${esc(a.correctText != null ? a.correctText : optionLabel(a.q, a.q.answer))}</div>
           ${a.q.explanation ? `<div class="muted">${esc(a.q.explanation)}</div>` : ""}
@@ -516,10 +608,301 @@
     if (retry) {
       retry.addEventListener("click", () => {
         const qs = shuffle(wrong.map((a) => (a.q.options ? { ...a.q, options: shuffle(a.q.options) } : a.q)));
-        startSession(topic, qs);
+        startSession(topic, qs, { mode: session.mode === "topic" ? "topic" : "mixed", back: session.back, backLabel: session.backLabel });
       });
     }
     session.done = true;
+  }
+
+  // ---------- Klausur-Simulation ----------
+  // Ohne Rückmeldung während der Klausur, mit Timer, Fragenübersicht und
+  // Note nach dem IMPP-Schema (Bestehensgrenze 60 %).
+  let examTimer = null;
+  let examTask = null; // { get, touched } der gerade angezeigten Aufgabe
+
+  function stopExamTimer() {
+    if (examTimer) { clearInterval(examTimer); examTimer = null; }
+  }
+
+  function fmtTime(ms) {
+    const s = Math.max(0, Math.round(ms / 1000));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    return `${h ? `${h}:${String(m).padStart(2, "0")}` : m}:${String(s % 60).padStart(2, "0")}`;
+  }
+
+  async function viewExamSetup() {
+    const topics = await getTopics();
+    setTopicColor(null);
+    const loaded = await Promise.all(topics.map((t) => getTopic(t.id).catch(() => null)));
+    const saved = (() => { try { return JSON.parse(localStorage.getItem("ps-exam-settings")) || null; } catch { return null; } })();
+    const on = (tid) => !saved || saved.topics.includes(tid);
+    const val = (k, d) => (saved && saved[k] != null ? String(saved[k]) : d);
+    const history = window.Store ? Store.exams() : [];
+    app.innerHTML = `
+      <a class="back" href="#/">← Startseite</a>
+      <div class="topic-head"><span class="topic-icon" aria-hidden="true">📝</span><h1>Klausur-Simulation</h1></div>
+      <p class="lead">Gemischte Fragen aus mehreren Themen, mit Zeitlimit und ohne Rückmeldung zwischendurch. Am Ende gibt es eine Note und eine Auswertung pro Thema. Falsche Antworten landen in der Fehlerkiste.</p>
+      <form id="exam-setup">
+        <fieldset>
+          <legend>Themen</legend>
+          <div class="check-grid">${topics.map((t, i) => loaded[i] ? `
+            <label class="check"><input type="checkbox" name="topic" value="${esc(t.id)}" ${on(t.id) ? "checked" : ""}> ${esc(t.icon || "")} ${esc(t.title)}</label>` : "").join("")}</div>
+        </fieldset>
+        <fieldset>
+          <legend>Fragen</legend>
+          <div class="check-grid">${["20", "30", "45", "60"].map((n) => `
+            <label class="check"><input type="radio" name="count" value="${n}" ${val("count", "30") === n ? "checked" : ""}> ${n}</label>`).join("")}</div>
+          <div class="group-title">Art</div>
+          <div class="check-grid">
+            <label class="check"><input type="radio" name="kind" value="mc" ${val("kind", "mc") === "mc" ? "checked" : ""}> Nur Multiple Choice (wie im IMPP)</label>
+            <label class="check"><input type="radio" name="kind" value="mixed" ${val("kind", "mc") === "mixed" ? "checked" : ""}> Mit Rechen- und Zuordnungsaufgaben</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Zeit</legend>
+          <div class="check-grid">
+            <label class="check"><input type="radio" name="time" value="1" ${val("time", "1.5") === "1" ? "checked" : ""}> knapp (1 min pro Frage)</label>
+            <label class="check"><input type="radio" name="time" value="1.5" ${val("time", "1.5") === "1.5" ? "checked" : ""}> normal (1,5 min pro Frage)</label>
+            <label class="check"><input type="radio" name="time" value="0" ${val("time", "1.5") === "0" ? "checked" : ""}> ohne Zeitlimit</label>
+          </div>
+        </fieldset>
+        <div class="actions"><button class="btn" type="submit">Klausur starten →</button></div>
+      </form>
+      ${history.length ? `
+        <h2>Bisherige Klausuren</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Datum</th><th>Fragen</th><th>Ergebnis</th><th>Note</th><th>Zeit</th></tr></thead>
+          <tbody>${history.slice(0, 10).map((h) => `<tr>
+            <td>${new Date(h.at).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })}</td>
+            <td>${h.n}</td><td>${h.pct} %</td>
+            <td><span class="grade-pill g${h.grade}">${h.grade}</span></td>
+            <td>${fmtTime(h.seconds * 1000)}</td></tr>`).join("")}</tbody>
+        </table></div>` : ""}
+    `;
+    const form = document.getElementById("exam-setup");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const chosen = [...form.querySelectorAll('input[name="topic"]:checked')].map((c) => c.value);
+      if (!chosen.length) { alertInline(form, "Bitte mindestens ein Thema wählen."); return; }
+      const count = Number(form.querySelector('input[name="count"]:checked').value);
+      const kind = form.querySelector('input[name="kind"]:checked').value;
+      const time = Number(form.querySelector('input[name="time"]:checked').value);
+      try { localStorage.setItem("ps-exam-settings", JSON.stringify({ topics: chosen, count, kind, time })); } catch { /* egal */ }
+      // Pro Thema mischen und reihum ziehen, damit alle Themen vorkommen
+      const pools = chosen.map((tid) => {
+        const topic = topicCache.get(tid);
+        let ids = allTypeIds(topic);
+        if (kind === "mc") ids = ids.filter((x) => x === "__static" || (topic.questionTypes || []).some((q) => q.id === x));
+        return shuffle(buildPool(topic, ids));
+      }).filter((p) => p.length);
+      const picked = [];
+      while (picked.length < count && pools.some((p) => p.length)) {
+        for (const p of shuffle(pools)) if (p.length && picked.length < count) picked.push(p.pop());
+      }
+      if (!picked.length) { alertInline(form, "Für diese Auswahl gibt es keine passenden Fragen."); return; }
+      startExam(shuffle(picked).map((make) => make()), { minutes: time ? Math.round(picked.length * time) : 0, topics: chosen, kind });
+    });
+  }
+
+  function startExam(questions, cfg) {
+    stopExamTimer();
+    session = {
+      exam: { cfg, started: Date.now(), deadline: cfg.minutes ? Date.now() + cfg.minutes * 60000 : null, saved: [] },
+      topic: { id: "exam", title: "Klausur-Simulation" }, questions, index: 0, answers: [], streak: 0,
+      mode: "exam", back: "#/klausur", backLabel: "Klausur-Simulation"
+    };
+    if (session.exam.deadline) examTimer = setInterval(tickExam, 1000);
+    renderExamQuestion();
+  }
+
+  function tickExam() {
+    if (!session || !session.exam || session.done) { stopExamTimer(); return; }
+    const left = session.exam.deadline - Date.now();
+    const el = document.getElementById("exam-clock");
+    if (el) {
+      el.textContent = `⏱ ${fmtTime(left)}`;
+      el.classList.toggle("low", left < 3 * 60000);
+    }
+    if (left <= 0) submitExam(true);
+  }
+
+  function saveExamTask() {
+    if (!session || !session.exam || !examTask || !examTask.touched) return;
+    try { session.exam.saved[session.index] = { ans: examTask.get() }; } catch { /* unvollständig */ }
+  }
+
+  function renderExamQuestion() {
+    const { questions, index, exam } = session;
+    const q = questions[index];
+    useQuestionTopic(q);
+    examTask = null;
+    const saved = exam.saved[index];
+    const last = index === questions.length - 1;
+    app.innerHTML = `
+      <div class="exam-bar">
+        <span>📝 Frage ${index + 1} von ${questions.length}${q0TopicName() ? ` · <span class="q-topic">${esc(q0TopicName())}</span>` : ""}</span>
+        <span id="exam-clock" class="exam-clock">${exam.deadline ? `⏱ ${fmtTime(exam.deadline - Date.now())}` : "⏱ ohne Limit"}</span>
+      </div>
+      <div class="exam-grid" aria-label="Fragenübersicht">${questions.map((_, i) => `<button type="button" class="eg${i === index ? " cur" : ""}${exam.saved[i] ? " done" : ""}" data-go="${i}" aria-label="Frage ${i + 1}">${i + 1}</button>`).join("")}</div>
+      <div class="prompt">${esc(q.prompt)}</div>
+      ${q.kind ? `${saved ? `<p class="muted small">✓ Antwort gespeichert. Wenn du hier etwas änderst, gilt die neue Antwort.</p>` : ""}<div id="task"></div>` : `
+        ${q.show && q.showField ? visualHtml(q.show, q.showField) : ""}
+        ${q.show && !q.showField ? `<div class="card">${esc(q.show)}</div>` : ""}
+        <div class="options ${q.optionsField ? "structures" : ""}">
+          ${q.options.map((opt, i) => `
+            <button class="option${saved && saved.choice === i ? " selected" : ""}" data-i="${i}">
+              <span class="key">${i + 1}</span>
+              ${q.optionsField ? visualHtml(opt, q.optionsField, "medium") : `<span>${esc(opt)}</span>`}
+            </button>`).join("")}
+        </div>`}
+      <div class="actions exam-actions">
+        <button class="btn secondary" id="ex-prev" ${index === 0 ? "disabled" : ""}>← Zurück</button>
+        <button class="btn" id="ex-next">${last ? "Zur Abgabe" : "Weiter →"}</button>
+        <button class="btn secondary ex-submit" id="ex-submit">Abgeben</button>
+      </div>
+    `;
+    drawVisuals(app);
+    if (q.kind) {
+      const el = document.getElementById("task");
+      const get = Tasks.render(q, el, { visualHtml, drawVisuals, submit: () => goExam(index + 1) });
+      examTask = { get, touched: false };
+      const touch = () => { if (examTask) examTask.touched = true; };
+      ["input", "change", "click", "drop", "keydown"].forEach((ev) => el.addEventListener(ev, touch));
+    } else {
+      app.querySelectorAll(".option").forEach((btn) => btn.addEventListener("click", () => chooseExam(Number(btn.dataset.i))));
+    }
+    app.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => goExam(Number(b.dataset.go))));
+    document.getElementById("ex-prev").addEventListener("click", () => goExam(index - 1));
+    document.getElementById("ex-next").addEventListener("click", () => goExam(index + 1));
+    document.getElementById("ex-submit").addEventListener("click", () => { saveExamTask(); renderExamSubmit(); });
+  }
+
+  function chooseExam(i) {
+    const q = session.questions[session.index];
+    if (q.kind || i >= q.options.length) return;
+    session.exam.saved[session.index] = { choice: i };
+    app.querySelectorAll(".option").forEach((b) => b.classList.toggle("selected", Number(b.dataset.i) === i));
+    const cell = app.querySelector(`.eg[data-go="${session.index}"]`);
+    if (cell) cell.classList.add("done");
+  }
+
+  function goExam(i) {
+    saveExamTask();
+    if (i < 0) return;
+    if (i >= session.questions.length) { renderExamSubmit(); return; }
+    session.index = i;
+    renderExamQuestion();
+    enter();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderExamSubmit() {
+    const { questions, exam } = session;
+    session.index = questions.length; // keine Frage aktiv
+    examTask = null;
+    const open = questions.map((_, i) => i).filter((i) => !exam.saved[i]);
+    app.innerHTML = `
+      <div class="exam-bar"><span>📝 Abgabe</span><span id="exam-clock" class="exam-clock">${exam.deadline ? `⏱ ${fmtTime(exam.deadline - Date.now())}` : ""}</span></div>
+      <h1>Klausur abgeben?</h1>
+      <p>${questions.length - open.length} von ${questions.length} Fragen beantwortet.${open.length ? " Unbeantwortete Fragen zählen als falsch." : ""}</p>
+      ${open.length ? `<div class="exam-grid">${open.map((i) => `<button type="button" class="eg" data-go="${i}">${i + 1}</button>`).join("")}</div>` : ""}
+      <div class="actions">
+        <button class="btn" id="ex-final">Jetzt abgeben</button>
+        <button class="btn secondary" data-go="${open.length ? open[0] : 0}">${open.length ? "Offene Fragen bearbeiten" : "Noch einmal durchsehen"}</button>
+      </div>
+    `;
+    app.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => goExam(Number(b.dataset.go))));
+    document.getElementById("ex-final").addEventListener("click", () => submitExam(false));
+  }
+
+  function submitExam(timeout) {
+    if (!session || !session.exam || session.done) return;
+    saveExamTask();
+    stopExamTimer();
+    const { questions, exam } = session;
+    const seconds = Math.round((Date.now() - exam.started) / 1000);
+    const answers = questions.map((q, i) => {
+      const sv = exam.saved[i];
+      let ok = false;
+      let chosenText = "– nicht beantwortet –";
+      let correctText;
+      if (q.kind) {
+        correctText = Tasks.correctText(q);
+        if (sv) { try { ok = Tasks.check(q, sv.ans); chosenText = Tasks.answerText(q, sv.ans); } catch { ok = false; } }
+      } else {
+        correctText = optionLabel(q, q.answer);
+        if (sv) { ok = q.options[sv.choice] === q.answer; chosenText = optionLabel(q, q.options[sv.choice]); }
+      }
+      if (window.Store && sv) Store.record(q, ok); // Unbeantwortete nicht in die Fehlerkiste
+      return { q, ok, chosenText, correctText, answered: !!sv };
+    });
+    const right = answers.filter((a) => a.ok).length;
+    const pct = Math.round((right / answers.length) * 100);
+    const g = window.Store ? Store.grade(pct) : { note: "–", word: "" };
+    if (window.Store) Store.examDone({ at: Date.now(), pct, grade: g.note, n: answers.length, topics: exam.cfg.topics, seconds });
+    session.answers = answers;
+    session.done = true;
+    renderExamResults(answers, right, pct, g, seconds, timeout);
+    enter();
+    window.scrollTo({ top: 0 });
+  }
+
+  function renderExamResults(answers, right, pct, g, seconds, timeout) {
+    const byTopic = {};
+    for (const a of answers) {
+      const t = byTopic[a.q.topicId] || (byTopic[a.q.topicId] = { r: 0, n: 0 });
+      t.n++; if (a.ok) t.r++;
+    }
+    const wrong = answers.filter((a) => !a.ok);
+    const R = 58, C = 2 * Math.PI * R;
+    const rows = [[1, "sehr gut", "ab 90 %"], [2, "gut", "ab 80 %"], [3, "befriedigend", "ab 70 %"], [4, "ausreichend", "ab 60 %"], [5, "nicht bestanden", "unter 60 %"]];
+    app.innerHTML = `
+      <a class="back" href="#/klausur">← Klausur-Simulation</a>
+      <h1>Klausur-Ergebnis</h1>
+      ${timeout ? `<div class="feedback bad"><strong>Die Zeit ist abgelaufen.</strong><span>Die Klausur wurde automatisch abgegeben.</span></div>` : ""}
+      <div class="result-head">
+        <svg class="ring" viewBox="0 0 140 140" aria-label="${pct} Prozent richtig">
+          <circle class="track" cx="70" cy="70" r="${R}"/>
+          <circle class="value" cx="70" cy="70" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}"/>
+          <text x="70" y="74" text-anchor="middle">${pct} %</text>
+          <text class="sub" x="70" y="94" text-anchor="middle">${right} von ${answers.length}</text>
+        </svg>
+        <div class="result-text">
+          <div class="grade-big g${g.note}">Note ${g.note}</div>
+          <div class="big">${esc(g.word)}</div>
+          <div class="muted">Bearbeitungszeit ${fmtTime(seconds * 1000)}${session.exam.cfg.minutes ? ` von ${session.exam.cfg.minutes} min` : ""}</div>
+        </div>
+      </div>
+      <div class="grade-scale">${rows.map(([n, w, r]) => `<div class="${n === g.note ? "on" : ""}"><b>${n}</b><span>${w}</span><small>${r}</small></div>`).join("")}</div>
+      <p class="muted small">Notenschlüssel nach dem Schema des IMPP: bestanden ab 60 %, darüber in Vierteln bis 100 %. Deine Uni kann andere Grenzen verwenden.</p>
+      <h2>Nach Thema</h2>
+      <div class="topic-bars">${Object.entries(byTopic).map(([tid, t]) => {
+        const e = (topicsIndex || []).find((x) => x.id === tid) || { title: tid };
+        const p = Math.round((t.r / t.n) * 100);
+        return `<div class="tb"><span>${esc(e.icon || "")} ${esc(e.title)}</span><div class="bar" style="--c:${esc(e.color || "var(--accent)")}"><i style="width:${p}%"></i></div><b>${t.r}/${t.n}</b></div>`;
+      }).join("")}</div>
+      <div class="actions">
+        <a class="btn" href="#/klausur">Neue Klausur</a>
+        ${wrong.some((a) => a.answered) ? `<a class="btn secondary" href="#/fehlerkiste">📥 Fehlerkiste (${wrong.filter((a) => a.answered).length} neu)</a>` : ""}
+      </div>
+      ${wrong.length ? `<h2>Falsch oder offen (${wrong.length})</h2>` : ""}
+      ${wrong.map((a) => `
+        <div class="card review-item">
+          <div><strong>${esc(a.q.prompt)}</strong></div>
+          ${a.q.show && a.q.showField ? visualHtml(a.q.show, a.q.showField, "medium", a.q.topicId) : ""}
+          ${a.q.show && !a.q.showField ? `<div class="muted">${esc(a.q.show)}</div>` : ""}
+          <div class="your">Deine Antwort: ${esc(a.chosenText)}</div>
+          <div class="right">Richtig: ${esc(a.correctText)}</div>
+          ${a.q.explanation ? `<div class="muted">${esc(a.q.explanation)}</div>` : ""}
+        </div>`).join("")}
+    `;
+    drawVisuals(app);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const ring = app.querySelector(".ring .value");
+      if (ring) ring.style.strokeDashoffset = (C * (1 - pct / 100)).toFixed(1);
+    }));
+    if (g.note <= 2) confetti();
   }
 
   function confetti() {
@@ -582,6 +965,7 @@
     const box = document.getElementById("anim");
     if (!start) { box.innerHTML = `<div class="feedback bad"><strong>Animation „${esc(anim.type)}“ nicht gefunden.</strong><span>Wahrscheinlich hat dein Browser noch eine alte Version gespeichert. <a href="javascript:location.reload(true)">Neu laden</a> (oder Cmd+Shift+R) sollte helfen.</span></div>`; return; }
     stopAnimation = start(box, anim.options || {}, topic) || null;
+    if (window.Store) Store.addToSet("anims", `${id}/${animId}`);
   }
 
   function viewNotFound() {
@@ -592,10 +976,20 @@
 
   async function route() {
     session = null;
+    stopExamTimer();
     if (stopAnimation) { stopAnimation(); stopAnimation = null; }
-    const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+    if (window.Extras) Extras.leave();
+    const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
+    const X = window.Extras;
     try {
-      if (parts[0] === "t" && parts[1] && parts[2] === "overview") await viewOverview(parts[1]);
+      if (parts[0] === "klausur") await viewExamSetup();
+      else if (X && parts[0] === "fehlerkiste") await X.review();
+      else if (X && parts[0] === "karten") await X.cards(parts[1]);
+      else if (X && parts[0] === "formeln") await X.formulas(parts[1]);
+      else if (X && parts[0] === "pse") await X.pse(parts[1]);
+      else if (X && parts[0] === "suche") await X.search(parts[1] || "");
+      else if (X && parts[0] === "fortschritt") await X.stats();
+      else if (parts[0] === "t" && parts[1] && parts[2] === "overview") await viewOverview(parts[1]);
       else if (parts[0] === "t" && parts[1] && parts[2] === "anim" && parts[3]) await viewAnimation(parts[1], parts[3]);
       else if (parts[0] === "t" && parts[1]) await viewSetup(parts[1]);
       else await viewHome();
@@ -605,7 +999,8 @@
     }
     window.scrollTo(0, 0);
     enter();
-    renderNav(parts[1]);
+    renderNav(parts[0] === "t" ? parts[1] : parts[0]);
+    if (window.Extras) Extras.refreshHeader();
   }
 
   // Neue Ansicht sanft einblenden (auch bei Fragenwechsel)
@@ -619,11 +1014,31 @@
     const nav = document.getElementById("nav");
     if (!nav) return;
     const topics = await getTopics().catch(() => []);
-    nav.innerHTML = topics.map((t) => `<a href="#/t/${esc(t.id)}" ${t.id === activeId ? 'aria-current="page" style="color:var(--text);background:var(--bg-2)"' : ""}>${esc(t.icon || "")} ${esc(t.short || t.title)}</a>`).join("");
+    const tools = [["klausur", "📝", "Klausur"], ["karten", "🃏", "Karteikarten"], ["formeln", "📐", "Formeln"], ["pse", "🧱", "PSE"]];
+    nav.innerHTML = topics.map((t) => `<a href="#/t/${esc(t.id)}" ${t.id === activeId ? 'aria-current="page"' : ""}><span aria-hidden="true">${esc(t.icon || "")}</span> ${esc(t.short || t.title)}</a>`).join("")
+      + `<span class="nav-sep" aria-hidden="true"></span>`
+      + tools.map(([r, i, l]) => `<a href="#/${r}" ${r === activeId ? 'aria-current="page"' : ""}><span aria-hidden="true">${i}</span> ${l}</a>`).join("");
+    const cur = nav.querySelector('[aria-current="page"]');
+    if (cur && cur.scrollIntoView && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - nav.clientWidth / 2 + cur.offsetWidth / 2;
   }
 
   document.addEventListener("keydown", (e) => {
-    if (!session || session.done || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "/" && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && !(session && !session.done)) {
+      e.preventDefault();
+      location.hash = "#/suche";
+      return;
+    }
+    if (session && session.exam && !session.done) {
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.target.closest("#task")) return;
+      const q = session.questions[session.index];
+      if (!q) return;
+      if (!q.kind && /^[1-9]$/.test(e.key)) chooseExam(Number(e.key) - 1);
+      else if (e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); goExam(session.index + 1); }
+      else if (e.key === "ArrowLeft") goExam(session.index - 1);
+      return;
+    }
+    if (!session || session.done) return;
     const answered = session.answers.length > session.index;
     const q = session.questions[session.index];
     if (!answered && (q.kind || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))) return;
@@ -636,6 +1051,24 @@
     }
   });
 
+  // Schnittstelle für js/extras.js (Fehlerkiste, Karteikarten, Suche …)
+  window.App = {
+    el: app, esc, shuffle, getTopics, getTopic, buildPool, allTypeIds, subLabel, questionByKey,
+    startSession, visualHtml, drawVisuals, setTopicColor, topicEntry, countQuestions, readBest, enter, confetti,
+    setCurrentTopic: (t) => { currentTopic = t; },
+    cachedTopic: (id) => topicCache.get(id)
+  };
+
   window.addEventListener("hashchange", route);
+  // Link auf die aktuelle Adresse (z. B. „Neue Runde“ nach einem Quiz) löst
+  // kein hashchange aus, deshalb die Ansicht dann selbst neu aufbauen.
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (a.getAttribute("href") === location.hash || (a.getAttribute("href") === "#/" && !location.hash)) {
+      e.preventDefault();
+      route();
+    }
+  });
   route();
 })();
