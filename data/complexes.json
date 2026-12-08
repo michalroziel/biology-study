@@ -1,0 +1,517 @@
+{
+  "id": "complexes",
+  "title": "Komplexchemie",
+  "description": "Komplexe benennen und aus dem Namen die Formel ableiten: Liganden, Zentralatom, Oxidationszahl, Koordinationszahl und Geometrie.",
+  "fields": {
+    "name": "Name",
+    "formula": "Formel",
+    "center": "Zentralatom",
+    "ox": "Oxidationszahl des Zentralatoms",
+    "cn": "Koordinationszahl",
+    "geometry": "Geometrie",
+    "note": "Hinweis"
+  },
+  "explain": "{formula} = {name}. Zentralatom {center} mit Oxidationszahl {ox}, Koordinationszahl {cn}, {geometry}. {note}",
+  "questionTypes": [
+    {
+      "id": "kx-name",
+      "label": "Formel → Name",
+      "prompt": "Wie heißt {formula} nach IUPAC?",
+      "answer": "name"
+    },
+    {
+      "id": "kx-formula",
+      "label": "Name → Formel",
+      "prompt": "Welche Formel gehört zu „{name}“?",
+      "answer": "formula"
+    },
+    {
+      "id": "kx-ox",
+      "label": "Oxidationszahl des Zentralatoms",
+      "prompt": "Welche Oxidationszahl hat das Zentralatom in {formula}?",
+      "answer": "ox",
+      "allOptions": true
+    },
+    {
+      "id": "kx-cn",
+      "label": "Koordinationszahl",
+      "prompt": "Welche Koordinationszahl hat das Zentralatom in {formula}?",
+      "answer": "cn",
+      "allOptions": true
+    },
+    {
+      "id": "kx-geo",
+      "label": "Geometrie",
+      "prompt": "Welche Geometrie hat {formula}?",
+      "answer": "geometry",
+      "allOptions": true
+    }
+  ],
+  "items": [
+    {
+      "id": "cuam",
+      "name": "Tetraamminkupfer(II)-Ion",
+      "formula": "[Cu(NH₃)₄]²⁺",
+      "center": "Cu",
+      "ox": "+II",
+      "cn": "4",
+      "geometry": "quadratisch-planar",
+      "note": "Tiefblau, Nachweis von Cu²⁺ mit Ammoniak. Genau genommen sitzen oben und unten noch zwei weiter entfernte H₂O-Moleküle (verzerrtes Oktaeder)."
+    },
+    {
+      "id": "agam",
+      "name": "Diamminsilber(I)-Ion",
+      "formula": "[Ag(NH₃)₂]⁺",
+      "center": "Ag",
+      "ox": "+I",
+      "cn": "2",
+      "geometry": "linear",
+      "note": "Entsteht beim Lösen von AgCl in verdünnter NH₃-Lösung; Tollens-Reagenz."
+    },
+    {
+      "id": "fecn4",
+      "name": "Hexacyanidoferrat(II)-Ion",
+      "formula": "[Fe(CN)₆]⁴⁻",
+      "center": "Fe",
+      "ox": "+II",
+      "cn": "6",
+      "geometry": "oktaedrisch",
+      "note": "Im gelben Blutlaugensalz K₄[Fe(CN)₆]. Cyanid ist hier fest gebunden und kaum giftig."
+    },
+    {
+      "id": "fecn3",
+      "name": "Hexacyanidoferrat(III)-Ion",
+      "formula": "[Fe(CN)₆]³⁻",
+      "center": "Fe",
+      "ox": "+III",
+      "cn": "6",
+      "geometry": "oktaedrisch",
+      "note": "Im roten Blutlaugensalz K₃[Fe(CN)₆]."
+    },
+    {
+      "id": "coam",
+      "name": "Hexaammincobalt(III)-Ion",
+      "formula": "[Co(NH₃)₆]³⁺",
+      "center": "Co",
+      "ox": "+III",
+      "cn": "6",
+      "geometry": "oktaedrisch",
+      "note": "Klassisches Beispiel aus Werners Koordinationslehre."
+    },
+    {
+      "id": "aucl",
+      "name": "Tetrachloridoaurat(III)-Ion",
+      "formula": "[AuCl₄]⁻",
+      "center": "Au",
+      "ox": "+III",
+      "cn": "4",
+      "geometry": "quadratisch-planar",
+      "note": "Entsteht beim Lösen von Gold in Königswasser."
+    },
+    {
+      "id": "aloh",
+      "name": "Tetrahydroxidoaluminat-Ion",
+      "formula": "[Al(OH)₄]⁻",
+      "center": "Al",
+      "ox": "+III",
+      "cn": "4",
+      "geometry": "tetraedrisch",
+      "note": "Al(OH)₃ löst sich im Überschuss Lauge (amphoter)."
+    },
+    {
+      "id": "znoh",
+      "name": "Tetrahydroxidozinkat-Ion",
+      "formula": "[Zn(OH)₄]²⁻",
+      "center": "Zn",
+      "ox": "+II",
+      "cn": "4",
+      "geometry": "tetraedrisch",
+      "note": "Auch Zn(OH)₂ ist amphoter."
+    },
+    {
+      "id": "cispt",
+      "name": "Diammindichloridoplatin(II)",
+      "formula": "[PtCl₂(NH₃)₂]",
+      "center": "Pt",
+      "ox": "+II",
+      "cn": "4",
+      "geometry": "quadratisch-planar",
+      "note": "Cisplatin (cis-Isomer), Zytostatikum. Liganden werden alphabetisch geordnet: ammin vor chlorido."
+    },
+    {
+      "id": "nico",
+      "name": "Tetracarbonylnickel(0)",
+      "formula": "[Ni(CO)₄]",
+      "center": "Ni",
+      "ox": "0",
+      "cn": "4",
+      "geometry": "tetraedrisch",
+      "note": "Neutrale Liganden, Ni hat die Oxidationszahl 0. Sehr giftig."
+    },
+    {
+      "id": "coscn",
+      "name": "Tetrathiocyanatocobaltat(II)-Ion",
+      "formula": "[Co(SCN)₄]²⁻",
+      "center": "Co",
+      "ox": "+II",
+      "cn": "4",
+      "geometry": "tetraedrisch",
+      "note": "Blau, Nachweis von Co²⁺ (Vogel-Reaktion). Thiocyanat bindet hier über das N-Atom; genauer Name: Tetrakis(thiocyanato-κN)cobaltat(II), früher Tetraisothiocyanatocobaltat(II)."
+    },
+    {
+      "id": "cuaq",
+      "name": "Hexaaquakupfer(II)-Ion",
+      "formula": "[Cu(H₂O)₆]²⁺",
+      "center": "Cu",
+      "ox": "+II",
+      "cn": "6",
+      "geometry": "oktaedrisch",
+      "note": "Hellblau, durch den Jahn-Teller-Effekt verzerrt."
+    },
+    {
+      "id": "feaq",
+      "name": "Hexaaquaeisen(III)-Ion",
+      "formula": "[Fe(H₂O)₆]³⁺",
+      "center": "Fe",
+      "ox": "+III",
+      "cn": "6",
+      "geometry": "oktaedrisch",
+      "note": "Reagiert sauer (Kationsäure, pKs ≈ 2,2)."
+    },
+    {
+      "id": "cocl",
+      "name": "Tetrachloridocobaltat(II)-Ion",
+      "formula": "[CoCl₄]²⁻",
+      "center": "Co",
+      "ox": "+II",
+      "cn": "4",
+      "geometry": "tetraedrisch",
+      "note": "Blau; mit Wasser bildet sich das rosa [Co(H₂O)₆]²⁺ (Feuchtigkeitsindikator im Blaugel)."
+    },
+    {
+      "id": "ags2o3",
+      "name": "Bis(thiosulfato)argentat(I)-Ion",
+      "formula": "[Ag(S₂O₃)₂]³⁻",
+      "center": "Ag",
+      "ox": "+I",
+      "cn": "2",
+      "geometry": "linear",
+      "note": "Fixierbad in der Fotografie: löst unbelichtetes AgBr."
+    },
+    {
+      "id": "hgi",
+      "name": "Tetraiodidomercurat(II)-Ion",
+      "formula": "[HgI₄]²⁻",
+      "center": "Hg",
+      "ox": "+II",
+      "cn": "4",
+      "geometry": "tetraedrisch",
+      "note": "In alkalischer Lösung das Nessler-Reagenz zum Nachweis von NH₄⁺."
+    },
+    {
+      "id": "crcl",
+      "name": "Tetraaquadichloridochrom(III)-Ion",
+      "formula": "[CrCl₂(H₂O)₄]⁺",
+      "center": "Cr",
+      "ox": "+III",
+      "cn": "6",
+      "geometry": "oktaedrisch",
+      "note": "Alphabetisch: aqua vor chlorido. Das Multiplikativpräfix zählt nicht."
+    },
+    {
+      "id": "kfe",
+      "name": "Kaliumhexacyanidoferrat(III)",
+      "formula": "K₃[Fe(CN)₆]",
+      "center": "Fe",
+      "ox": "+III",
+      "cn": "6",
+      "geometry": "oktaedrisch",
+      "note": "Zuerst das Kation, dann das komplexe Anion mit der Endung -at."
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "In welcher Reihenfolge werden die Liganden im Namen eines Komplexes genannt?",
+      "options": [
+        "alphabetisch, ohne die Zahlpräfixe zu beachten",
+        "nach steigender Ladung",
+        "zuerst neutrale, dann anionische Liganden",
+        "in der Reihenfolge der Formel"
+      ],
+      "answer": "alphabetisch, ohne die Zahlpräfixe zu beachten",
+      "explanation": "Beispiel: Tetraaquadichloridochrom(III): „aqua“ vor „chlorido“, die Präfixe tetra- und di- zählen nicht."
+    },
+    {
+      "prompt": "Welche Endung bekommt das Zentralatom, wenn der Komplex ein Anion ist?",
+      "options": [
+        "-at (z. B. Ferrat, Cuprat, Argentat)",
+        "-it",
+        "-id",
+        "keine, der deutsche Elementname bleibt"
+      ],
+      "answer": "-at (z. B. Ferrat, Cuprat, Argentat)",
+      "explanation": "Bei anionischen Komplexen nimmt man oft den lateinischen Stamm: Fe → Ferrat, Cu → Cuprat, Ag → Argentat, Au → Aurat, Pb → Plumbat."
+    },
+    {
+      "prompt": "Wie heißt der Ligand Cl⁻ nach den aktuellen IUPAC-Regeln (2005)?",
+      "options": [
+        "chlorido",
+        "chloro",
+        "chlorid",
+        "chlorin"
+      ],
+      "answer": "chlorido",
+      "explanation": "Anionische Liganden enden auf -o: chlorido, cyanido, hydroxido, oxido. In älteren Büchern (und manchen Vorlesungen) steht noch chloro, cyano, hydroxo."
+    },
+    {
+      "prompt": "Wie heißt der Ligand H₂O im Komplexnamen?",
+      "options": [
+        "aqua",
+        "hydro",
+        "oxo",
+        "hydroxido"
+      ],
+      "answer": "aqua",
+      "explanation": "NH₃ = ammin (mit zwei m), CO = carbonyl, NO = nitrosyl."
+    },
+    {
+      "prompt": "Was ist ein Chelatligand?",
+      "options": [
+        "Ein Ligand, der über mehrere Donoratome an dasselbe Zentralatom bindet",
+        "Ein Ligand mit positiver Ladung",
+        "Ein Ligand, der zwei Zentralatome verbrückt",
+        "Ein Ligand ohne freies Elektronenpaar"
+      ],
+      "answer": "Ein Ligand, der über mehrere Donoratome an dasselbe Zentralatom bindet",
+      "explanation": "Beispiele: Ethylendiamin (zweizähnig), EDTA (sechszähnig). Chelatkomplexe sind besonders stabil (Chelateffekt, Entropiegewinn)."
+    },
+    {
+      "prompt": "Wie viele Donoratome hat EDTA⁴⁻?",
+      "options": [
+        "6",
+        "4",
+        "2",
+        "8"
+      ],
+      "answer": "6",
+      "explanation": "Zwei N-Atome und vier Carboxylat-O-Atome. EDTA bildet mit Metallionen 1:1-Komplexe, Grundlage der Komplexometrie (z. B. Wasserhärte, Ca²⁺-Bestimmung)."
+    },
+    {
+      "prompt": "Warum ist [Fe(CN)₆]⁴⁻ im Gegensatz zu KCN kaum giftig?",
+      "options": [
+        "Das Cyanid ist fest im Komplex gebunden und wird kaum freigesetzt",
+        "Eisen neutralisiert das Cyanid chemisch zu Stickstoff",
+        "Der Komplex ist unlöslich",
+        "Cyanid ist allgemein ungiftig"
+      ],
+      "answer": "Das Cyanid ist fest im Komplex gebunden und wird kaum freigesetzt",
+      "explanation": "Hohe Komplexstabilität. Mit starken Säuren kann aber HCN entstehen."
+    },
+    {
+      "prompt": "Welche Lewis-Rollen haben Zentralatom und Liganden?",
+      "options": [
+        "Zentralatom = Lewis-Säure, Liganden = Lewis-Basen",
+        "Zentralatom = Lewis-Base, Liganden = Lewis-Säuren",
+        "beide sind Lewis-Säuren",
+        "beide sind Brønsted-Säuren"
+      ],
+      "answer": "Zentralatom = Lewis-Säure, Liganden = Lewis-Basen",
+      "explanation": "Die Liganden geben ein freies Elektronenpaar an das Zentralatom (koordinative Bindung)."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t-kx-match",
+      "label": "Formel und Name zuordnen",
+      "type": "match",
+      "count": 5,
+      "prompt": "Ordne jeder Formel den richtigen Namen zu.",
+      "fromItems": {
+        "left": "formula",
+        "right": "name",
+        "n": 4
+      }
+    },
+    {
+      "id": "t-kx-ligands",
+      "label": "Ligandennamen",
+      "type": "match",
+      "sets": [
+        {
+          "prompt": "Wie heißt der Ligand im Komplexnamen?",
+          "pairs": [
+            [
+              "H₂O",
+              "aqua"
+            ],
+            [
+              "NH₃",
+              "ammin"
+            ],
+            [
+              "CO",
+              "carbonyl"
+            ],
+            [
+              "Cl⁻",
+              "chlorido"
+            ],
+            [
+              "CN⁻",
+              "cyanido"
+            ],
+            [
+              "OH⁻",
+              "hydroxido"
+            ]
+          ],
+          "explanation": "Neutrale Liganden haben eigene Namen (aqua, ammin, carbonyl). Anionische enden auf -o (nach IUPAC 2005 chlorido, cyanido, hydroxido; ältere Schreibweise chloro, cyano, hydroxo)."
+        },
+        {
+          "prompt": "Wie heißt der Ligand im Komplexnamen?",
+          "pairs": [
+            [
+              "F⁻",
+              "fluorido"
+            ],
+            [
+              "Br⁻",
+              "bromido"
+            ],
+            [
+              "I⁻",
+              "iodido"
+            ],
+            [
+              "S₂O₃²⁻",
+              "thiosulfato"
+            ],
+            [
+              "SCN⁻ (über S gebunden)",
+              "thiocyanato"
+            ],
+            [
+              "O²⁻",
+              "oxido"
+            ]
+          ],
+          "explanation": "Anionische Liganden enden auf -o."
+        },
+        {
+          "prompt": "Wie viele Donoratome (Zähnigkeit) hat der Ligand?",
+          "pairs": [
+            [
+              "NH₃",
+              "einzähnig"
+            ],
+            [
+              "Ethylendiamin (en)",
+              "zweizähnig"
+            ],
+            [
+              "Oxalat (C₂O₄²⁻)",
+              "zweizähnig"
+            ],
+            [
+              "EDTA⁴⁻",
+              "sechszähnig"
+            ],
+            [
+              "Cl⁻",
+              "einzähnig"
+            ]
+          ],
+          "choices": [
+            "einzähnig",
+            "zweizähnig",
+            "sechszähnig"
+          ],
+          "explanation": "Mehrzähnige Liganden bilden Chelatkomplexe."
+        }
+      ]
+    },
+    {
+      "id": "t-kx-order",
+      "label": "Name in Schritten aufbauen",
+      "type": "order",
+      "sets": [
+        {
+          "prompt": "Bringe die Schritte zur Benennung von K₄[Fe(CN)₆] in die richtige Reihenfolge.",
+          "steps": [
+            "Kation zuerst nennen: Kalium",
+            "Liganden zählen und benennen: 6 CN⁻ → hexacyanido",
+            "Zentralatom mit -at, weil der Komplex ein Anion ist: Ferrat",
+            "Oxidationszahl berechnen: x + 6 · (−1) = −4 → +II",
+            "Zusammensetzen: Kaliumhexacyanidoferrat(II)"
+          ],
+          "explanation": "Kation vor Anion, im Komplex erst Liganden (alphabetisch), dann Zentralatom, dann Oxidationszahl in römischen Ziffern."
+        },
+        {
+          "prompt": "Bringe die Teile von „Tetraaquadichloridochrom(III)-chlorid“ in die Reihenfolge des Namens.",
+          "steps": [
+            "tetraaqua",
+            "dichlorido",
+            "chrom",
+            "(III)",
+            "-chlorid"
+          ],
+          "explanation": "Liganden alphabetisch (aqua vor chlorido), dann Zentralatom, Oxidationszahl, zuletzt das Gegenion."
+        }
+      ]
+    },
+    {
+      "id": "t-kx-tf",
+      "label": "Richtig oder falsch?",
+      "type": "truefalse",
+      "count": 4,
+      "n": 5,
+      "statements": [
+        {
+          "s": "Bei anionischen Komplexen endet der Name des Zentralatoms auf -at.",
+          "a": true,
+          "why": "z. B. Hexacyanidoferrat, Tetrahydroxidoaluminat."
+        },
+        {
+          "s": "Die Liganden werden nach ihrer Anzahl geordnet.",
+          "a": false,
+          "why": "Sie werden alphabetisch geordnet, die Zahlpräfixe zählen dabei nicht."
+        },
+        {
+          "s": "In [Ni(CO)₄] hat Nickel die Oxidationszahl 0.",
+          "a": true,
+          "why": "CO ist ein neutraler Ligand, der Komplex ist neutral."
+        },
+        {
+          "s": "Die Koordinationszahl ist die Zahl der Liganden, egal wie viele Zähne sie haben.",
+          "a": false,
+          "why": "Sie ist die Zahl der Donoratome am Zentralatom. [Ni(en)₃]²⁺ hat 3 Liganden, aber KZ 6."
+        },
+        {
+          "s": "Koordinationszahl 6 führt meist zu einem oktaedrischen Komplex.",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "Bei Koordinationszahl 4 ist der Komplex immer tetraedrisch.",
+          "a": false,
+          "why": "d⁸-Ionen wie Ni²⁺ (mit starken Liganden), Pd²⁺, Pt²⁺ und Au³⁺ bilden meist quadratisch-planare Komplexe. Cu²⁺-Komplexe mit KZ 4 sind ebenfalls oft quadratisch-planar."
+        },
+        {
+          "s": "Cisplatin ist quadratisch-planar, deshalb gibt es cis- und trans-Isomere.",
+          "a": true,
+          "why": "Nur das cis-Isomer wirkt als Zytostatikum."
+        },
+        {
+          "s": "Chelatkomplexe sind meist stabiler als vergleichbare Komplexe mit einzähnigen Liganden.",
+          "a": true,
+          "why": "Chelateffekt: Es werden mehr Teilchen frei, die Entropie steigt."
+        },
+        {
+          "s": "Im Komplex wirkt das Zentralatom als Lewis-Base.",
+          "a": false,
+          "why": "Das Zentralatom nimmt Elektronenpaare auf und ist die Lewis-Säure."
+        }
+      ]
+    }
+  ]
+}

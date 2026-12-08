@@ -93,7 +93,12 @@
 
   function buildOptions(topic, qt, item) {
     const correct = valueOf(topic, item, qt.answer);
-    const all = topic.items.map((i) => valueOf(topic, i, qt.answer));
+    // onlyWith: nur Einträge, die das Feld haben (z. B. Polarität nur für neutrale Moleküle)
+    // distinctBy: keine Ablenker von Einträgen mit gleichem Wert in diesem Feld
+    // (z. B. Winkel von NH₃ und PCl₃ sind beide „richtig“ für AX₃E)
+    const items = topic.items.filter((i) => (!qt.onlyWith || i[qt.onlyWith] != null) &&
+      (i === item || !qt.distinctBy || i[qt.distinctBy] !== item[qt.distinctBy]));
+    const all = items.map((i) => valueOf(topic, i, qt.answer));
     let values;
     if (qt.allOptions) {
       values = [...new Set(all)].sort();
@@ -102,7 +107,7 @@
     const wanted = (qt.optionCount || 4) - 1;
     let others = [];
     if (qt.preferSame) {
-      const same = topic.items.filter((i) => i[qt.preferSame] === item[qt.preferSame]).map((i) => valueOf(topic, i, qt.answer));
+      const same = items.filter((i) => i[qt.preferSame] === item[qt.preferSame]).map((i) => valueOf(topic, i, qt.answer));
       others = shuffle([...new Set(same.filter((v) => v !== correct))]);
     }
     const rest = shuffle([...new Set(all.filter((v) => v !== correct && !others.includes(v)))]);
@@ -163,7 +168,7 @@
     const pool = [];
     for (const qt of topic.questionTypes || []) {
       if (!typeIds.includes(qt.id)) continue;
-      for (const item of topic.items) pool.push(tagged(() => questionFromType(topic, qt, item), topic, `qt|${topic.id}|${qt.id}|${item.id}`, qt.id));
+      for (const item of topic.items) if (!qt.onlyWith || item[qt.onlyWith] != null) pool.push(tagged(() => questionFromType(topic, qt, item), topic, `qt|${topic.id}|${qt.id}|${item.id}`, qt.id));
     }
     for (const spec of topic.tasks || []) {
       if (typeIds.includes(spec.id) && window.Tasks) {
@@ -320,6 +325,11 @@
         ${areaId === "chemie" ? `<a class="tool-link" href="#/pse">🧱 Periodensystem</a>` : ""}
         ${topics.map((t) => `<a class="tool-link" href="#/formeln/${esc(t.id)}">📐 Spickzettel ${esc(t.short || t.title)}</a>`).join("")}
       </div>
+      ${areaId === "chemie" ? `
+        <div class="trainer-grid stagger">
+          <a class="trainer-card" href="#/gleichungen" style="--c:#c2255c"><span class="tool-icon" aria-hidden="true">⚖️</span><span><b>Gleichungen ausgleichen</b><small>Reaktions- und Redoxgleichungen Schritt für Schritt: Oxidationszahlen, Teilgleichungen, Elektronenausgleich</small></span></a>
+          <a class="trainer-card" href="#/nomenklatur" style="--c:#0c8599"><span class="tool-icon" aria-hidden="true">🏷️</span><span><b>Nomenklatur-Trainer</b><small>Name aus der Formel ableiten und umgekehrt: Salze, Säuren, Molekülverbindungen, Komplexe, Trivialnamen</small></span></a>
+        </div>` : ""}
       <div class="topic-grid stagger">${topics.map((t, i) => topicCard(t, loaded[i])).join("")}</div>
       <p class="muted small area-switch">Zur <a href="#/bereich/${other.id}">${other.icon} ${other.title}</a> wechseln</p>
     `;
@@ -1024,6 +1034,8 @@
     try {
       if (parts[0] === "klausur") await viewExamSetup();
       else if (parts[0] === "bereich") await viewArea(parts[1]);
+      else if (parts[0] === "gleichungen" && window.Equations) { setTopicColor({ color: "#c2255c" }); Equations.view(app, parts[1], parts[2] != null ? Number(parts[2]) : null); }
+      else if (parts[0] === "nomenklatur" && window.Nomen) { setTopicColor({ color: "#0c8599" }); await Nomen.view(app); }
       else if (X && parts[0] === "fehlerkiste") await X.review();
       else if (X && parts[0] === "karten") await X.cards(parts[1]);
       else if (X && parts[0] === "formeln") await X.formulas(parts[1]);

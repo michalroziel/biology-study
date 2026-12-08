@@ -233,7 +233,7 @@
       "class": "negativ geladen (sauer)",
       "essential": "nicht essentiell",
       "smiles": "N[C@@H](CC(=O)O)C(=O)O",
-      "note": "Carboxylgruppe in der Seitenkette (pKa ≈ 3,9), bei pH 7 deprotoniert.",
+      "note": "Carboxylgruppe in der Seitenkette (pKa ≈ 3,7), bei pH 7 deprotoniert.",
       "structure": {
         "atoms": [
           [
@@ -382,7 +382,7 @@
       "class": "negativ geladen (sauer)",
       "essential": "nicht essentiell",
       "smiles": "N[C@@H](CCC(=O)O)C(=O)O",
-      "note": "Carboxylgruppe in der Seitenkette (pKa ≈ 4,1); erregender Neurotransmitter.",
+      "note": "Carboxylgruppe in der Seitenkette (pKa ≈ 4,3); erregender Neurotransmitter.",
       "structure": {
         "atoms": [
           [

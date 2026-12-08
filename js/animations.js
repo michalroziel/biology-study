@@ -1172,7 +1172,7 @@
     { axe: "AX₄E", d: 5, lp: [0], name: "wippenförmig (Sägebock)", ep: "trigonal-bipyramidal", angle: "< 90° / < 120°", ex: "SF₄" },
     { axe: "AX₃E₂", d: 5, lp: [0, 1], name: "T-förmig", ep: "trigonal-bipyramidal", angle: "< 90°", ex: "ClF₃, BrF₃" },
     { axe: "AX₂E₃", d: 5, lp: [0, 1, 2], name: "linear", ep: "trigonal-bipyramidal", angle: "180°", ex: "XeF₂, I₃⁻" },
-    { axe: "AX₆", d: 6, lp: [], name: "oktaedrisch", ep: "oktaedrisch", angle: "90°", ex: "SF₆, [Fe(CN)₆]³⁻" },
+    { axe: "AX₆", d: 6, lp: [], name: "oktaedrisch", ep: "oktaedrisch", angle: "90°", ex: "SF₆, PF₆⁻" },
     { axe: "AX₅E", d: 6, lp: [0], name: "quadratisch-pyramidal", ep: "oktaedrisch", angle: "< 90°", ex: "BrF₅, IF₅" },
     { axe: "AX₄E₂", d: 6, lp: [0, 1], name: "quadratisch-planar", ep: "oktaedrisch", angle: "90°", ex: "XeF₄, ICl₄⁻" }
   ];

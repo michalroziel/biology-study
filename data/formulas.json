@@ -3,26 +3,66 @@
     {
       "title": "Grundbau und Ladung",
       "items": [
-        { "name": "Grundgerüst (Zwitterion)", "formula": "H₃N⁺–CαH(R)–COO⁻", "note": "Bei physiologischem pH liegen Amino- und Carboxygruppe geladen vor. Alle proteinogenen AS außer Glycin sind chiral (L-Form, Cys ist R-konfiguriert)." },
-        { "name": "Henderson-Hasselbalch", "formula": "pH = pKs + lg ( [A⁻] / [HA] )", "note": "Bei pH = pKs ist die Gruppe zur Hälfte deprotoniert." },
-        { "name": "pH < pKs bzw. pH > pKs", "formula": "pH < pKs → protoniert · pH > pKs → deprotoniert", "note": "–COOH (pKs ≈ 2) ist bei pH 7 deprotoniert, –NH₃⁺ (pKs ≈ 9–10) noch protoniert." }
+        {
+          "name": "Grundgerüst (Zwitterion)",
+          "formula": "H₃N⁺–CαH(R)–COO⁻",
+          "note": "Bei physiologischem pH liegen Amino- und Carboxygruppe geladen vor. Alle proteinogenen AS außer Glycin sind chiral (L-Form, Cys ist R-konfiguriert)."
+        },
+        {
+          "name": "Henderson-Hasselbalch",
+          "formula": "pH = pKs + lg ( [A⁻] / [HA] )",
+          "note": "Bei pH = pKs ist die Gruppe zur Hälfte deprotoniert."
+        },
+        {
+          "name": "pH < pKs bzw. pH > pKs",
+          "formula": "pH < pKs → protoniert · pH > pKs → deprotoniert",
+          "note": "–COOH (pKs ≈ 2) ist bei pH 7 deprotoniert, –NH₃⁺ (pKs ≈ 9–10) noch protoniert."
+        }
       ]
     },
     {
       "title": "Isoelektrischer Punkt (pI)",
       "items": [
-        { "name": "neutrale Seitenkette", "formula": "pI = ( pKs₁ + pKs₂ ) / 2", "note": "pKs₁ = α-Carboxy, pKs₂ = α-Amino. Beispiel Glycin: (2,34 + 9,60)/2 ≈ 5,97" },
-        { "name": "saure Seitenkette (Asp, Glu)", "formula": "pI = ( pKs₁ + pKs(R) ) / 2", "note": "Mittelwert der beiden sauren Gruppen, pI liegt bei ca. 3." },
-        { "name": "basische Seitenkette (Lys, Arg, His)", "formula": "pI = ( pKs(R) + pKs₂ ) / 2", "note": "Mittelwert der beiden basischen Gruppen; Arg hat den höchsten pI (≈ 10,8)." },
-        { "name": "Faustregel", "formula": "pH < pI → Nettoladung positiv · pH > pI → negativ", "note": "Am pI wandert die AS im elektrischen Feld nicht (Elektrophorese, Löslichkeitsminimum)." }
+        {
+          "name": "neutrale Seitenkette",
+          "formula": "pI = ( pKs₁ + pKs₂ ) / 2",
+          "note": "pKs₁ = α-Carboxy, pKs₂ = α-Amino. Beispiel Glycin: (2,34 + 9,60)/2 ≈ 5,97"
+        },
+        {
+          "name": "saure Seitenkette (Asp, Glu)",
+          "formula": "pI = ( pKs₁ + pKs(R) ) / 2",
+          "note": "Mittelwert der beiden sauren Gruppen, pI liegt bei ca. 3."
+        },
+        {
+          "name": "basische Seitenkette (Lys, Arg, His)",
+          "formula": "pI = ( pKs(R) + pKs₂ ) / 2",
+          "note": "Mittelwert der beiden basischen Gruppen; Arg hat den höchsten pI (≈ 10,8)."
+        },
+        {
+          "name": "Faustregel",
+          "formula": "pH < pI → Nettoladung positiv · pH > pI → negativ",
+          "note": "Am pI wandert die AS im elektrischen Feld nicht (Elektrophorese, Löslichkeitsminimum)."
+        }
       ]
     },
     {
       "title": "Peptide und Merkhilfen",
       "items": [
-        { "name": "Peptidbindung", "formula": "R–COOH + H₂N–R' → R–CO–NH–R' + H₂O", "note": "Kondensation; die C–N-Bindung ist durch Mesomerie planar und nicht frei drehbar." },
-        { "name": "Masse eines Proteins", "formula": "M ≈ Anzahl AS · 110 Da", "note": "110 Da ist die mittlere Masse eines Aminosäurerests." },
-        { "name": "Essentielle AS (Merksatz)", "formula": "„Phänomenale Isolde trübt mitunter Leutnant Valentins lüsterne Träume“", "note": "Phe, Ile, Trp, Met, Leu, Val, Lys, Thr. Für Säuglinge zusätzlich His (und Arg semi-essentiell)." }
+        {
+          "name": "Peptidbindung",
+          "formula": "R–COOH + H₂N–R' → R–CO–NH–R' + H₂O",
+          "note": "Kondensation; die C–N-Bindung ist durch Mesomerie planar und nicht frei drehbar."
+        },
+        {
+          "name": "Masse eines Proteins",
+          "formula": "M ≈ Anzahl AS · 110 Da",
+          "note": "110 Da ist die mittlere Masse eines Aminosäurerests."
+        },
+        {
+          "name": "Essentielle AS (Merksatz)",
+          "formula": "„Phänomenale Isolde trübt mitunter Leutnant Valentins lüsterne Träume“",
+          "note": "Phe, Ile, Trp, Met, Leu, Val, Lys, Thr. Der klassische Merksatz nennt nur diese acht: Histidin gilt heute auch für Erwachsene als essentiell, Arginin als semi-essentiell."
+        }
       ]
     }
   ],
@@ -30,24 +70,56 @@
     {
       "title": "Membranen",
       "items": [
-        { "name": "Doppelmembran", "formula": "Zellkern · Mitochondrien · Chloroplasten", "note": "Mitochondrien und Chloroplasten haben eigene DNA und 70S-Ribosomen (Endosymbiontentheorie)." },
-        { "name": "Einfache Membran", "formula": "ER · Golgi · Lysosomen · Peroxisomen · Vakuole · Vesikel", "note": "Zusammen bilden sie das Endomembransystem (außer Peroxisomen)." },
-        { "name": "Ohne Membran", "formula": "Ribosomen · Zentriolen · Cytoskelett · Nucleolus", "note": "" }
+        {
+          "name": "Doppelmembran",
+          "formula": "Zellkern · Mitochondrien · Chloroplasten",
+          "note": "Mitochondrien und Chloroplasten haben eigene DNA und 70S-Ribosomen (Endosymbiontentheorie)."
+        },
+        {
+          "name": "Einfache Membran",
+          "formula": "ER · Golgi · Lysosomen · Peroxisomen · Vakuole · Vesikel",
+          "note": "Zusammen bilden sie das Endomembransystem (außer Peroxisomen)."
+        },
+        {
+          "name": "Ohne Membran",
+          "formula": "Ribosomen · Zentriolen · Cytoskelett · Nucleolus",
+          "note": ""
+        }
       ]
     },
     {
       "title": "Tier- oder Pflanzenzelle",
       "items": [
-        { "name": "Nur Pflanzenzelle", "formula": "Zellwand (Cellulose) · Chloroplasten · große Zentralvakuole", "note": "" },
-        { "name": "Typisch Tierzelle", "formula": "Zentriolen · Lysosomen", "note": "Pflanzen nutzen für den Abbau v. a. die Vakuole." },
-        { "name": "Ribosomen", "formula": "Eukaryoten 80S (60S + 40S) · Prokaryoten 70S (50S + 30S)", "note": "S-Werte addieren sich nicht, weil sie von Form und Masse abhängen." }
+        {
+          "name": "Nur Pflanzenzelle",
+          "formula": "Zellwand (Cellulose) · Chloroplasten · große Zentralvakuole",
+          "note": ""
+        },
+        {
+          "name": "Typisch Tierzelle",
+          "formula": "Zentriolen · Lysosomen",
+          "note": "Pflanzen nutzen für den Abbau v. a. die Vakuole."
+        },
+        {
+          "name": "Ribosomen",
+          "formula": "Eukaryoten 80S (60S + 40S) · Prokaryoten 70S (50S + 30S)",
+          "note": "S-Werte addieren sich nicht, weil sie von Form und Masse abhängen."
+        }
       ]
     },
     {
       "title": "Wege in der Zelle",
       "items": [
-        { "name": "Sekretorischer Weg", "formula": "raues ER → Golgi (cis → trans) → Vesikel → Zellmembran", "note": "Signalsequenz bringt das Protein schon während der Translation ans raue ER." },
-        { "name": "Mitose", "formula": "Prophase → Prometaphase → Metaphase → Anaphase → Telophase → Cytokinese", "note": "In der Metaphase liegen die Chromosomen in der Äquatorialebene." }
+        {
+          "name": "Sekretorischer Weg",
+          "formula": "raues ER → Golgi (cis → trans) → Vesikel → Zellmembran",
+          "note": "Signalsequenz bringt das Protein schon während der Translation ans raue ER."
+        },
+        {
+          "name": "Mitose",
+          "formula": "Prophase → Prometaphase → Metaphase → Anaphase → Telophase → Cytokinese",
+          "note": "In der Metaphase liegen die Chromosomen in der Äquatorialebene."
+        }
       ]
     }
   ],
@@ -55,25 +127,61 @@
     {
       "title": "PCR",
       "items": [
-        { "name": "Kopienzahl", "formula": "N = N₀ · 2ⁿ", "note": "n = Zahl der Zyklen; theoretischer Wert bei 100 % Effizienz." },
-        { "name": "Zyklus", "formula": "Denaturierung ≈ 95 °C → Annealing ≈ 50–65 °C → Elongation 72 °C", "note": "Taq-Polymerase schafft etwa 1 kb pro Minute." },
-        { "name": "Wallace-Regel", "formula": "Tm = 2 °C · (A + T) + 4 °C · (G + C)", "note": "Für kurze Primer (bis ca. 20 nt). Annealing-Temperatur ≈ Tm − 5 °C." }
+        {
+          "name": "Kopienzahl",
+          "formula": "N = N₀ · 2ⁿ",
+          "note": "n = Zahl der Zyklen; theoretischer Wert bei 100 % Effizienz."
+        },
+        {
+          "name": "Zyklus",
+          "formula": "Denaturierung ≈ 95 °C → Annealing ≈ 50–65 °C → Elongation 72 °C",
+          "note": "Taq-Polymerase schafft etwa 1 kb pro Minute."
+        },
+        {
+          "name": "Wallace-Regel",
+          "formula": "Tm = 2 °C · (A + T) + 4 °C · (G + C)",
+          "note": "Für kurze Primer (bis ca. 20 nt). Annealing-Temperatur ≈ Tm − 5 °C."
+        }
       ]
     },
     {
       "title": "Gelelektrophorese",
       "items": [
-        { "name": "Agarosegel (DNA)", "formula": "Laufstrecke ~ − lg (Größe in bp)", "note": "DNA ist durch das Phosphat-Rückgrat negativ und wandert zur Anode (+). Kleine Fragmente laufen weiter." },
-        { "name": "SDS-PAGE (Proteine)", "formula": "Laufstrecke ~ − lg (Masse in kDa)", "note": "SDS denaturiert und gibt allen Proteinen eine negative Ladung proportional zur Masse; Mercaptoethanol/DTT spaltet Disulfidbrücken." },
-        { "name": "Gelkonzentration", "formula": "mehr % Agarose bzw. Acrylamid → kleinere Poren → bessere Trennung kleiner Moleküle", "note": "" }
+        {
+          "name": "Agarosegel (DNA)",
+          "formula": "Laufstrecke ~ − lg (Größe in bp)",
+          "note": "DNA ist durch das Phosphat-Rückgrat negativ und wandert zur Anode (+). Kleine Fragmente laufen weiter."
+        },
+        {
+          "name": "SDS-PAGE (Proteine)",
+          "formula": "Laufstrecke ~ − lg (Masse in kDa)",
+          "note": "SDS denaturiert und gibt allen Proteinen eine negative Ladung proportional zur Masse; Mercaptoethanol/DTT spaltet Disulfidbrücken."
+        },
+        {
+          "name": "Gelkonzentration",
+          "formula": "mehr % Agarose bzw. Acrylamid → kleinere Poren → bessere Trennung kleiner Moleküle",
+          "note": ""
+        }
       ]
     },
     {
       "title": "Zentrales Dogma",
       "items": [
-        { "name": "Basenpaarung", "formula": "A = T (2 H-Brücken) · G ≡ C (3 H-Brücken) · in RNA: U statt T", "note": "Mehr GC → höhere Schmelztemperatur." },
-        { "name": "Richtung", "formula": "Synthese immer 5' → 3'", "note": "Der Matrizenstrang wird 3' → 5' abgelesen; der komplementäre Strang ist antiparallel." },
-        { "name": "Translation", "formula": "Start AUG (Met) · Stopp UAA, UAG, UGA", "note": "Ein Codon = 3 Nukleotide; der Code ist degeneriert, aber eindeutig." }
+        {
+          "name": "Basenpaarung",
+          "formula": "A = T (2 H-Brücken) · G ≡ C (3 H-Brücken) · in RNA: U statt T",
+          "note": "Mehr GC → höhere Schmelztemperatur."
+        },
+        {
+          "name": "Richtung",
+          "formula": "Synthese immer 5' → 3'",
+          "note": "Der Matrizenstrang wird 3' → 5' abgelesen; der komplementäre Strang ist antiparallel."
+        },
+        {
+          "name": "Translation",
+          "formula": "Start AUG (Met) · Stopp UAA, UAG, UGA",
+          "note": "Ein Codon = 3 Nukleotide; der Code ist degeneriert, aber eindeutig."
+        }
       ]
     }
   ],
@@ -81,26 +189,66 @@
     {
       "title": "Lösungen ansetzen",
       "items": [
-        { "name": "Verdünnung", "formula": "c₁ · V₁ = c₂ · V₂", "note": "V₁ = c₂ · V₂ / c₁; Rest mit Lösungsmittel auf V₂ auffüllen." },
-        { "name": "Stoffmenge", "formula": "n = m / M", "note": "m in g, M in g/mol, n in mol." },
-        { "name": "Konzentration", "formula": "c = n / V", "note": "mol/l = M. 1 mM = 10⁻³ mol/l." },
-        { "name": "Einwaage", "formula": "m = c · V · M", "note": "Beispiel: 500 ml 0,1 M NaCl (58,44 g/mol) → 0,1 · 0,5 · 58,44 = 2,92 g" },
-        { "name": "mg/ml → mM", "formula": "c (mM) = β (mg/ml) / M (g/mol) · 1000", "note": "mg/ml ist dasselbe wie g/l." }
+        {
+          "name": "Verdünnung",
+          "formula": "c₁ · V₁ = c₂ · V₂",
+          "note": "V₁ = c₂ · V₂ / c₁; Rest mit Lösungsmittel auf V₂ auffüllen."
+        },
+        {
+          "name": "Stoffmenge",
+          "formula": "n = m / M",
+          "note": "m in g, M in g/mol, n in mol."
+        },
+        {
+          "name": "Konzentration",
+          "formula": "c = n / V",
+          "note": "mol/l = M. 1 mM = 10⁻³ mol/l."
+        },
+        {
+          "name": "Einwaage",
+          "formula": "m = c · V · M",
+          "note": "Beispiel: 500 ml 0,1 M NaCl (58,44 g/mol) → 0,1 · 0,5 · 58,44 = 2,92 g"
+        },
+        {
+          "name": "mg/ml → mM",
+          "formula": "c (mM) = β (mg/ml) / M (g/mol) · 1000",
+          "note": "mg/ml ist dasselbe wie g/l."
+        }
       ]
     },
     {
       "title": "Photometrie",
       "items": [
-        { "name": "Lambert-Beer", "formula": "A = ε · c · d", "note": "A = Absorbanz (ohne Einheit), ε = molarer Extinktionskoeffizient, d = Schichtdicke (meist 1 cm)." },
-        { "name": "DNA/RNA aus A₂₆₀", "formula": "β = A₂₆₀ · Faktor · Verdünnung", "note": "Faktor: 50 µg/ml (dsDNA), 40 µg/ml (RNA), 33 µg/ml (ssDNA). Reinheit: A₂₆₀/A₂₈₀ ≈ 1,8 (DNA) bzw. 2,0 (RNA)." }
+        {
+          "name": "Lambert-Beer",
+          "formula": "A = ε · c · d",
+          "note": "A = Absorbanz (ohne Einheit), ε = molarer Extinktionskoeffizient, d = Schichtdicke (meist 1 cm)."
+        },
+        {
+          "name": "DNA/RNA aus A₂₆₀",
+          "formula": "β = A₂₆₀ · Faktor · Verdünnung",
+          "note": "Faktor: 50 µg/ml (dsDNA), 40 µg/ml (RNA), 33 µg/ml (ssDNA). Reinheit: A₂₆₀/A₂₈₀ ≈ 1,8 (DNA) bzw. 2,0 (RNA)."
+        }
       ]
     },
     {
       "title": "Zählen und Puffern",
       "items": [
-        { "name": "Neubauer-Zählkammer", "formula": "Zellen/ml = Mittelwert pro Großquadrat · 10⁴ · Verdünnung", "note": "Ein Großquadrat fasst 0,1 µl = 10⁻⁴ ml." },
-        { "name": "Puffer-pH", "formula": "pH = pKs + lg ( c(A⁻) / c(HA) )", "note": "Beste Pufferwirkung bei pH = pKs ± 1." },
-        { "name": "Einheiten-Vorsätze", "formula": "m 10⁻³ · µ 10⁻⁶ · n 10⁻⁹ · p 10⁻¹²", "note": "Jede Stufe ist ein Faktor 1.000." }
+        {
+          "name": "Neubauer-Zählkammer",
+          "formula": "Zellen/ml = Mittelwert pro Großquadrat · 10⁴ · Verdünnung",
+          "note": "Ein Großquadrat fasst 0,1 µl = 10⁻⁴ ml."
+        },
+        {
+          "name": "Puffer-pH",
+          "formula": "pH = pKs + lg ( c(A⁻) / c(HA) )",
+          "note": "Beste Pufferwirkung bei pH = pKs ± 1."
+        },
+        {
+          "name": "Einheiten-Vorsätze",
+          "formula": "m 10⁻³ · µ 10⁻⁶ · n 10⁻⁹ · p 10⁻¹²",
+          "note": "Jede Stufe ist ein Faktor 1.000."
+        }
       ]
     }
   ],
@@ -108,48 +256,151 @@
     {
       "title": "MO-Theorie",
       "items": [
-        { "name": "Bindungsordnung", "formula": "BO = ( bindende e⁻ − antibindende e⁻ ) / 2", "note": "BO 0 → kein stabiles Molekül (He₂). Höhere BO = kürzere, stärkere Bindung." },
-        { "name": "Magnetismus", "formula": "ungepaarte e⁻ > 0 → paramagnetisch · alle gepaart → diamagnetisch", "note": "O₂ hat zwei ungepaarte Elektronen in π*-Orbitalen und ist paramagnetisch." },
-        { "name": "Reihenfolge (bis N₂)", "formula": "σ2s < σ*2s < π2p < σ2p < π*2p < σ*2p", "note": "Ab O₂ liegt σ2p unter π2p (s-p-Mischung fällt weg)." }
+        {
+          "name": "Bindungsordnung",
+          "formula": "BO = ( bindende e⁻ − antibindende e⁻ ) / 2",
+          "note": "BO 0 → kein stabiles Molekül (He₂). Höhere BO = kürzere, stärkere Bindung."
+        },
+        {
+          "name": "Magnetismus",
+          "formula": "ungepaarte e⁻ > 0 → paramagnetisch · alle gepaart → diamagnetisch",
+          "note": "O₂ hat zwei ungepaarte Elektronen in π*-Orbitalen und ist paramagnetisch."
+        },
+        {
+          "name": "Reihenfolge (bis N₂)",
+          "formula": "σ2s < σ*2s < π2p < σ2p < π*2p < σ*2p",
+          "note": "Ab O₂ liegt σ2p unter π2p (s-p-Mischung fällt weg)."
+        }
       ]
     },
     {
       "title": "Redox und Elektrochemie",
       "items": [
-        { "name": "Nernst-Gleichung (25 °C)", "formula": "E = E° + ( 0,059 V / z ) · lg ( c(Ox) / c(Red) )", "note": "z = Zahl der übertragenen Elektronen. Für Metalle: c(Red) = 1." },
-        { "name": "Zellspannung", "formula": "ΔE = E(Kathode) − E(Anode)", "note": "Kathode = Reduktion (Pluspol der galvanischen Zelle), Anode = Oxidation." },
-        { "name": "Freie Enthalpie", "formula": "ΔG = − z · F · ΔE", "note": "F = 96.485 C/mol. ΔE > 0 → ΔG < 0 → Reaktion läuft freiwillig." },
-        { "name": "Oxidationszahlen", "formula": "F −I · O −II (Peroxide −I) · H +I (Hydride −I) · Summe = Ladung", "note": "Elemente haben die Oxidationszahl 0." },
-        { "name": "Merksatz", "formula": "OIL RIG · Oxidation = Elektronenabgabe", "note": "Das Oxidationsmittel wird selbst reduziert." }
+        {
+          "name": "Nernst-Gleichung (25 °C)",
+          "formula": "E = E° + ( 0,059 V / z ) · lg ( c(Ox) / c(Red) )",
+          "note": "z = Zahl der übertragenen Elektronen. Für Metalle: c(Red) = 1."
+        },
+        {
+          "name": "Zellspannung",
+          "formula": "ΔE = E(Kathode) − E(Anode)",
+          "note": "Kathode = Reduktion (Pluspol der galvanischen Zelle), Anode = Oxidation."
+        },
+        {
+          "name": "Freie Enthalpie",
+          "formula": "ΔG = − z · F · ΔE",
+          "note": "F = 96.485 C/mol. ΔE > 0 → ΔG < 0 → Reaktion läuft freiwillig."
+        },
+        {
+          "name": "Oxidationszahlen",
+          "formula": "F −I · O −II (Peroxide −I) · H +I (Hydride −I) · Summe = Ladung",
+          "note": "Elemente haben die Oxidationszahl 0."
+        },
+        {
+          "name": "Merksatz",
+          "formula": "OIL RIG · Oxidation = Elektronenabgabe",
+          "note": "Das Oxidationsmittel wird selbst reduziert."
+        }
       ]
     },
     {
       "title": "Säuren und Basen",
       "items": [
-        { "name": "pH-Wert", "formula": "pH = − lg c(H₃O⁺) · pH + pOH = 14", "note": "Bei 25 °C; Kw = 10⁻¹⁴ mol²/l²." },
-        { "name": "Starke Säure", "formula": "pH = − lg c₀", "note": "Vollständige Protolyse (z. B. HCl). Starke Base: pOH = − lg c₀." },
-        { "name": "Schwache Säure", "formula": "pH = ½ · ( pKs − lg c₀ )", "note": "Schwache Base: pOH = ½ · (pKb − lg c₀)." },
-        { "name": "Korrespondierendes Paar", "formula": "pKs + pKb = 14", "note": "Je stärker die Säure, desto schwächer ihre konjugierte Base." },
-        { "name": "Definitionen", "formula": "Arrhenius: H⁺/OH⁻ in Wasser · Brønsted: H⁺-Donor/-Akzeptor · Lewis: e⁻-Paar-Akzeptor/-Donor", "note": "" },
-        { "name": "Titration (Äquivalenzpunkt)", "formula": "c₁ · V₁ · z₁ = c₂ · V₂ · z₂", "note": "z = Zahl der abgegebenen bzw. aufgenommenen H⁺ (H₂SO₄: z = 2)." }
+        {
+          "name": "pH-Wert",
+          "formula": "pH = − lg c(H₃O⁺) · pH + pOH = 14",
+          "note": "Bei 25 °C; Kw = 10⁻¹⁴ mol²/l²."
+        },
+        {
+          "name": "Starke Säure",
+          "formula": "pH = − lg c₀",
+          "note": "Vollständige Protolyse (z. B. HCl). Starke Base: pOH = − lg c₀."
+        },
+        {
+          "name": "Schwache Säure",
+          "formula": "pH = ½ · ( pKs − lg c₀ )",
+          "note": "Schwache Base: pOH = ½ · (pKb − lg c₀). Näherung gilt nur bei geringer Protolyse (< ca. 10 %, d. h. pKs + lg c₀ ≥ 2), sonst quadratische Gleichung lösen."
+        },
+        {
+          "name": "Korrespondierendes Paar",
+          "formula": "pKs + pKb = 14",
+          "note": "Je stärker die Säure, desto schwächer ihre konjugierte Base."
+        },
+        {
+          "name": "Definitionen",
+          "formula": "Arrhenius: H⁺/OH⁻ in Wasser · Brønsted: H⁺-Donor/-Akzeptor · Lewis: e⁻-Paar-Akzeptor/-Donor",
+          "note": ""
+        },
+        {
+          "name": "Titration (Äquivalenzpunkt)",
+          "formula": "c₁ · V₁ · z₁ = c₂ · V₂ · z₂",
+          "note": "z = Zahl der abgegebenen bzw. aufgenommenen H⁺ (H₂SO₄: z = 2)."
+        }
       ]
     },
     {
       "title": "VSEPR",
       "items": [
-        { "name": "2 Elektronenpaare", "formula": "AX₂ linear 180°", "note": "" },
-        { "name": "3 Elektronenpaare", "formula": "AX₃ trigonal-planar 120° · AX₂E gewinkelt < 120°", "note": "" },
-        { "name": "4 Elektronenpaare", "formula": "AX₄ tetraedrisch 109,5° · AX₃E trigonal-pyramidal ≈ 107° · AX₂E₂ gewinkelt ≈ 104,5°", "note": "CH₄, NH₃, H₂O: freie Paare brauchen mehr Platz und stauchen die Winkel." },
-        { "name": "5 Elektronenpaare", "formula": "AX₅ trigonal-bipyramidal · AX₄E Wippe · AX₃E₂ T-förmig · AX₂E₃ linear", "note": "Freie Paare gehen in die äquatoriale Ebene." },
-        { "name": "6 Elektronenpaare", "formula": "AX₆ oktaedrisch 90° · AX₅E quadratisch-pyramidal · AX₄E₂ quadratisch-planar", "note": "SF₆, BrF₅, XeF₄." }
+        {
+          "name": "2 Elektronenpaare",
+          "formula": "AX₂ linear 180°",
+          "note": ""
+        },
+        {
+          "name": "3 Elektronenpaare",
+          "formula": "AX₃ trigonal-planar 120° · AX₂E gewinkelt < 120°",
+          "note": ""
+        },
+        {
+          "name": "4 Elektronenpaare",
+          "formula": "AX₄ tetraedrisch 109,5° · AX₃E trigonal-pyramidal ≈ 107° · AX₂E₂ gewinkelt ≈ 104,5°",
+          "note": "CH₄, NH₃, H₂O: freie Paare brauchen mehr Platz und stauchen die Winkel."
+        },
+        {
+          "name": "5 Elektronenpaare",
+          "formula": "AX₅ trigonal-bipyramidal · AX₄E Wippe · AX₃E₂ T-förmig · AX₂E₃ linear",
+          "note": "Freie Paare gehen in die äquatoriale Ebene."
+        },
+        {
+          "name": "6 Elektronenpaare",
+          "formula": "AX₆ oktaedrisch 90° · AX₅E quadratisch-pyramidal · AX₄E₂ quadratisch-planar",
+          "note": "SF₆, BrF₅, XeF₄."
+        },
+        {
+          "name": "Polarität",
+          "formula": "polar, wenn sich die Bindungsdipole nicht aufheben",
+          "note": "Freie Paare am Zentralatom oder verschiedene Liganden machen meist polar (H₂O, NH₃, SF₄, HCN). Ausnahmen mit freien Paaren, aber symmetrisch: XeF₂, XeF₄, I₃⁻ (Ion)."
+        },
+        {
+          "name": "Hybridisierung",
+          "formula": "2 Paare sp · 3 Paare sp² · 4 Paare sp³",
+          "note": "Zählen: σ-Bindungen + freie Paare am Zentralatom. Für 5 und 6 Paare findet man in älteren Büchern sp³d und sp³d²; heute erklärt man diese Moleküle ohne d-Orbitale. Was deine Vorlesung verlangt, bitte prüfen."
+        },
+        {
+          "name": "Formalladung",
+          "formula": "FL = Valenzelektronen − nichtbindende e⁻ − Zahl der Bindungen",
+          "note": "Summe aller Formalladungen = Ladung des Teilchens. Beispiel |C≡O|: C −1, O +1."
+        }
       ]
     },
     {
       "title": "Chemisches Rechnen",
       "items": [
-        { "name": "Stoffmenge", "formula": "n = m / M = V / Vm", "note": "Vm = 22,4 l/mol bei Normbedingungen (0 °C, 1013 hPa)." },
-        { "name": "Ideales Gas", "formula": "p · V = n · R · T", "note": "R = 8,314 J/(mol·K); T in Kelvin." },
-        { "name": "Massenanteil", "formula": "w = m(Stoff) / m(Lösung)", "note": "Konz. Säure: c = w · ρ / M (ρ in g/l)." }
+        {
+          "name": "Stoffmenge",
+          "formula": "n = m / M = V / Vm",
+          "note": "Vm = 22,4 l/mol bei Normbedingungen (0 °C, 1013 hPa)."
+        },
+        {
+          "name": "Ideales Gas",
+          "formula": "p · V = n · R · T",
+          "note": "R = 8,314 J/(mol·K); T in Kelvin."
+        },
+        {
+          "name": "Massenanteil",
+          "formula": "w = m(Stoff) / m(Lösung)",
+          "note": "Konz. Säure: c = w · ρ / M (ρ in g/l)."
+        }
       ]
     }
   ],
@@ -157,23 +408,138 @@
     {
       "title": "Technische Verfahren",
       "items": [
-        { "name": "Haber-Bosch", "formula": "N₂ + 3 H₂ ⇌ 2 NH₃  ΔH < 0", "note": "Ca. 450 °C, ca. 200 bar, Eisenkatalysator. Hoher Druck verschiebt das Gleichgewicht nach rechts (weniger Gasteilchen), die Temperatur ist ein Kompromiss aus Ausbeute und Geschwindigkeit." },
-        { "name": "Ostwald-Verfahren", "formula": "4 NH₃ + 5 O₂ → 4 NO + 6 H₂O", "note": "Pt/Rh-Netz; weiter über NO₂ zu Salpetersäure." },
-        { "name": "Kontaktverfahren", "formula": "2 SO₂ + O₂ ⇌ 2 SO₃", "note": "V₂O₅-Katalysator; SO₃ wird in konz. H₂SO₄ zu Oleum gelöst." },
-        { "name": "Thermit", "formula": "Fe₂O₃ + 2 Al → Al₂O₃ + 2 Fe", "note": "Stark exotherm, flüssiges Eisen (über 2000 °C) zum Schweißen von Schienen." },
-        { "name": "Linde-Verfahren", "formula": "Komprimieren → Kühlen → Entspannen (Joule-Thomson) im Gegenstrom", "note": "Luftverflüssigung; fraktionierte Destillation: N₂ siedet bei −196 °C, O₂ bei −183 °C." }
+        {
+          "name": "Haber-Bosch",
+          "formula": "N₂ + 3 H₂ ⇌ 2 NH₃  ΔH < 0",
+          "note": "Ca. 450 °C, ca. 200 bar, Eisenkatalysator. Hoher Druck verschiebt das Gleichgewicht nach rechts (weniger Gasteilchen), die Temperatur ist ein Kompromiss aus Ausbeute und Geschwindigkeit."
+        },
+        {
+          "name": "Ostwald-Verfahren",
+          "formula": "4 NH₃ + 5 O₂ → 4 NO + 6 H₂O",
+          "note": "Pt/Rh-Netz; weiter über NO₂ zu Salpetersäure."
+        },
+        {
+          "name": "Kontaktverfahren",
+          "formula": "2 SO₂ + O₂ ⇌ 2 SO₃",
+          "note": "V₂O₅-Katalysator; SO₃ wird in konz. H₂SO₄ zu Oleum gelöst."
+        },
+        {
+          "name": "Thermit",
+          "formula": "Fe₂O₃ + 2 Al → Al₂O₃ + 2 Fe",
+          "note": "Stark exotherm, flüssiges Eisen (über 2000 °C) zum Schweißen von Schienen."
+        },
+        {
+          "name": "Linde-Verfahren",
+          "formula": "Komprimieren → Kühlen → Entspannen (Joule-Thomson) im Gegenstrom",
+          "note": "Luftverflüssigung; fraktionierte Destillation: N₂ siedet bei −196 °C, O₂ bei −183 °C."
+        }
       ]
     },
     {
       "title": "Kohlenstoff",
       "items": [
-        { "name": "Diamant", "formula": "sp³, Tetraeder-Netz", "note": "Sehr hart, Isolator, durchsichtig." },
-        { "name": "Graphit", "formula": "sp², Schichten aus Sechsringen", "note": "Delokalisierte π-Elektronen → leitet Strom; Schichten gleiten gegeneinander (Schmiermittel)." }
+        {
+          "name": "Diamant",
+          "formula": "sp³, Tetraeder-Netz",
+          "note": "Sehr hart, Isolator, durchsichtig."
+        },
+        {
+          "name": "Graphit",
+          "formula": "sp², Schichten aus Sechsringen",
+          "note": "Delokalisierte π-Elektronen → leitet Strom; Schichten gleiten gegeneinander (Schmiermittel)."
+        }
       ]
     },
     {
       "title": "Trivialnamen",
-      "itemTable": ["name", "formula"]
+      "itemTable": [
+        "name",
+        "formula"
+      ]
+    }
+  ],
+  "qualitative-analysis": [
+    {
+      "title": "Löslichkeitsprodukt",
+      "items": [
+        {
+          "name": "Typ AB (AgCl, BaSO₄)",
+          "formula": "K_L = c(A) · c(B) = L² → L = √K_L",
+          "note": ""
+        },
+        {
+          "name": "Typ AB₂ / A₂B (CaF₂, Ag₂CrO₄)",
+          "formula": "K_L = L · (2L)² = 4L³ → L = ∛(K_L / 4)",
+          "note": "K_L-Werte verschiedener Typen nicht direkt vergleichen, sondern L ausrechnen."
+        },
+        {
+          "name": "Fällung",
+          "formula": "Q > K_L → Niederschlag · Q < K_L → ungesättigt",
+          "note": "Beim Mischen gleicher Volumina halbieren sich die Konzentrationen."
+        },
+        {
+          "name": "Gleichioniger Zusatz",
+          "formula": "L = K_L / c(gleiches Ion)",
+          "note": "Senkt die Löslichkeit, darum fällt man mit leichtem Überschuss."
+        }
+      ]
+    },
+    {
+      "title": "Kationentrennungsgang",
+      "items": [
+        {
+          "name": "Reihenfolge",
+          "formula": "HCl → H₂S (sauer) → (NH₄)₂S (ammoniakalisch) → (NH₄)₂CO₃ → lösliche Gruppe",
+          "note": "Ag⁺, Hg₂²⁺, Pb²⁺ · Cu²⁺, Bi³⁺, Hg²⁺, Cd²⁺ … · Fe, Ni, Co, Mn, Zn, Al, Cr · Ca, Sr, Ba · Mg, Na, K, NH₄⁺"
+        },
+        {
+          "name": "Flammenfärbung",
+          "formula": "Na gelb · K fahlviolett · Ca ziegelrot · Sr, Li karminrot · Ba fahlgrün · Cu grün",
+          "note": "Kalium durch Cobaltglas betrachten."
+        }
+      ]
+    },
+    {
+      "title": "Nachweise",
+      "itemTable": [
+        "name",
+        "reagent",
+        "observation"
+      ]
+    }
+  ],
+  "complexes": [
+    {
+      "title": "Benennung",
+      "items": [
+        {
+          "name": "Reihenfolge",
+          "formula": "Kation vor Anion · im Komplex: Liganden (alphabetisch) → Zentralatom → (Oxidationszahl)",
+          "note": "Zahlpräfixe (di, tri, tetra, bis, tris) zählen beim Alphabet nicht."
+        },
+        {
+          "name": "Anionischer Komplex",
+          "formula": "Zentralatom + -at: Ferrat, Cuprat, Argentat, Aurat, Plumbat, Zinkat, Aluminat",
+          "note": "Kationische und neutrale Komplexe behalten den deutschen Elementnamen."
+        },
+        {
+          "name": "Liganden",
+          "formula": "H₂O aqua · NH₃ ammin · CO carbonyl · Cl⁻ chlorido · CN⁻ cyanido · OH⁻ hydroxido",
+          "note": "IUPAC 2005. Ältere Schreibweise: chloro, cyano, hydroxo."
+        },
+        {
+          "name": "Koordinationszahl",
+          "formula": "KZ 2 linear · KZ 4 tetraedrisch oder quadratisch-planar · KZ 6 oktaedrisch",
+          "note": "Quadratisch-planar v. a. bei d⁸ (Pt²⁺, Pd²⁺, Au³⁺)."
+        }
+      ]
+    },
+    {
+      "title": "Beispiele",
+      "itemTable": [
+        "formula",
+        "name"
+      ]
     }
   ]
 }

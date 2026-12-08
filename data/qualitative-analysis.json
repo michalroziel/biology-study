@@ -1,0 +1,549 @@
+{
+  "id": "qualitative-analysis",
+  "title": "Qualitative Analyse",
+  "description": "Nachweisreaktionen für Kationen und Anionen, Kationentrennungsgang und Löslichkeitsprodukt.",
+  "fields": {
+    "name": "Ion",
+    "kind": "Art",
+    "group": "Gruppe im Trennungsgang",
+    "reagent": "Nachweisreagenz",
+    "observation": "Beobachtung",
+    "note": "Hinweis"
+  },
+  "explain": "{name}: {reagent} → {observation}. {note}",
+  "questionTypes": [
+    {
+      "id": "qa-obs",
+      "label": "Ion → Beobachtung",
+      "prompt": "Was beobachtest du beim Nachweis von {name} mit: {reagent}?",
+      "answer": "observation",
+      "preferSame": "kind"
+    },
+    {
+      "id": "qa-ion",
+      "label": "Beobachtung → Ion",
+      "prompt": "Welches Ion wird nachgewiesen? Reagenz: {reagent}. Beobachtung: {observation}",
+      "answer": "name",
+      "preferSame": "kind"
+    },
+    {
+      "id": "qa-group",
+      "label": "Gruppe im Trennungsgang",
+      "prompt": "In welcher Gruppe des Kationentrennungsgangs findet man {name}?",
+      "answer": "group",
+      "allOptions": true,
+      "onlyWith": "group"
+    }
+  ],
+  "items": [
+    {
+      "id": "ag",
+      "name": "Ag⁺",
+      "kind": "Kation",
+      "group": "HCl-Gruppe",
+      "reagent": "verdünnte HCl (Cl⁻)",
+      "observation": "weißer Niederschlag (AgCl), löslich in verdünnter NH₃-Lösung",
+      "note": "AgCl + 2 NH₃ → [Ag(NH₃)₂]⁺ + Cl⁻. Mit HNO₃ fällt AgCl wieder aus."
+    },
+    {
+      "id": "pb",
+      "name": "Pb²⁺",
+      "kind": "Kation",
+      "group": "HCl-Gruppe",
+      "reagent": "Kaliumiodid (I⁻)",
+      "observation": "gelber Niederschlag (PbI₂), in heißem Wasser löslich, beim Abkühlen „Goldflitter“",
+      "note": "PbCl₂ ist in heißem Wasser löslich, deshalb fällt Pb²⁺ in der HCl-Gruppe nicht vollständig aus und erscheint auch in der H₂S-Gruppe."
+    },
+    {
+      "id": "hg1",
+      "name": "Hg₂²⁺",
+      "kind": "Kation",
+      "group": "HCl-Gruppe",
+      "reagent": "Ammoniak auf den HCl-Niederschlag",
+      "observation": "Hg₂Cl₂ (Kalomel) wird schwarz",
+      "note": "Disproportionierung: Hg₂Cl₂ + 2 NH₃ → Hg (schwarz) + HgNH₂Cl (weiß) + NH₄⁺ + Cl⁻."
+    },
+    {
+      "id": "cu",
+      "name": "Cu²⁺",
+      "kind": "Kation",
+      "group": "H₂S-Gruppe",
+      "reagent": "Ammoniak im Überschuss",
+      "observation": "tiefblaue Lösung ([Cu(NH₃)₄]²⁺)",
+      "note": "Zuerst fällt hellblaues Cu(OH)₂, das sich im Überschuss als Tetraamminkupfer(II)-Komplex löst."
+    },
+    {
+      "id": "fe3",
+      "name": "Fe³⁺",
+      "kind": "Kation",
+      "group": "(NH₄)₂S-Gruppe",
+      "reagent": "Thiocyanat (SCN⁻)",
+      "observation": "blutrote Färbung (Eisen(III)-thiocyanat-Komplex)",
+      "note": "Mit gelbem Blutlaugensalz K₄[Fe(CN)₆] entsteht Berliner Blau."
+    },
+    {
+      "id": "fe2",
+      "name": "Fe²⁺",
+      "kind": "Kation",
+      "group": "(NH₄)₂S-Gruppe",
+      "reagent": "rotes Blutlaugensalz K₃[Fe(CN)₆]",
+      "observation": "tiefblauer Niederschlag (Turnbulls Blau)",
+      "note": "Turnbulls Blau und Berliner Blau sind dieselbe Verbindung."
+    },
+    {
+      "id": "ni",
+      "name": "Ni²⁺",
+      "kind": "Kation",
+      "group": "(NH₄)₂S-Gruppe",
+      "reagent": "Diacetyldioxim (Dimethylglyoxim) in ammoniakalischer Lösung",
+      "observation": "himbeerroter Niederschlag",
+      "note": "Chelatkomplex Bis(diacetyldioximato)nickel(II), quadratisch-planar (Tschugaeff-Reaktion)."
+    },
+    {
+      "id": "co",
+      "name": "Co²⁺",
+      "kind": "Kation",
+      "group": "(NH₄)₂S-Gruppe",
+      "reagent": "Thiocyanat (SCN⁻), mit Amylalkohol ausschütteln",
+      "observation": "blaue organische Phase ([Co(SCN)₄]²⁻)",
+      "note": "Vogel-Reaktion."
+    },
+    {
+      "id": "zn",
+      "name": "Zn²⁺",
+      "kind": "Kation",
+      "group": "(NH₄)₂S-Gruppe",
+      "reagent": "Ammoniumsulfid / H₂S in schwach saurer bis neutraler Lösung",
+      "observation": "weißer Niederschlag (ZnS)",
+      "note": "ZnS ist das einzige weiße Sulfid der Gruppe. Glühen mit Co(NO₃)₂ gibt Rinmans Grün."
+    },
+    {
+      "id": "al",
+      "name": "Al³⁺",
+      "kind": "Kation",
+      "group": "(NH₄)₂S-Gruppe",
+      "reagent": "Natronlauge, dann Überschuss",
+      "observation": "weißer Niederschlag (Al(OH)₃), im Überschuss löslich",
+      "note": "Amphoter: Al(OH)₃ + OH⁻ → [Al(OH)₄]⁻. Nachweis mit Morin: grüne Fluoreszenz unter UV-Licht."
+    },
+    {
+      "id": "mn",
+      "name": "Mn²⁺",
+      "kind": "Kation",
+      "group": "(NH₄)₂S-Gruppe",
+      "reagent": "Oxidation mit PbO₂ in HNO₃",
+      "observation": "violette Lösung (MnO₄⁻)",
+      "note": "Mangan wird von +2 nach +7 oxidiert. Die Oxidationsschmelze (Soda/Salpeter) gibt grünes Manganat MnO₄²⁻."
+    },
+    {
+      "id": "ca",
+      "name": "Ca²⁺",
+      "kind": "Kation",
+      "group": "(NH₄)₂CO₃-Gruppe",
+      "reagent": "Ammoniumoxalat",
+      "observation": "weißer Niederschlag (Calciumoxalat); Flammenfärbung ziegelrot",
+      "note": "Calciumoxalat ist auch Bestandteil vieler Nierensteine."
+    },
+    {
+      "id": "ba",
+      "name": "Ba²⁺",
+      "kind": "Kation",
+      "group": "(NH₄)₂CO₃-Gruppe",
+      "reagent": "Sulfat (verdünnte H₂SO₄)",
+      "observation": "weißer, säureunlöslicher Niederschlag (BaSO₄); Flammenfärbung fahlgrün",
+      "note": "BaSO₄ ist so schwer löslich, dass es als Röntgenkontrastmittel dient."
+    },
+    {
+      "id": "sr",
+      "name": "Sr²⁺",
+      "kind": "Kation",
+      "group": "(NH₄)₂CO₃-Gruppe",
+      "reagent": "Flammenfärbung",
+      "observation": "karminrote Flamme",
+      "note": "Lithium färbt die Flamme ebenfalls rot; Unterscheidung mit dem Spektroskop."
+    },
+    {
+      "id": "na",
+      "name": "Na⁺",
+      "kind": "Kation",
+      "group": "lösliche Gruppe",
+      "reagent": "Flammenfärbung",
+      "observation": "intensiv gelbe Flamme (589 nm)",
+      "note": "Sehr empfindlich, überdeckt andere Flammenfarben."
+    },
+    {
+      "id": "k",
+      "name": "K⁺",
+      "kind": "Kation",
+      "group": "lösliche Gruppe",
+      "reagent": "Flammenfärbung durch Cobaltglas",
+      "observation": "fahlviolette Flamme",
+      "note": "Das Cobaltglas filtert das Gelb von Natrium heraus. Fällung z. B. mit Natriumtetraphenylborat (weiß)."
+    },
+    {
+      "id": "nh4",
+      "name": "NH₄⁺",
+      "kind": "Kation",
+      "group": "lösliche Gruppe",
+      "reagent": "Natronlauge, erwärmen",
+      "observation": "Ammoniakgeruch; feuchtes Indikatorpapier wird blau",
+      "note": "NH₄⁺ + OH⁻ → NH₃↑ + H₂O. Wird aus der Ursubstanz nachgewiesen, weil im Trennungsgang Ammoniumsalze zugesetzt werden."
+    },
+    {
+      "id": "mg",
+      "name": "Mg²⁺",
+      "kind": "Kation",
+      "group": "lösliche Gruppe",
+      "reagent": "Na₂HPO₄ in NH₃/NH₄Cl-Puffer",
+      "observation": "weißer, kristalliner Niederschlag (MgNH₄PO₄ · 6 H₂O)",
+      "note": "Der NH₄Cl-Puffer verhindert, dass Mg(OH)₂ schon in früheren Gruppen ausfällt."
+    },
+    {
+      "id": "cl",
+      "name": "Cl⁻",
+      "kind": "Anion",
+      "reagent": "AgNO₃ in salpetersaurer Lösung",
+      "observation": "weißer Niederschlag (AgCl), löslich in verdünnter NH₃-Lösung",
+      "note": "Löslichkeit der Silberhalogenide in NH₃ nimmt von AgCl über AgBr zu AgI ab."
+    },
+    {
+      "id": "br",
+      "name": "Br⁻",
+      "kind": "Anion",
+      "reagent": "Chlorwasser, mit organischem Lösungsmittel ausschütteln",
+      "observation": "braune organische Phase (Br₂)",
+      "note": "Mit AgNO₃: hellgelbes AgBr, nur in konzentrierter NH₃-Lösung löslich."
+    },
+    {
+      "id": "i",
+      "name": "I⁻",
+      "kind": "Anion",
+      "reagent": "Chlorwasser, mit organischem Lösungsmittel ausschütteln",
+      "observation": "violette organische Phase (I₂)",
+      "note": "Mit AgNO₃: gelbes AgI, auch in konzentrierter NH₃-Lösung unlöslich. I₂ färbt Stärke blau."
+    },
+    {
+      "id": "so4",
+      "name": "SO₄²⁻",
+      "kind": "Anion",
+      "reagent": "BaCl₂ in salzsaurer Lösung",
+      "observation": "weißer Niederschlag (BaSO₄)",
+      "note": "Das Ansäuern verhindert, dass BaCO₃ oder BaSO₃ mitfallen."
+    },
+    {
+      "id": "co3",
+      "name": "CO₃²⁻",
+      "kind": "Anion",
+      "reagent": "verdünnte Säure, Gas in Barytwasser oder Kalkwasser einleiten",
+      "observation": "Gasentwicklung (CO₂), Barytwasser trübt sich (BaCO₃)",
+      "note": "CO₃²⁻ + 2 H⁺ → CO₂↑ + H₂O."
+    },
+    {
+      "id": "no3",
+      "name": "NO₃⁻",
+      "kind": "Anion",
+      "reagent": "FeSO₄-Lösung, mit konz. H₂SO₄ unterschichten (Ringprobe)",
+      "observation": "brauner Ring an der Grenzfläche",
+      "note": "Fe²⁺ reduziert Nitrat zu NO, das mit Fe²⁺ den braunen Komplex [Fe(H₂O)₅NO]²⁺ bildet. Nitrit stört und muss vorher entfernt werden."
+    },
+    {
+      "id": "po4",
+      "name": "PO₄³⁻",
+      "kind": "Anion",
+      "reagent": "Ammoniummolybdat in salpetersaurer Lösung, erwärmen",
+      "observation": "gelber Niederschlag (Ammoniummolybdophosphat)",
+      "note": "Arsenat gibt die gleiche Reaktion."
+    },
+    {
+      "id": "s2",
+      "name": "S²⁻",
+      "kind": "Anion",
+      "reagent": "verdünnte Säure; Bleiacetatpapier",
+      "observation": "Geruch nach faulen Eiern (H₂S), Bleiacetatpapier wird schwarz (PbS)",
+      "note": "H₂S ist sehr giftig."
+    },
+    {
+      "id": "ac",
+      "name": "CH₃COO⁻",
+      "kind": "Anion",
+      "reagent": "mit KHSO₄ verreiben",
+      "observation": "Geruch nach Essig",
+      "note": "Alternativ: mit Ethanol und konz. H₂SO₄ zu Ethylacetat (fruchtiger Geruch) verestern."
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Warum fällt Mg²⁺ im Trennungsgang nicht schon als Hydroxid in der (NH₄)₂S-Gruppe aus?",
+      "options": [
+        "Der NH₃/NH₄Cl-Puffer hält die OH⁻-Konzentration so niedrig, dass das Löslichkeitsprodukt von Mg(OH)₂ nicht erreicht wird",
+        "Mg²⁺ bildet einen stabilen Amminkomplex",
+        "Mg(OH)₂ ist gut wasserlöslich",
+        "Mg²⁺ wird zu Mg reduziert"
+      ],
+      "answer": "Der NH₃/NH₄Cl-Puffer hält die OH⁻-Konzentration so niedrig, dass das Löslichkeitsprodukt von Mg(OH)₂ nicht erreicht wird",
+      "explanation": "Gleichioniger Zusatz von NH₄⁺ drängt die Protolyse von NH₃ zurück (pH ≈ 9). Mg²⁺ landet so in der löslichen Gruppe."
+    },
+    {
+      "prompt": "Warum wird in der H₂S-Gruppe in salzsaurer Lösung gefällt?",
+      "options": [
+        "In saurer Lösung ist c(S²⁻) sehr klein, deshalb fallen nur die schwerstlöslichen Sulfide aus",
+        "Damit H₂S besser riecht",
+        "Weil Sulfide in Säure unlöslicher werden",
+        "Damit Chlorid mitfällt"
+      ],
+      "answer": "In saurer Lösung ist c(S²⁻) sehr klein, deshalb fallen nur die schwerstlöslichen Sulfide aus",
+      "explanation": "H₂S ⇌ 2 H⁺ + S²⁻: Viel H⁺ drückt c(S²⁻). Nur Sulfide mit sehr kleinem K_L (CuS, HgS, Bi₂S₃ …) fallen. ZnS, MnS, FeS, NiS, CoS fallen erst in ammoniakalischer Lösung."
+    },
+    {
+      "prompt": "Welche Flammenfärbung zeigt Natrium?",
+      "options": [
+        "intensiv gelb",
+        "ziegelrot",
+        "fahlviolett",
+        "grün"
+      ],
+      "answer": "intensiv gelb",
+      "explanation": "Na: gelb (589 nm), K: fahlviolett (durch Cobaltglas), Ca: ziegelrot, Sr: karminrot, Ba: fahlgrün, Cu: grün/blaugrün, Li: karminrot."
+    },
+    {
+      "prompt": "Warum betrachtet man die Kalium-Flamme durch Cobaltglas?",
+      "options": [
+        "Es filtert das gelbe Natriumlicht heraus, das die fahlviolette Kaliumflamme überdeckt",
+        "Es verstärkt das Kaliumlicht",
+        "Es schützt die Augen vor UV-Strahlung",
+        "Es macht Calcium sichtbar"
+      ],
+      "answer": "Es filtert das gelbe Natriumlicht heraus, das die fahlviolette Kaliumflamme überdeckt",
+      "explanation": "Natrium ist fast immer als Verunreinigung vorhanden."
+    },
+    {
+      "prompt": "Was beschreibt das Löslichkeitsprodukt K_L von AgCl?",
+      "options": [
+        "K_L = c(Ag⁺) · c(Cl⁻) in der gesättigten Lösung",
+        "K_L = c(AgCl) / (c(Ag⁺) · c(Cl⁻))",
+        "die Masse AgCl, die sich in 1 l löst",
+        "c(Ag⁺) + c(Cl⁻)"
+      ],
+      "answer": "K_L = c(Ag⁺) · c(Cl⁻) in der gesättigten Lösung",
+      "explanation": "Der Feststoff hat die Aktivität 1 und taucht nicht auf. Ist das Ionenprodukt Q größer als K_L, fällt Niederschlag aus."
+    },
+    {
+      "prompt": "Welches Salz ist in reinem Wasser am schwersten löslich (mol/l)? K_L: AgCl 1,8 · 10⁻¹⁰, AgBr 5,0 · 10⁻¹³, AgI 8,5 · 10⁻¹⁷",
+      "options": [
+        "AgI",
+        "AgBr",
+        "AgCl",
+        "alle gleich"
+      ],
+      "answer": "AgI",
+      "explanation": "Bei Salzen gleichen Typs (AB) kann man die K_L direkt vergleichen: kleinstes K_L = kleinste Löslichkeit. Bei verschiedenen Typen (AB, AB₂) muss man L ausrechnen."
+    },
+    {
+      "prompt": "Was passiert, wenn man zu einer gesättigten AgCl-Lösung NaCl gibt?",
+      "options": [
+        "Es fällt weiteres AgCl aus (gleichioniger Zusatz)",
+        "Es löst sich mehr AgCl",
+        "Nichts, Na⁺ und Cl⁻ stören nicht",
+        "Es entsteht AgNa"
+      ],
+      "answer": "Es fällt weiteres AgCl aus (gleichioniger Zusatz)",
+      "explanation": "c(Cl⁻) steigt, Q wird größer als K_L, das Gleichgewicht verschiebt sich zum Feststoff. Sehr hohe Cl⁻-Konzentrationen lösen AgCl allerdings wieder als [AgCl₂]⁻."
+    },
+    {
+      "prompt": "Welcher Nachweis gehört zu Nitrat?",
+      "options": [
+        "Ringprobe mit FeSO₄ und konz. H₂SO₄: brauner Ring",
+        "BaCl₂: weißer Niederschlag",
+        "Kalkwasser trübt sich",
+        "Stärke färbt sich blau"
+      ],
+      "answer": "Ringprobe mit FeSO₄ und konz. H₂SO₄: brauner Ring",
+      "explanation": "Der braune Ring ist der Nitrosyl-Komplex [Fe(H₂O)₅NO]²⁺."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t-qa-match",
+      "label": "Nachweise zuordnen",
+      "type": "match",
+      "count": 5,
+      "prompt": "Ordne jedem Ion die passende Beobachtung zu.",
+      "fromItems": {
+        "left": "name",
+        "right": "observation",
+        "n": 4,
+        "groupBy": "kind"
+      }
+    },
+    {
+      "id": "t-qa-groups",
+      "label": "Kationen in Gruppen einsortieren",
+      "type": "match",
+      "count": 4,
+      "prompt": "In welcher Gruppe des Kationentrennungsgangs findet man das Ion?",
+      "fromItems": {
+        "left": "name",
+        "right": "group",
+        "n": 6,
+        "allChoices": true
+      }
+    },
+    {
+      "id": "t-qa-order",
+      "label": "Trennungsgang ordnen",
+      "type": "order",
+      "sets": [
+        {
+          "prompt": "Bringe die Gruppen des Kationentrennungsgangs in die Reihenfolge, in der gefällt wird.",
+          "steps": [
+            "HCl-Gruppe: Fällung mit verdünnter HCl (AgCl, Hg₂Cl₂, PbCl₂)",
+            "H₂S-Gruppe: H₂S in salzsaurer Lösung (z. B. CuS, HgS, Bi₂S₃, CdS)",
+            "(NH₄)₂S-Gruppe: in ammoniakalischer Lösung (FeS, NiS, CoS, MnS, ZnS, Al(OH)₃, Cr(OH)₃)",
+            "(NH₄)₂CO₃-Gruppe: Carbonate von Ca, Sr, Ba",
+            "lösliche Gruppe: Mg²⁺, Na⁺, K⁺ (NH₄⁺, Li⁺) bleiben gelöst"
+          ],
+          "explanation": "Von den schwerstlöslichen Verbindungen zu den leichter löslichen. NH₄⁺ weist man aus der Ursubstanz nach, weil im Gang Ammoniumsalze zugesetzt werden. Manche Praktika nutzen statt H₂S Thioacetamid."
+        },
+        {
+          "prompt": "Ordne die Silberhalogenide nach abnehmender Löslichkeit in Ammoniak.",
+          "steps": [
+            "AgCl (löslich in verdünnter NH₃)",
+            "AgBr (löslich in konzentrierter NH₃)",
+            "AgI (auch in konzentrierter NH₃ unlöslich)"
+          ],
+          "explanation": "K_L nimmt von AgCl zu AgI ab. Der Diamminsilber-Komplex kann nur dann genug Ag⁺ binden, wenn das Salz nicht zu schwer löslich ist."
+        }
+      ]
+    },
+    {
+      "id": "t-qa-flame",
+      "label": "Flammenfärbung",
+      "type": "match",
+      "sets": [
+        {
+          "prompt": "Welche Flammenfärbung zeigt das Element?",
+          "pairs": [
+            [
+              "Natrium",
+              "gelb"
+            ],
+            [
+              "Kalium",
+              "fahlviolett"
+            ],
+            [
+              "Calcium",
+              "ziegelrot"
+            ],
+            [
+              "Strontium",
+              "karminrot"
+            ],
+            [
+              "Barium",
+              "fahlgrün"
+            ]
+          ],
+          "explanation": "Lithium färbt ebenfalls karminrot, Kupfer grün bis blaugrün."
+        }
+      ]
+    },
+    {
+      "id": "t-qa-ksp",
+      "label": "Löslichkeit aus K_L",
+      "type": "calc",
+      "generator": "kspSolubility",
+      "count": 5
+    },
+    {
+      "id": "t-qa-precip",
+      "label": "Fällt etwas aus? (Ionenprodukt)",
+      "type": "calc",
+      "generator": "kspPrecip",
+      "count": 4
+    },
+    {
+      "id": "t-qa-tf",
+      "label": "Richtig oder falsch?",
+      "type": "truefalse",
+      "count": 4,
+      "n": 5,
+      "statements": [
+        {
+          "s": "AgCl löst sich in verdünnter Ammoniaklösung.",
+          "a": true,
+          "why": "Es bildet sich [Ag(NH₃)₂]⁺."
+        },
+        {
+          "s": "AgI löst sich in konzentrierter Ammoniaklösung.",
+          "a": false,
+          "why": "AgI ist dafür zu schwer löslich."
+        },
+        {
+          "s": "BaSO₄ löst sich in verdünnter Salzsäure.",
+          "a": false,
+          "why": "BaSO₄ ist auch in Säuren unlöslich, darum säuert man beim Sulfatnachweis an."
+        },
+        {
+          "s": "Ni²⁺ gibt mit Diacetyldioxim einen himbeerroten Niederschlag.",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "Fe³⁺ färbt sich mit Thiocyanat blutrot.",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "Al(OH)₃ löst sich in überschüssiger Natronlauge.",
+          "a": true,
+          "why": "Al(OH)₃ ist amphoter: [Al(OH)₄]⁻."
+        },
+        {
+          "s": "Mg²⁺ fällt in der Ammoniumcarbonat-Gruppe aus.",
+          "a": false,
+          "why": "Mg²⁺ bleibt wegen des NH₄Cl-Puffers in der löslichen Gruppe."
+        },
+        {
+          "s": "Ist das Ionenprodukt kleiner als K_L, fällt ein Niederschlag aus.",
+          "a": false,
+          "why": "Ein Niederschlag fällt erst aus, wenn Q größer als K_L ist."
+        },
+        {
+          "s": "Bei Salzen verschiedenen Typs (z. B. AgCl und Ag₂CrO₄) darf man die K_L-Werte direkt vergleichen.",
+          "a": false,
+          "why": "Man muss die Löslichkeit L ausrechnen: Ag₂CrO₄ hat das kleinere K_L, ist aber in mol/l besser löslich als AgCl."
+        },
+        {
+          "s": "Turnbulls Blau und Berliner Blau sind dieselbe Verbindung.",
+          "a": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "id": "t-qa-cloze",
+      "label": "Lückentexte",
+      "type": "cloze",
+      "sets": [
+        {
+          "text": "Für AgCl gilt K_L = c(Ag⁺) · [[c(Cl⁻)]]. Für CaF₂ gilt K_L = c(Ca²⁺) · [[c(F⁻)²]], die Löslichkeit ist L = [[∛(K_L / 4)]]. Gibt man ein gleichioniges Salz zu, [[sinkt]] die Löslichkeit.",
+          "distractors": [
+            "c(F⁻)",
+            "√K_L",
+            "steigt",
+            "2 · c(Cl⁻)"
+          ]
+        },
+        {
+          "text": "Im Kationentrennungsgang fällt man zuerst mit [[Salzsäure]] die Chloride, dann mit [[H₂S]] in saurer Lösung die schwerstlöslichen Sulfide. Danach folgt die [[Ammoniumsulfid]]-Gruppe, dann die Carbonat-Gruppe. Mg²⁺, Na⁺ und K⁺ bleiben in der [[löslichen Gruppe]].",
+          "distractors": [
+            "Schwefelsäure",
+            "Natronlauge",
+            "Hydroxid-Gruppe"
+          ]
+        }
+      ]
+    }
+  ]
+}

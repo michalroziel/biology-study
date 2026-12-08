@@ -20,6 +20,26 @@
     "area": "chemie"
   },
   {
+    "id": "qualitative-analysis",
+    "title": "Qualitative Analyse",
+    "description": "Nachweisreaktionen für Kationen und Anionen, Flammenfärbung, Kationentrennungsgang und Löslichkeitsprodukt mit Fällungsrechnungen.",
+    "file": "data/qualitative-analysis.json",
+    "icon": "🔎",
+    "color": "#5f3dc4",
+    "short": "Analytik",
+    "area": "chemie"
+  },
+  {
+    "id": "complexes",
+    "title": "Komplexchemie",
+    "description": "Komplexe benennen, Formel aus dem Namen ableiten, Oxidationszahl, Koordinationszahl, Geometrie und Chelatliganden.",
+    "file": "data/complexes.json",
+    "icon": "💠",
+    "color": "#1971c2",
+    "short": "Komplexe",
+    "area": "chemie"
+  },
+  {
     "id": "amino-acids",
     "title": "Aminosäuren",
     "description": "Namen, Codes, Seitenkettenklassen, Essentialität und Strukturen der 20 proteinogenen Aminosäuren.",

@@ -439,7 +439,7 @@
         "Alle gleich weit"
       ],
       "answer": "Die kürzesten",
-      "explanation": "Kurze Fragmente kommen leichter durch das Netz der Agarose. Die Laufstrecke ist ungefähr proportional zum Logarithmus der Größe."
+      "explanation": "Kurze Fragmente kommen leichter durch das Netz der Agarose. Die Laufstrecke nimmt ungefähr linear mit dem Logarithmus der Größe ab."
     },
     {
       "prompt": "Wann nimmt man ein höher konzentriertes Agarosegel (z. B. 2 % statt 1 %)?",

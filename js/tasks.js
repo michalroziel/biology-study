@@ -429,16 +429,21 @@
       return { prompt: `Welchen pH hat ${b} mit c = ${deC(c)} mol/l (25 °C)?`, answer: r2(ph), tolerance: { abs: 0.03 }, unit: "",
         explanation: `Starke Base: c(OH⁻) = ${deC(c)} mol/l. pOH = −lg ${deC(c)} = ${de(-Math.log10(c), 2)}, pH = 14 − pOH = ${de(ph, 2)}` };
     }
+    // Näherungsformel nur, wenn die Säure/Base zu weniger als ca. 10 % protolysiert ist: pK + lg c ≥ 2
+    const okC = (pk) => pick([1, 0.5, 0.1, 0.05, 0.01, 0.001, 0.2].filter((x) => pk + Math.log10(x) >= 2));
+    const why = " Die Näherung gilt, weil die Säure bzw. Base nur schwach protolysiert ist (pK + lg c ≥ 2, also unter ca. 10 %).";
     if (kind === "wa") {
       const a = pick([["Essigsäure", 4.75], ["Ameisensäure", 3.75], ["Ammoniumchlorid-Lösung (NH₄⁺)", 9.25], ["Blausäure (HCN)", 9.21]]);
+      const c = okC(a[1]);
       const ph = 0.5 * (a[1] - Math.log10(c));
       return { prompt: `Welchen pH hat eine ${a[0]} mit c = ${deC(c)} mol/l? pKs = ${de(a[1])}`, answer: r2(ph), tolerance: { abs: 0.03 }, unit: "",
-        explanation: `Schwache Säure: pH = ½ · (pKs − lg c) = ½ · (${de(a[1])} − (${de(Math.log10(c), 2).replace("-", "−")})) = ${de(ph, 2)}` };
+        explanation: `Schwache Säure: pH = ½ · (pKs − lg c) = ½ · (${de(a[1])} − (${de(Math.log10(c), 2).replace("-", "−")})) = ${de(ph, 2)}.${why}` };
     }
     const b = pick([["Ammoniak-Lösung (NH₃)", 4.75], ["Natriumacetat-Lösung (CH₃COO⁻)", 9.25]]);
-    const poh = 0.5 * (b[1] - Math.log10(c));
-    return { prompt: `Welchen pH hat eine ${b[0]} mit c = ${deC(c)} mol/l? pKb = ${de(b[1])} (25 °C)`, answer: r2(14 - poh), tolerance: { abs: 0.03 }, unit: "",
-      explanation: `Schwache Base: pOH = ½ · (pKb − lg c) = ½ · (${de(b[1])} − (${de(Math.log10(c), 2).replace("-", "−")})) = ${de(poh, 2)}. pH = 14 − pOH = ${de(14 - poh, 2)}` };
+    const cb = okC(b[1]);
+    const poh = 0.5 * (b[1] - Math.log10(cb));
+    return { prompt: `Welchen pH hat eine ${b[0]} mit c = ${deC(cb)} mol/l? pKb = ${de(b[1])} (25 °C)`, answer: r2(14 - poh), tolerance: { abs: 0.03 }, unit: "",
+      explanation: `Schwache Base: pOH = ½ · (pKb − lg c) = ½ · (${de(b[1])} − (${de(Math.log10(cb), 2).replace("-", "−")})) = ${de(poh, 2)}. pH = 14 − pOH = ${de(14 - poh, 2)}.${why}` };
   };
 
   CALC.molarMass = () => {
@@ -543,6 +548,123 @@
       prompt: `${r[2]}. Welches Volumen ${r[4]} entsteht bei Normbedingungen (0 °C, 1013 hPa, Vm = 22,4 l/mol) aus ${de(m)} g ${r[0]}? (M(${r[0]}) = ${de(r[1])} g/mol)`,
       answer: V, tolerance: { rel: 0.01 }, unit: "l",
       explanation: `n(${r[0]}) = ${de(m)} / ${de(r[1])} = ${de(m / r[1], 4)} mol. n(${r[4]}) = ${r[3] === 1 ? "n(" + r[0] + ")" : "1,5 · n(Al)"} = ${de(n, 4)} mol. V = n · Vm = ${de(V, 2)} l`
+    };
+  };
+
+  // ===================================================================
+  // Lewis-Formeln, Formalladung, Löslichkeitsprodukt
+  // ===================================================================
+  const VE_OF = { H: 1, Be: 2, B: 3, Al: 3, C: 4, Si: 4, N: 5, P: 5, O: 6, S: 6, F: 7, Cl: 7, Br: 7, I: 7, Xe: 8 };
+  CALC.valenceElectrons = () => {
+    const f = pick(["CO2", "SO2", "NO3^-", "CO3^2-", "SO4^2-", "NH4^+", "H3O^+", "CN^-", "O3", "HCN", "PCl5", "SF6", "XeF4", "ClF3", "NO2^-", "BF3", "H2O", "PO4^3-", "I3^-", "N2O", "SO3", "XeF2"]);
+    const { atoms, charge } = Chem.parse(f);
+    const sum = Object.entries(atoms).reduce((s, [el, n]) => s + VE_OF[el] * n, 0);
+    const total = sum - charge;
+    const parts = Object.entries(atoms).map(([el, n]) => `${n > 1 ? n + " · " : ""}${VE_OF[el]} (${el})`);
+    return {
+      prompt: `Wie viele Valenzelektronen musst du in der Lewis-Formel von ${P(f)} insgesamt verteilen?`,
+      answer: total, tolerance: { abs: 0.01 }, unit: "Elektronen",
+      explanation: `${parts.join(" + ")} = ${sum}${charge ? `, ${charge < 0 ? "plus" : "minus"} ${Math.abs(charge)} wegen der Ladung ${charge < 0 ? "(Anion: zusätzliche Elektronen)" : "(Kation: fehlende Elektronen)"}` : ""} → ${total} Elektronen = ${total / 2} Elektronenpaare.`
+    };
+  };
+
+  // [Teilchen, Atom, Beschreibung der Lewis-Formel, Valenzelektronen, nichtbindende Elektronen, Bindungen]
+  const FK = [
+    ["O3", "das mittlere O-Atom", "O=O⁺–O⁻: eine Doppel- und eine Einfachbindung, ein freies Elektronenpaar", 6, 2, 3],
+    ["O3", "das einfach gebundene äußere O-Atom", "O=O–O: Einfachbindung, drei freie Elektronenpaare", 6, 6, 1],
+    ["NH4^+", "N", "vier N–H-Bindungen, kein freies Elektronenpaar", 5, 0, 4],
+    ["H3O^+", "O", "drei O–H-Bindungen, ein freies Elektronenpaar", 6, 2, 3],
+    ["CO", "C", "|C≡O|: Dreifachbindung, ein freies Elektronenpaar am C", 4, 2, 3],
+    ["CO", "O", "|C≡O|: Dreifachbindung, ein freies Elektronenpaar am O", 6, 2, 3],
+    ["CN^-", "C", "|C≡N|⁻: Dreifachbindung, ein freies Elektronenpaar am C", 4, 2, 3],
+    ["CN^-", "N", "|C≡N|⁻: Dreifachbindung, ein freies Elektronenpaar am N", 5, 2, 3],
+    ["NO3^-", "N", "eine N=O-Doppelbindung und zwei N–O-Einfachbindungen, kein freies Paar am N", 5, 0, 4],
+    ["NO3^-", "ein einfach gebundenes O-Atom", "N–O-Einfachbindung, drei freie Elektronenpaare", 6, 6, 1],
+    ["BF4^-", "B", "vier B–F-Bindungen, kein freies Elektronenpaar", 3, 0, 4],
+    ["OH^-", "O", "eine O–H-Bindung, drei freie Elektronenpaare", 6, 6, 1],
+    ["NH2^-", "N", "zwei N–H-Bindungen, zwei freie Elektronenpaare", 5, 4, 2],
+    ["N2O", "das mittlere N-Atom", "N=N=O (linear): zwei Doppelbindungen, kein freies Paar am mittleren N", 5, 0, 4],
+    ["N2O", "das äußere N-Atom", "N=N=O: eine Doppelbindung, zwei freie Elektronenpaare", 5, 4, 2],
+    ["HNO3", "N", "eine N=O-Doppelbindung, zwei N–O-Einfachbindungen (eine davon zur OH-Gruppe)", 5, 0, 4],
+    ["SO4^2-", "S", "Oktett-Formel mit vier S–O-Einfachbindungen", 6, 0, 4],
+    ["CO2", "C", "O=C=O: zwei Doppelbindungen", 4, 0, 4],
+    ["H3NBF3", "B", "Addukt H₃N→BF₃: B bindet an drei F und an N", 3, 0, 4],
+    ["H3NBF3", "N", "Addukt H₃N→BF₃: N bindet an drei H und an B", 5, 0, 4]
+  ];
+  CALC.formalCharge = () => {
+    const [f, atom, lewis, ve, free, bonds] = pick(FK);
+    const fk = ve - free - bonds;
+    const name = f === "H3NBF3" ? "H₃N–BF₃" : P(f);
+    return {
+      prompt: `Welche Formalladung hat ${atom} in ${name}? Lewis-Formel: ${lewis}. (Vorzeichen angeben, z. B. -1)`,
+      answer: fk, tolerance: { abs: 0.01 }, unit: "",
+      explanation: `Formalladung = Valenzelektronen − nichtbindende Elektronen − Zahl der Bindungen = ${ve} − ${free} − ${bonds} = ${fk > 0 ? "+" : fk < 0 ? "−" : ""}${Math.abs(fk)}. Die Summe aller Formalladungen ergibt die Ladung des Teilchens.${f === "SO4^2-" ? " Schreibt man S=O-Doppelbindungen (Oktettaufweitung), wird die Formalladung am S 0. Welche Formel gilt, hängt von der Vorlesung ab." : ""}`
+    };
+  };
+
+  // Löslichkeitsprodukte bei 25 °C (Lehrbuchwerte, je nach Quelle leicht verschieden)
+  // [Formel, K_L, Kation, Anion, Typ (1 = AB, 2 = AB₂, 3 = A₂B), M in g/mol]
+  const KSP = [
+    ["AgCl", 1.8e-10, "Ag⁺", "Cl⁻", 1, 143.32], ["AgBr", 5.0e-13, "Ag⁺", "Br⁻", 1, 187.77], ["AgI", 8.5e-17, "Ag⁺", "I⁻", 1, 234.77],
+    ["BaSO4", 1.1e-10, "Ba²⁺", "SO₄²⁻", 1, 233.39], ["CaC2O4", 2.3e-9, "Ca²⁺", "C₂O₄²⁻", 1, 128.10],
+    ["CaF2", 3.9e-11, "Ca²⁺", "F⁻", 2, 78.07], ["Mg(OH)2", 5.6e-12, "Mg²⁺", "OH⁻", 2, 58.32], ["PbI2", 8.5e-9, "Pb²⁺", "I⁻", 2, 461.0],
+    ["Ag2CrO4", 1.1e-12, "Ag⁺", "CrO₄²⁻", 3, 331.73]
+  ];
+  const SUPX = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+  const pow10 = (e) => `10${String(e).split("").map((c) => SUPX[c]).join("")}`;
+  const sci = (v, d = 2) => { const e = Math.floor(Math.log10(v)); return `${de(v / Math.pow(10, e), d)} · ${pow10(e)}`; };
+  const molUnit = (v) => (v >= 1e-3 ? ["mmol/l", 1e3] : v >= 1e-6 ? ["µmol/l", 1e6] : ["nmol/l", 1e9]);
+  const kUnit = (t) => (t === 1 ? "mol²/l²" : "mol³/l³");
+  CALC.kspSolubility = () => {
+    const [f, K, cat, an, t, M] = pick(KSP);
+    const kind = t === 1 ? pick(["L", "mass", "common"]) : pick(["L", "mass"]);
+    const ks = `K_L(${P(f)}) = ${sci(K)} ${kUnit(t)}`;
+    const L = t === 1 ? Math.sqrt(K) : Math.cbrt(K / 4);
+    const deriv = t === 1
+      ? `K_L = c(${cat}) · c(${an}) = L · L = L² → L = √K_L`
+      : t === 2 ? `K_L = c(${cat}) · c(${an})² = L · (2L)² = 4L³ → L = ∛(K_L / 4)` : `K_L = c(${cat})² · c(${an}) = (2L)² · L = 4L³ → L = ∛(K_L / 4)`;
+    if (kind === "common") {
+      const c = pick([0.1, 0.01, 0.001]);
+      const Lc = K / c;
+      const [u, s] = molUnit(Lc);
+      return {
+        prompt: `Wie groß ist die Löslichkeit von ${P(f)} in einer Lösung, die bereits ${de(c)} mol/l ${an} enthält? ${ks}. Gib das Ergebnis in ${u} an.`,
+        answer: Lc * s, tolerance: { rel: 0.02 }, unit: u,
+        explanation: `Gleichioniger Zusatz: c(${an}) ≈ ${de(c)} mol/l (der gelöste Anteil ist vernachlässigbar). L = c(${cat}) = K_L / c(${an}) = ${sci(K)} / ${de(c)} = ${sci(Lc)} mol/l = ${de(Lc * s, 3)} ${u}. In reinem Wasser wären es ${sci(L)} mol/l: Ein gleichioniger Zusatz senkt die Löslichkeit stark (Grundlage vollständiger Fällungen).`
+      };
+    }
+    if (kind === "mass") {
+      const mg = L * M * 1000;
+      return {
+        prompt: `Wie viel Milligramm ${P(f)} lösen sich in 1 l reinem Wasser? ${ks}, M = ${de(M)} g/mol.`,
+        answer: mg, tolerance: { rel: 0.02 }, unit: "mg/l",
+        explanation: `${deriv} = ${sci(L)} mol/l. Massenkonzentration = L · M = ${sci(L)} mol/l · ${de(M)} g/mol = ${de(mg, 3)} mg/l.`
+      };
+    }
+    const [u, s] = molUnit(L);
+    return {
+      prompt: `Berechne die molare Löslichkeit L von ${P(f)} in reinem Wasser. ${ks}. Gib das Ergebnis in ${u} an.`,
+      answer: L * s, tolerance: { rel: 0.02 }, unit: u,
+      explanation: `${deriv} = ${sci(L)} mol/l = ${de(L * s, 3)} ${u}.${t !== 1 ? " Achtung: Wegen der Stöchiometrie nicht einfach die Wurzel ziehen." : ""}`
+    };
+  };
+
+  CALC.kspPrecip = () => {
+    const sets = [
+      ["AgCl", "AgNO₃", "NaCl", 1, 1], ["BaSO4", "BaCl₂", "Na₂SO₄", 1, 1], ["PbI2", "Pb(NO₃)₂", "KI", 1, 2],
+      ["CaF2", "CaCl₂", "NaF", 1, 2], ["Ag2CrO4", "AgNO₃", "K₂CrO₄", 2, 1]
+    ];
+    const [f, s1, s2, x, y] = pick(sets);
+    const [, K, cat, an, t] = KSP.find((k) => k[0] === f);
+    const c1 = pick([1e-2, 2e-3, 1e-3, 5e-4, 1e-4, 1e-5]), c2 = pick([1e-2, 2e-3, 1e-3, 5e-4, 1e-4, 1e-5]);
+    const a = c1 / 2, b = c2 / 2;
+    const Q = Math.pow(a, x) * Math.pow(b, y);
+    const e = Math.floor(Math.log10(Q));
+    const fmt = (c) => (c >= 1e-3 ? de(c, 4) : sci(c));
+    return {
+      prompt: `Gleiche Volumina ${s1}-Lösung (c = ${fmt(c1)} mol/l) und ${s2}-Lösung (c = ${fmt(c2)} mol/l) werden gemischt. Berechne das Ionenprodukt Q für ${P(f)} und gib die Zahl vor ${pow10(e)} an. K_L = ${sci(K)} ${kUnit(t)}.`,
+      answer: Q / Math.pow(10, e), tolerance: { rel: 0.02 }, unit: `· ${pow10(e)} ${kUnit(t)}`,
+      explanation: `Beim Mischen gleicher Volumina halbieren sich die Konzentrationen: c(${cat}) = ${fmt(a)} mol/l, c(${an}) = ${fmt(b)} mol/l. Q = ${x === 2 ? `c(${cat})²` : `c(${cat})`} · ${y === 2 ? `c(${an})²` : `c(${an})`} = ${sci(Q)} ${kUnit(t)}. ${Q > K ? `Q > K_L: Es fällt ${P(f)} aus.` : `Q < K_L: Die Lösung ist ungesättigt, es fällt nichts aus.`}`
     };
   };
 

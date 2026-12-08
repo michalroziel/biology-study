@@ -1,0 +1,74 @@
+/* Chemie-Trainer: Gleichungen (js/equations.js) und Nomenklatur (js/nomen.js) */
+.trainer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.trainer-card {
+  display: flex; gap: 14px; align-items: flex-start; padding: 16px; border-radius: var(--radius); text-decoration: none; color: inherit;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 10%, var(--surface)), var(--surface) 75%);
+  border: 1px solid color-mix(in srgb, var(--c) 35%, var(--border)); box-shadow: var(--shadow); transition: transform 0.2s var(--ease), box-shadow 0.2s;
+}
+.trainer-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.trainer-card b { display: block; font-size: 1.05rem; }
+.trainer-card small { display: block; color: var(--muted); font-size: 0.85rem; line-height: 1.4; margin-top: 2px; }
+.trainer-card .tool-icon { background: color-mix(in srgb, var(--c) 16%, transparent); }
+.seg-a { padding: 6px 12px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; color: var(--muted); text-decoration: none; }
+.seg-a.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.eq-pick { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.eq-pick select, .ox-cell select {
+  font: inherit; font-size: 0.92rem; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); max-width: 100%;
+}
+.eq-task { margin-bottom: 14px; }
+.eq-skel { font-size: clamp(1.15rem, 3.4vw, 1.45rem); font-weight: 700; margin: 4px 0 6px; font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; }
+.eq-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; margin: 12px 0 8px; font-size: 1.15rem; }
+.eq-term { display: inline-flex; align-items: center; gap: 3px; }
+.eq-term.helper { opacity: 0.85; }
+.eq-term.helper .eq-coef { background: var(--bg-2); border-style: dashed; }
+.eq-coef {
+  width: 44px; height: 38px; text-align: center; font: 700 1rem "Inter", system-ui, sans-serif; border-radius: 9px;
+  border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+}
+.eq-coef:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.eq-coef:disabled { opacity: 0.8; }
+.eq-sp { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 1.2rem; white-space: nowrap; }
+.eq-plus { color: var(--muted); padding: 0 2px; }
+.eq-arrow { font-size: 1.4rem; padding: 0 8px; color: var(--muted); }
+.bilanz { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+.bz { display: inline-flex; flex-direction: column; align-items: center; min-width: 54px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.8rem; background: var(--surface); }
+.bz b { font-size: 0.85rem; }
+.bz span { font-variant-numeric: tabular-nums; }
+.bz.ok { border-color: color-mix(in srgb, var(--good) 50%, var(--border)); background: var(--good-bg); color: var(--good); }
+.bz.no { border-color: color-mix(in srgb, var(--bad) 50%, var(--border)); background: var(--bad-bg); color: var(--bad); }
+.bz.focus { box-shadow: 0 0 0 2px var(--accent); }
+.step-card { display: flex; gap: 14px; padding: 16px; margin-bottom: 10px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); animation: viewIn 0.35s var(--ease) both; }
+.step-card.done { box-shadow: none; background: var(--surface-2); }
+.step-card.done .step-actions, .step-card.done .step-fb { display: none; }
+.step-num { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--topic); color: #fff; }
+.step-card.done .step-num { background: var(--good); font-size: 0; }
+.step-card.done .step-num::after { content: "✓"; font-size: 1rem; }
+.step-main { flex: 1; min-width: 0; }
+.step-main h3 { margin: 3px 0 6px; font-size: 1.05rem; }
+.step-main p { margin: 0 0 8px; }
+.step-actions { margin-top: 10px; }
+.step-actions .btn { padding: 8px 14px; font-size: 0.9rem; }
+.step-sum { margin-top: 6px; color: var(--good); font-weight: 600; }
+.feedback.tip { border-left-color: #f59f00; }
+.feedback.tip strong { color: #e8590c; }
+.ox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.ox-cell { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); font-size: 0.9rem; }
+.ox-cell b { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 1.1rem; }
+.ox-cell input { font: 700 1rem "Inter", system-ui, sans-serif; padding: 7px 10px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); width: 100%; }
+.ox-cell input.bad-in { border-color: var(--bad); background: var(--bad-bg); }
+.eq-final { margin-top: 10px; padding: 18px; border-radius: var(--radius); background: var(--good-bg); border: 1px solid color-mix(in srgb, var(--good) 40%, var(--border)); }
+.eq-final h2 { margin-top: 0; color: var(--good); }
+.eq-result { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 1.3rem; font-weight: 700; }
+.small-res { font-size: 1.05rem; }
+.nm-big { display: inline-block; font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 1.6rem; padding: 0 4px; color: var(--topic); }
+.nm-type { display: flex; gap: 8px; }
+.nm-type input { flex: 1; font: 500 1.05rem "Inter", system-ui, sans-serif; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); }
+.nm-type input:focus { outline: none; border-color: var(--accent); }
+@media (max-width: 600px) {
+  .trainer-grid { grid-template-columns: 1fr; }
+  .step-card { padding: 12px; gap: 10px; }
+  .eq-row { font-size: 1rem; }
+  .eq-coef { width: 38px; height: 34px; }
+  .eq-sp { font-size: 1.05rem; }
+  .nm-type { flex-direction: column; }
+}

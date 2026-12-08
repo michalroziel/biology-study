@@ -9,6 +9,8 @@
     "ep": "Elektronenpaar-Geometrie",
     "angle": "Bindungswinkel",
     "lp": "freie Paare am Zentralatom",
+    "polar": "Polarität (Dipolmoment)",
+    "hyb": "Hybridisierung des Zentralatoms",
     "note": "Hinweis"
   },
   "explain": "{name}: {axe} → {shape} (Elektronenpaare {ep}, Winkel {angle}). {note}",
@@ -36,7 +38,24 @@
       "id": "vsepr-angle",
       "label": "VSEPR: Bindungswinkel",
       "prompt": "Welcher Bindungswinkel passt zu {name}?",
-      "answer": "angle"
+      "answer": "angle",
+      "distinctBy": "axe"
+    },
+    {
+      "id": "vsepr-polar",
+      "label": "VSEPR: polar oder unpolar?",
+      "prompt": "Hat {name} ein Dipolmoment, ist das Molekül also polar?",
+      "answer": "polar",
+      "allOptions": true,
+      "onlyWith": "polar"
+    },
+    {
+      "id": "vsepr-hyb",
+      "label": "Hybridisierung des Zentralatoms",
+      "prompt": "Wie ist das Zentralatom in {name} hybridisiert?",
+      "answer": "hyb",
+      "allOptions": true,
+      "onlyWith": "hyb"
     }
   ],
   "items": [
@@ -48,7 +67,9 @@
       "ep": "linear",
       "angle": "180°",
       "lp": "0",
-      "note": "Doppelbindungen zählen wie ein Bindungspartner."
+      "note": "Doppelbindungen zählen wie ein Bindungspartner. Unpolar: die beiden C=O-Dipole heben sich im linearen Molekül auf.",
+      "polar": "unpolar",
+      "hyb": "sp"
     },
     {
       "id": "becl2",
@@ -58,7 +79,9 @@
       "ep": "linear",
       "angle": "180°",
       "lp": "0",
-      "note": "Be hat nur 2 Valenzelektronen: Elektronenmangel, Lewis-Säure."
+      "note": "Be hat nur 2 Valenzelektronen: Elektronenmangel, Lewis-Säure. Unpolar: linear, die Bindungsdipole heben sich auf.",
+      "polar": "unpolar",
+      "hyb": "sp"
     },
     {
       "id": "hcn",
@@ -68,7 +91,9 @@
       "ep": "linear",
       "angle": "180°",
       "lp": "0",
-      "note": "C–H-Einfach- und C≡N-Dreifachbindung."
+      "note": "C–H-Einfach- und C≡N-Dreifachbindung. Polar: zwei verschiedene Bindungspartner (H und N), die Dipole heben sich nicht auf.",
+      "polar": "polar",
+      "hyb": "sp"
     },
     {
       "id": "bf3",
@@ -78,7 +103,9 @@
       "ep": "trigonal-planar",
       "angle": "120°",
       "lp": "0",
-      "note": "Bor hat nur ein Elektronensextett: typische Lewis-Säure."
+      "note": "Bor hat nur ein Elektronensextett: typische Lewis-Säure. Unpolar: drei gleiche B–F-Dipole heben sich in der Ebene auf.",
+      "polar": "unpolar",
+      "hyb": "sp²"
     },
     {
       "id": "so3",
@@ -88,7 +115,9 @@
       "ep": "trigonal-planar",
       "angle": "120°",
       "lp": "0",
-      "note": "Anhydrid der Schwefelsäure."
+      "note": "Anhydrid der Schwefelsäure. Unpolar: symmetrisch trigonal-planar.",
+      "polar": "unpolar",
+      "hyb": "sp²"
     },
     {
       "id": "no3",
@@ -98,7 +127,8 @@
       "ep": "trigonal-planar",
       "angle": "120°",
       "lp": "0",
-      "note": "Mesomeriestabilisiert, alle N–O-Bindungen gleich lang."
+      "note": "Mesomeriestabilisiert, alle N–O-Bindungen gleich lang.",
+      "hyb": "sp²"
     },
     {
       "id": "co3",
@@ -108,7 +138,8 @@
       "ep": "trigonal-planar",
       "angle": "120°",
       "lp": "0",
-      "note": "Mesomeriestabilisiert wie Nitrat."
+      "note": "Mesomeriestabilisiert wie Nitrat.",
+      "hyb": "sp²"
     },
     {
       "id": "so2",
@@ -118,7 +149,9 @@
       "ep": "trigonal-planar",
       "angle": "≈ 119°",
       "lp": "1",
-      "note": "Ein freies Elektronenpaar am Schwefel."
+      "note": "Ein freies Elektronenpaar am Schwefel. Polar: gewinkelt, die S–O-Dipole addieren sich.",
+      "polar": "polar",
+      "hyb": "sp²"
     },
     {
       "id": "o3",
@@ -128,7 +161,9 @@
       "ep": "trigonal-planar",
       "angle": "≈ 117°",
       "lp": "1",
-      "note": "Ozon, mesomere Grenzformeln mit Formalladungen."
+      "note": "Ozon, mesomere Grenzformeln mit Formalladungen. Schwach polar (gewinkelt, ungleiche Ladungsverteilung durch die Formalladungen), obwohl nur ein Element beteiligt ist.",
+      "polar": "polar",
+      "hyb": "sp²"
     },
     {
       "id": "ch4",
@@ -138,7 +173,9 @@
       "ep": "tetraedrisch",
       "angle": "109,5°",
       "lp": "0",
-      "note": "Idealer Tetraederwinkel."
+      "note": "Idealer Tetraederwinkel. Unpolar: symmetrischer Tetraeder.",
+      "polar": "unpolar",
+      "hyb": "sp³"
     },
     {
       "id": "nh4",
@@ -148,7 +185,8 @@
       "ep": "tetraedrisch",
       "angle": "109,5°",
       "lp": "0",
-      "note": "Isoelektronisch zu CH₄."
+      "note": "Isoelektronisch zu CH₄.",
+      "hyb": "sp³"
     },
     {
       "id": "so4",
@@ -158,7 +196,8 @@
       "ep": "tetraedrisch",
       "angle": "109,5°",
       "lp": "0",
-      "note": "Sulfat."
+      "note": "Sulfat.",
+      "hyb": "sp³"
     },
     {
       "id": "po4",
@@ -168,7 +207,8 @@
       "ep": "tetraedrisch",
       "angle": "109,5°",
       "lp": "0",
-      "note": "Phosphat."
+      "note": "Phosphat.",
+      "hyb": "sp³"
     },
     {
       "id": "nh3",
@@ -178,7 +218,9 @@
       "ep": "tetraedrisch",
       "angle": "≈ 107°",
       "lp": "1",
-      "note": "Das freie Elektronenpaar braucht mehr Platz und drückt die Winkel zusammen."
+      "note": "Das freie Elektronenpaar braucht mehr Platz und drückt die Winkel zusammen. Polar: pyramidal, die N–H-Dipole und das freie Paar zeigen in eine Richtung.",
+      "polar": "polar",
+      "hyb": "sp³"
     },
     {
       "id": "h3o",
@@ -186,9 +228,10 @@
       "axe": "AX₃E",
       "shape": "trigonal-pyramidal",
       "ep": "tetraedrisch",
-      "angle": "< 109,5°",
+      "angle": "≈ 111° (gemessen)",
       "lp": "1",
-      "note": "Oxonium-Ion, isoelektronisch zu NH₃."
+      "note": "Oxonium-Ion, isoelektronisch zu NH₃. VSEPR sagt einen Winkel unter 109,5° voraus; gemessen sind es etwa 110–113°, weil sich die positiv polarisierten H-Atome stärker abstoßen. In der Klausur zählt meist: trigonal-pyramidal, AX₃E.",
+      "hyb": "sp³"
     },
     {
       "id": "pcl3",
@@ -198,7 +241,9 @@
       "ep": "tetraedrisch",
       "angle": "≈ 100°",
       "lp": "1",
-      "note": "Bei schwereren Zentralatomen werden die Winkel kleiner."
+      "note": "Bei schwereren Zentralatomen werden die Winkel kleiner. Polar: pyramidal wie NH₃.",
+      "polar": "polar",
+      "hyb": "sp³"
     },
     {
       "id": "h2o",
@@ -208,7 +253,9 @@
       "ep": "tetraedrisch",
       "angle": "104,5°",
       "lp": "2",
-      "note": "Zwei freie Elektronenpaare am Sauerstoff."
+      "note": "Zwei freie Elektronenpaare am Sauerstoff. Polar: gewinkelt, deshalb hohes Dipolmoment.",
+      "polar": "polar",
+      "hyb": "sp³"
     },
     {
       "id": "h2s",
@@ -218,7 +265,8 @@
       "ep": "tetraedrisch",
       "angle": "≈ 92°",
       "lp": "2",
-      "note": "Fast 90°: Schwefel nutzt kaum hybridisierte Orbitale."
+      "note": "Fast 90°: Schwefel nutzt kaum hybridisierte Orbitale. Polar, aber schwächer als H₂O (geringere Elektronegativitätsdifferenz).",
+      "polar": "polar"
     },
     {
       "id": "pcl5",
@@ -228,7 +276,8 @@
       "ep": "trigonal-bipyramidal",
       "angle": "90° und 120°",
       "lp": "0",
-      "note": "Oktettaufweitung: geht bei P, nicht bei N."
+      "note": "Oktettaufweitung: geht bei P, nicht bei N. Unpolar: die Dipole heben sich in der Bipyramide auf.",
+      "polar": "unpolar"
     },
     {
       "id": "sf4",
@@ -238,7 +287,8 @@
       "ep": "trigonal-bipyramidal",
       "angle": "≈ 102° und 173°",
       "lp": "1",
-      "note": "Das freie Paar sitzt äquatorial."
+      "note": "Das freie Paar sitzt äquatorial. Polar: das freie Paar macht das Molekül unsymmetrisch.",
+      "polar": "polar"
     },
     {
       "id": "clf3",
@@ -248,7 +298,8 @@
       "ep": "trigonal-bipyramidal",
       "angle": "≈ 87,5°",
       "lp": "2",
-      "note": "Zwei freie Paare äquatorial."
+      "note": "Zwei freie Paare äquatorial. Polar: T-Form ist unsymmetrisch.",
+      "polar": "polar"
     },
     {
       "id": "xef2",
@@ -258,7 +309,8 @@
       "ep": "trigonal-bipyramidal",
       "angle": "180°",
       "lp": "3",
-      "note": "Drei freie Paare äquatorial, F-Atome axial."
+      "note": "Drei freie Paare äquatorial, F-Atome axial. Unpolar: die beiden Xe–F-Dipole liegen auf einer Achse und heben sich auf.",
+      "polar": "unpolar"
     },
     {
       "id": "i3",
@@ -278,7 +330,8 @@
       "ep": "oktaedrisch",
       "angle": "90°",
       "lp": "0",
-      "note": "Sehr reaktionsträge, Isoliergas."
+      "note": "Sehr reaktionsträge, Isoliergas. Unpolar: symmetrischer Oktaeder.",
+      "polar": "unpolar"
     },
     {
       "id": "brf5",
@@ -288,7 +341,8 @@
       "ep": "oktaedrisch",
       "angle": "≈ 85°",
       "lp": "1",
-      "note": "Ein freies Paar."
+      "note": "Ein freies Paar. Polar: das freie Paar macht die Pyramide unsymmetrisch.",
+      "polar": "polar"
     },
     {
       "id": "xef4",
@@ -298,7 +352,8 @@
       "ep": "oktaedrisch",
       "angle": "90°",
       "lp": "2",
-      "note": "Die zwei freien Paare stehen sich gegenüber (trans)."
+      "note": "Die zwei freien Paare stehen sich gegenüber (trans). Unpolar: quadratisch-planar, die Dipole heben sich auf.",
+      "polar": "unpolar"
     }
   ],
   "animations": [
@@ -583,6 +638,124 @@
         "right": "shape",
         "n": 5
       }
+    },
+    {
+      "id": "t-ve",
+      "label": "Lewis: Valenzelektronen zählen",
+      "type": "calc",
+      "generator": "valenceElectrons",
+      "count": 4
+    },
+    {
+      "id": "t-fk",
+      "label": "Lewis: Formalladung berechnen",
+      "type": "calc",
+      "generator": "formalCharge",
+      "count": 5
+    },
+    {
+      "id": "t-hyb-match",
+      "label": "Hybridisierung und Geometrie",
+      "type": "match",
+      "sets": [
+        {
+          "prompt": "Welche Hybridisierung passt zur Anordnung der Elektronenpaare?",
+          "pairs": [
+            [
+              "2 Elektronenpaare, linear (180°)",
+              "sp"
+            ],
+            [
+              "3 Elektronenpaare, trigonal-planar (120°)",
+              "sp²"
+            ],
+            [
+              "4 Elektronenpaare, tetraedrisch (109,5°)",
+              "sp³"
+            ]
+          ],
+          "explanation": "Zahl der Hybridorbitale = Zahl der σ-Bindungen + freie Paare am Zentralatom. π-Bindungen zählen nicht."
+        },
+        {
+          "prompt": "Wie ist das markierte C-Atom hybridisiert?",
+          "pairs": [
+            [
+              "C in Ethan (H₃C–CH₃)",
+              "sp³"
+            ],
+            [
+              "C in Ethen (H₂C=CH₂)",
+              "sp²"
+            ],
+            [
+              "C in Ethin (HC≡CH)",
+              "sp"
+            ],
+            [
+              "C in CO₂",
+              "sp"
+            ],
+            [
+              "C in Diamant",
+              "sp³"
+            ],
+            [
+              "C in Graphit",
+              "sp²"
+            ]
+          ],
+          "choices": [
+            "sp",
+            "sp²",
+            "sp³"
+          ],
+          "explanation": "Jede Doppelbindung enthält eine π-Bindung aus einem unhybridisierten p-Orbital: Doppelbindung → sp², Dreifachbindung oder zwei Doppelbindungen → sp."
+        }
+      ]
+    },
+    {
+      "id": "t-lewis-tf",
+      "label": "Lewis-Formeln: richtig oder falsch?",
+      "type": "truefalse",
+      "count": 3,
+      "n": 5,
+      "statements": [
+        {
+          "s": "Die Summe aller Formalladungen in einem Teilchen ist gleich seiner Gesamtladung.",
+          "a": true,
+          "why": ""
+        },
+        {
+          "s": "In CO trägt das Kohlenstoffatom formal eine negative Ladung.",
+          "a": true,
+          "why": "|C≡O|: C hat 4 − 2 − 3 = −1, O hat +1. Deshalb bindet CO über das C-Atom an Hämoglobin."
+        },
+        {
+          "s": "Freie Elektronenpaare zählen bei der Hybridisierung nicht mit.",
+          "a": false,
+          "why": "Sie besetzen ebenfalls Hybridorbitale: N in NH₃ ist sp³-hybridisiert."
+        },
+        {
+          "s": "Elemente der 2. Periode können höchstens 8 Valenzelektronen um sich haben.",
+          "a": true,
+          "why": "Nur 2s und 2p stehen zur Verfügung (Oktettregel)."
+        },
+        {
+          "s": "Mesomere Grenzformeln beschreiben verschiedene Moleküle, die schnell ineinander übergehen.",
+          "a": false,
+          "why": "Es ist ein einziges Molekül, dessen wirkliche Elektronenverteilung zwischen den Grenzformeln liegt."
+        },
+        {
+          "s": "In NO₃⁻ sind alle drei N–O-Bindungen gleich lang.",
+          "a": true,
+          "why": "Mesomerie: Bindungsordnung je 4/3."
+        },
+        {
+          "s": "BF₃ erfüllt die Oktettregel am Boratom.",
+          "a": false,
+          "why": "Bor hat nur ein Elektronensextett, deshalb ist BF₃ eine Lewis-Säure."
+        }
+      ]
     },
     {
       "id": "t-acidbase-def",
