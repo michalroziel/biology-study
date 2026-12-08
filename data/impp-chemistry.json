@@ -1,0 +1,534 @@
+{
+  "id": "impp-chemistry",
+  "title": "IMPP-Training Chemie",
+  "description": "Aussagenkombinationen im IMPP-Stil zu allen Klausurthemen: erst jede Aussage einzeln prüfen, dann die passende Kombination wählen.",
+  "questions": [
+    {
+      "prompt": "MO-Theorie: Welche Aussagen zu Sauerstoff-Teilchen treffen nach der MO-Theorie zu?",
+      "statements": [
+        "O₂ ist paramagnetisch.",
+        "O₂⁻ hat die Bindungsordnung 1,5.",
+        "O₂²⁻ ist paramagnetisch.",
+        "Die Bindung in O₂⁺ ist kürzer als in O₂."
+      ],
+      "options": [
+        "nur 1 und 2 sind richtig",
+        "nur 1 und 4 sind richtig",
+        "nur 2 und 4 sind richtig",
+        "nur 1, 2 und 4 sind richtig",
+        "1 bis 4 = alle sind richtig"
+      ],
+      "answer": "nur 1, 2 und 4 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 2, 4. O₂²⁻ hat alle π*-Orbitale voll besetzt und ist diamagnetisch. BO: O₂⁺ 2,5 > O₂ 2 > O₂⁻ 1,5 > O₂²⁻ 1; höhere BO = kürzere Bindung."
+    },
+    {
+      "prompt": "MO-Theorie: Welche Aussagen zu den MO-Schemata der zweiatomigen Moleküle treffen zu?",
+      "statements": [
+        "In N₂ liegt das σ2p-Orbital energetisch über den π2p-Orbitalen.",
+        "N₂ hat die Bindungsordnung 3.",
+        "B₂ ist paramagnetisch.",
+        "C₂ besitzt zwei ungepaarte Elektronen."
+      ],
+      "options": [
+        "nur 1 und 2 sind richtig",
+        "nur 1 und 3 sind richtig",
+        "nur 2 und 3 sind richtig",
+        "nur 1, 2 und 3 sind richtig",
+        "1 bis 4 = alle sind richtig"
+      ],
+      "answer": "nur 1, 2 und 3 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 2, 3. Durch s-p-Mischung liegt bei B₂ bis N₂ π2p unter σ2p. B₂: zwei einzelne Elektronen in den π-Orbitalen (paramagnetisch). C₂: π-Orbitale voll besetzt, diamagnetisch."
+    },
+    {
+      "prompt": "MO-Theorie: Welche Teilchen haben nach der MO-Theorie die Bindungsordnung 2,5?",
+      "statements": [
+        "O₂⁺",
+        "NO",
+        "N₂⁺",
+        "O₂⁻"
+      ],
+      "options": [
+        "nur 1 und 2 sind richtig",
+        "nur 1 und 3 sind richtig",
+        "nur 2 und 3 sind richtig",
+        "nur 1, 2 und 3 sind richtig",
+        "1 bis 4 = alle sind richtig"
+      ],
+      "answer": "nur 1, 2 und 3 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 2, 3. O₂⁺, NO und N₂⁺ haben je ein Elektron Unterschied zu einer ganzzahligen BO: 2,5. O₂⁻ hat 1,5."
+    },
+    {
+      "prompt": "VSEPR: Welche Teilchen sind linear gebaut?",
+      "statements": [
+        "CO₂",
+        "XeF₂",
+        "SO₂",
+        "I₃⁻",
+        "H₂O"
+      ],
+      "options": [
+        "nur 1 und 2 sind richtig",
+        "nur 2 und 4 sind richtig",
+        "nur 1, 2 und 4 sind richtig",
+        "nur 1, 2, 3 und 4 sind richtig",
+        "nur 1, 2, 4 und 5 sind richtig"
+      ],
+      "answer": "nur 1, 2 und 4 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 2, 4. XeF₂ und I₃⁻ sind AX₂E₃: drei freie Paare äquatorial, die Liganden axial. SO₂ (AX₂E) und H₂O (AX₂E₂) sind gewinkelt."
+    },
+    {
+      "prompt": "VSEPR: Welche Teilchen sind planar gebaut?",
+      "statements": [
+        "BF₃",
+        "NH₃",
+        "XeF₄",
+        "NO₃⁻",
+        "SF₄"
+      ],
+      "options": [
+        "nur 1 und 3 sind richtig",
+        "nur 3 und 4 sind richtig",
+        "nur 1, 3 und 4 sind richtig",
+        "nur 1, 2, 3 und 4 sind richtig",
+        "nur 1, 3, 4 und 5 sind richtig"
+      ],
+      "answer": "nur 1, 3 und 4 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 3, 4. BF₃ und NO₃⁻ sind trigonal-planar, XeF₄ ist quadratisch-planar. NH₃ ist trigonal-pyramidal, SF₄ wippenförmig."
+    },
+    {
+      "prompt": "VSEPR: Welche Moleküle besitzen ein permanentes Dipolmoment?",
+      "statements": [
+        "CH₂Cl₂",
+        "CCl₄",
+        "SF₄",
+        "PCl₅",
+        "NH₃"
+      ],
+      "options": [
+        "nur 1 und 5 sind richtig",
+        "nur 3 und 5 sind richtig",
+        "nur 1, 3 und 5 sind richtig",
+        "nur 1, 2, 3 und 5 sind richtig",
+        "nur 1, 3, 4 und 5 sind richtig"
+      ],
+      "answer": "nur 1, 3 und 5 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 3, 5. CCl₄ (Tetraeder) und PCl₅ (trigonale Bipyramide) sind symmetrisch, die Bindungsdipole heben sich auf. In CH₂Cl₂ sind die Liganden verschieden, SF₄ und NH₃ tragen ein freies Paar."
+    },
+    {
+      "prompt": "Säuren und Basen: Welche Aussagen zu Säure-Base-Konzepten treffen zu?",
+      "statements": [
+        "HCO₃⁻ ist ein Ampholyt.",
+        "Nach Brønsted ist NH₃ eine Base.",
+        "Nach Arrhenius ist BF₃ eine Säure.",
+        "AlCl₃ ist eine Lewis-Säure."
+      ],
+      "options": [
+        "nur 1 und 2 sind richtig",
+        "nur 1 und 4 sind richtig",
+        "nur 2 und 4 sind richtig",
+        "nur 1, 2 und 4 sind richtig",
+        "1 bis 4 = alle sind richtig"
+      ],
+      "answer": "nur 1, 2 und 4 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 2, 4. BF₃ bildet in Wasser kein H⁺ im Sinne von Arrhenius; es ist eine Lewis-Säure (Elektronensextett), ebenso AlCl₃."
+    },
+    {
+      "prompt": "Säuren und Basen: Welche Aussagen zu wässrigen Lösungen mit c = 0,1 mol/l bei 25 °C treffen zu?",
+      "statements": [
+        "Salzsäure hat den pH 1.",
+        "Natronlauge hat den pH 13.",
+        "Essigsäure (pKs 4,75) hat einen pH von etwa 2,9.",
+        "Eine Ammoniumchlorid-Lösung reagiert basisch."
+      ],
+      "options": [
+        "nur 1 und 2 sind richtig",
+        "nur 1 und 3 sind richtig",
+        "nur 2 und 3 sind richtig",
+        "nur 1, 2 und 3 sind richtig",
+        "1 bis 4 = alle sind richtig"
+      ],
+      "answer": "nur 1, 2 und 3 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 2, 3. Essigsäure: pH = ½ · (4,75 + 1) ≈ 2,9. NH₄⁺ ist eine schwache Säure, NH₄Cl-Lösung reagiert schwach sauer (pH ≈ 5,1)."
+    },
+    {
+      "prompt": "Säuren und Basen: Welche Aussagen zu Puffern treffen zu?",
+      "statements": [
+        "Ein Puffer enthält eine schwache Säure und ihre korrespondierende Base.",
+        "Bei pH = pKs ist die Pufferkapazität am größten.",
+        "Eine Mischung aus HCl und NaCl ist ein Puffer.",
+        "Mäßiges Verdünnen mit Wasser ändert den pH eines Puffers kaum."
+      ],
+      "options": [
+        "nur 1 und 2 sind richtig",
+        "nur 1 und 4 sind richtig",
+        "nur 2 und 4 sind richtig",
+        "nur 1, 2 und 4 sind richtig",
+        "1 bis 4 = alle sind richtig"
+      ],
+      "answer": "nur 1, 2 und 4 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 2, 4. HCl ist eine starke Säure, Cl⁻ praktisch keine Base: kein Puffer. Nach Henderson-Hasselbalch hängt der pH nur vom Verhältnis c(A⁻)/c(HA) ab."
+    },
+    {
+      "prompt": "Redox: Welche Oxidationszahlen sind richtig angegeben?",
+      "statements": [
+        "S in Na₂S₂O₃: +2 (Mittelwert)",
+        "Cr in K₂Cr₂O₇: +6",
+        "O in H₂O₂: −2",
+        "Mn in KMnO₄: +7",
+        "N in NH₄⁺: +3"
+      ],
+      "options": [
+        "nur 1 und 2 sind richtig",
+        "nur 1 und 4 sind richtig",
+        "nur 2 und 4 sind richtig",
+        "nur 1, 2 und 4 sind richtig",
+        "nur 1, 2, 3 und 4 sind richtig"
+      ],
+      "answer": "nur 1, 2 und 4 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 2, 4. In Peroxiden hat O die Oxidationszahl −1. In NH₄⁺ hat N −3 (x + 4 = +1)."
+    },
+    {
+      "prompt": "Redox: Welche Aussagen zum Daniell-Element (Zn | Zn²⁺ || Cu²⁺ | Cu) treffen zu?",
+      "statements": [
+        "Zink ist die Anode.",
+        "An der Kathode scheidet sich Kupfer ab.",
+        "Im äußeren Leiter fließen die Elektronen vom Kupfer zum Zink.",
+        "Die Standardzellspannung beträgt 1,10 V."
+      ],
+      "options": [
+        "nur 1 und 2 sind richtig",
+        "nur 1 und 4 sind richtig",
+        "nur 2 und 4 sind richtig",
+        "nur 1, 2 und 4 sind richtig",
+        "1 bis 4 = alle sind richtig"
+      ],
+      "answer": "nur 1, 2 und 4 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 2, 4. Zink wird oxidiert (Anode, Minuspol), die Elektronen fließen vom Zink zum Kupfer. ΔE° = 0,34 V − (−0,76 V) = 1,10 V."
+    },
+    {
+      "prompt": "Redox: Welche Aussagen zur Nernst-Gleichung treffen zu (25 °C)?",
+      "statements": [
+        "Das Potenzial einer Metall/Metallion-Halbzelle steigt mit der Konzentration der Metallionen.",
+        "Pro Zehnerpotenz der Konzentration ändert sich E um 0,059 V / z.",
+        "Das Potenzial von MnO₄⁻/Mn²⁺ ist unabhängig vom pH-Wert.",
+        "Bei einem Konzentrationselement ist ΔE° = 0."
+      ],
+      "options": [
+        "nur 1 und 2 sind richtig",
+        "nur 1 und 4 sind richtig",
+        "nur 2 und 4 sind richtig",
+        "nur 1, 2 und 4 sind richtig",
+        "1 bis 4 = alle sind richtig"
+      ],
+      "answer": "nur 1, 2 und 4 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 2, 4. In der Nernst-Gleichung für MnO₄⁻/Mn²⁺ steht c(H⁺)⁸: Das Potenzial sinkt pro pH-Einheit um etwa 0,094 V."
+    },
+    {
+      "prompt": "Redox: Welche Reaktionen sind Disproportionierungen?",
+      "statements": [
+        "Cl₂ + 2 OH⁻ → Cl⁻ + ClO⁻ + H₂O",
+        "2 H₂O₂ → 2 H₂O + O₂",
+        "Zn + 2 H⁺ → Zn²⁺ + H₂",
+        "2 H₂S + SO₂ → 3 S + 2 H₂O"
+      ],
+      "options": [
+        "nur 1 ist richtig",
+        "nur 2 ist richtig",
+        "nur 1 und 2 sind richtig",
+        "nur 1, 2 und 3 sind richtig",
+        "nur 1, 2 und 4 sind richtig"
+      ],
+      "answer": "nur 1 und 2 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 2. Disproportionierung: ein Element wird gleichzeitig oxidiert und reduziert (Cl 0 → −1/+1; O −1 → −2/0). Die letzte Reaktion ist eine Komproportionierung (S −2 und +4 → 0)."
+    },
+    {
+      "prompt": "Trivialnamen: Welche Zuordnungen von Trivialname und Formel treffen zu?",
+      "statements": [
+        "Soda: Na₂CO₃",
+        "Pottasche: KHCO₃",
+        "Glaubersalz: Na₂SO₄ · 10 H₂O",
+        "Höllenstein: AgNO₃",
+        "Branntkalk: CaCO₃"
+      ],
+      "options": [
+        "nur 1 und 3 sind richtig",
+        "nur 1 und 4 sind richtig",
+        "nur 3 und 4 sind richtig",
+        "nur 1, 3 und 4 sind richtig",
+        "nur 1, 2, 3 und 4 sind richtig"
+      ],
+      "answer": "nur 1, 3 und 4 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 3, 4. Pottasche ist K₂CO₃, Branntkalk ist CaO (CaCO₃ ist Kalk)."
+    },
+    {
+      "prompt": "Trivialnamen: Welche Zuordnungen von Trivialname und Formel treffen zu?",
+      "statements": [
+        "Salmiak: NH₄Cl",
+        "Bittersalz: MgSO₄ · 7 H₂O",
+        "Lachgas: NO",
+        "Kalomel: HgCl₂",
+        "Gips: CaSO₄ · 2 H₂O"
+      ],
+      "options": [
+        "nur 1 und 2 sind richtig",
+        "nur 1 und 5 sind richtig",
+        "nur 2 und 5 sind richtig",
+        "nur 1, 2 und 5 sind richtig",
+        "nur 1, 2, 3 und 5 sind richtig"
+      ],
+      "answer": "nur 1, 2 und 5 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 2, 5. Lachgas ist N₂O, Kalomel ist Hg₂Cl₂ (Quecksilber(I)-chlorid)."
+    },
+    {
+      "prompt": "Stickstoff und Phosphor: Welche Aussagen treffen zu?",
+      "statements": [
+        "N₂ ist wegen der hohen Bindungsenergie der Dreifachbindung reaktionsträge.",
+        "Weißer Phosphor wird unter Wasser aufbewahrt.",
+        "NCl₅ ist eine stabile Verbindung.",
+        "Im P₄-Tetraeder betragen die P–P–P-Winkel 60°.",
+        "Roter Phosphor entzündet sich an der Luft von selbst."
+      ],
+      "options": [
+        "nur 1 und 2 sind richtig",
+        "nur 1 und 4 sind richtig",
+        "nur 2 und 4 sind richtig",
+        "nur 1, 2 und 4 sind richtig",
+        "nur 1, 2, 4 und 5 sind richtig"
+      ],
+      "answer": "nur 1, 2 und 4 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 2, 4. Stickstoff kann sein Oktett nicht aufweiten, NCl₅ gibt es nicht. Selbstentzündlich ist der weiße Phosphor, roter Phosphor ist stabiler."
+    },
+    {
+      "prompt": "Sauerstoff und Schwefel: Welche Aussagen treffen zu?",
+      "statements": [
+        "Ozon ist diamagnetisch.",
+        "Rhombischer Schwefel besteht aus S₈-Ringen.",
+        "H₂S ist bei Raumtemperatur flüssig.",
+        "SO₃ ist das Anhydrid der schwefligen Säure."
+      ],
+      "options": [
+        "nur 1 ist richtig",
+        "nur 2 ist richtig",
+        "nur 1 und 2 sind richtig",
+        "nur 1, 2 und 3 sind richtig",
+        "nur 1, 2 und 4 sind richtig"
+      ],
+      "answer": "nur 1 und 2 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 2. H₂S ist ein Gas (keine starken H-Brücken). SO₃ ist das Anhydrid der Schwefelsäure, SO₂ das der schwefligen Säure."
+    },
+    {
+      "prompt": "Halogene: Welche Aussagen treffen zu?",
+      "statements": [
+        "HF ist in Wasser die stärkste Halogenwasserstoffsäure.",
+        "Brom ist bei Raumtemperatur flüssig.",
+        "Chlor oxidiert Bromid zu Brom.",
+        "Iod oxidiert Bromid zu Brom.",
+        "AgBr ist hellgelb."
+      ],
+      "options": [
+        "nur 2 und 3 sind richtig",
+        "nur 2 und 5 sind richtig",
+        "nur 3 und 5 sind richtig",
+        "nur 2, 3 und 5 sind richtig",
+        "nur 1, 2, 3 und 5 sind richtig"
+      ],
+      "answer": "nur 2, 3 und 5 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 2, 3, 5. HF ist eine schwache Säure (pKs ≈ 3,2), die stärkste ist HI. Die Oxidationskraft sinkt von F₂ zu I₂: Iod kann Bromid nicht oxidieren."
+    },
+    {
+      "prompt": "Kohlenstoff: Welche Aussagen zu Graphit und Diamant treffen zu?",
+      "statements": [
+        "Im Diamant sind die C-Atome sp³-hybridisiert.",
+        "Graphit leitet den Strom entlang der Schichten.",
+        "Diamant ist bei Normalbedingungen thermodynamisch stabiler als Graphit.",
+        "Die Graphitschichten werden durch Van-der-Waals-Kräfte zusammengehalten.",
+        "Diamant hat eine höhere Dichte als Graphit."
+      ],
+      "options": [
+        "nur 1, 2 und 4 sind richtig",
+        "nur 1, 2 und 5 sind richtig",
+        "nur 2, 4 und 5 sind richtig",
+        "nur 1, 2, 4 und 5 sind richtig",
+        "1 bis 5 = alle sind richtig"
+      ],
+      "answer": "nur 1, 2, 4 und 5 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 2, 4, 5. Graphit ist die stabile Modifikation, Diamant ist nur metastabil. Dichte: Diamant 3,51 g/cm³, Graphit 2,26 g/cm³."
+    },
+    {
+      "prompt": "Technische Verfahren: Welche Aussagen zum Haber-Bosch-Verfahren treffen zu?",
+      "statements": [
+        "Die Ammoniaksynthese ist exotherm.",
+        "Druckerhöhung steigert die Gleichgewichtsausbeute.",
+        "Der Katalysator erhöht die Gleichgewichtsausbeute.",
+        "Temperaturerhöhung steigert die Gleichgewichtsausbeute.",
+        "Man verwendet einen Eisenkatalysator."
+      ],
+      "options": [
+        "nur 1 und 2 sind richtig",
+        "nur 1 und 5 sind richtig",
+        "nur 2 und 5 sind richtig",
+        "nur 1, 2 und 5 sind richtig",
+        "nur 1, 2, 3 und 5 sind richtig"
+      ],
+      "answer": "nur 1, 2 und 5 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 2, 5. Ein Katalysator beschleunigt nur die Einstellung des Gleichgewichts. Weil die Reaktion exotherm ist, senkt höhere Temperatur die Ausbeute; man braucht sie nur für die Geschwindigkeit."
+    },
+    {
+      "prompt": "Technische Verfahren: Welche Aussagen zum Linde-Verfahren treffen zu?",
+      "statements": [
+        "Die Abkühlung beruht auf dem Joule-Thomson-Effekt.",
+        "Die Luft kühlt sich beim Verdichten ab.",
+        "Stickstoff siedet bei tieferer Temperatur als Sauerstoff.",
+        "Ein Gegenstrom-Wärmetauscher kühlt die nachströmende Luft vor."
+      ],
+      "options": [
+        "nur 1 und 3 sind richtig",
+        "nur 1 und 4 sind richtig",
+        "nur 3 und 4 sind richtig",
+        "nur 1, 3 und 4 sind richtig",
+        "1 bis 4 = alle sind richtig"
+      ],
+      "answer": "nur 1, 3 und 4 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 3, 4. Beim Verdichten erwärmt sich die Luft, abgekühlt wird sie bei der Entspannung an der Drossel. N₂ siedet bei −196 °C, O₂ bei −183 °C."
+    },
+    {
+      "prompt": "Technische Verfahren: Welche Aussagen zum Thermitverfahren treffen zu?",
+      "statements": [
+        "Aluminium ist das Reduktionsmittel.",
+        "Fe₂O₃ + 2 Al → Al₂O₃ + 2 Fe",
+        "Die Reaktion ist endotherm.",
+        "Die Schlacke besteht aus Aluminiumoxid.",
+        "Eisen(III) wird dabei nur zu Eisen(II) reduziert."
+      ],
+      "options": [
+        "nur 1 und 2 sind richtig",
+        "nur 1 und 4 sind richtig",
+        "nur 2 und 4 sind richtig",
+        "nur 1, 2 und 4 sind richtig",
+        "nur 1, 2, 3 und 4 sind richtig"
+      ],
+      "answer": "nur 1, 2 und 4 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 2, 4. Die Reaktion ist stark exotherm (≈ −850 kJ/mol), Eisen wird bis zum Metall (Oxidationszahl 0) reduziert."
+    },
+    {
+      "prompt": "Komplexe: Welche Aussagen zu Komplexen treffen zu?",
+      "statements": [
+        "[Cu(NH₃)₄]²⁺ heißt Tetraamminkupfer(II)-Ion.",
+        "In K₄[Fe(CN)₆] hat Eisen die Oxidationszahl +3.",
+        "EDTA⁴⁻ ist ein sechszähniger Ligand.",
+        "Cisplatin ist quadratisch-planar gebaut.",
+        "Das Zentralatom wirkt als Lewis-Base."
+      ],
+      "options": [
+        "nur 1 und 3 sind richtig",
+        "nur 1 und 4 sind richtig",
+        "nur 3 und 4 sind richtig",
+        "nur 1, 3 und 4 sind richtig",
+        "nur 1, 2, 3 und 4 sind richtig"
+      ],
+      "answer": "nur 1, 3 und 4 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 3, 4. In K₄[Fe(CN)₆] gilt x + 6 · (−1) = −4, also Fe +2. Das Zentralatom nimmt Elektronenpaare auf und ist die Lewis-Säure."
+    },
+    {
+      "prompt": "Analytik: Welche Aussagen zu Nachweisreaktionen treffen zu?",
+      "statements": [
+        "AgCl löst sich in verdünnter Ammoniaklösung.",
+        "BaSO₄ löst sich in verdünnter Salzsäure.",
+        "Ni²⁺ gibt mit Diacetyldioxim einen roten Niederschlag.",
+        "Fe³⁺ färbt sich mit Thiocyanat rot.",
+        "Natrium färbt die Flamme violett."
+      ],
+      "options": [
+        "nur 1 und 3 sind richtig",
+        "nur 1 und 4 sind richtig",
+        "nur 3 und 4 sind richtig",
+        "nur 1, 3 und 4 sind richtig",
+        "nur 1, 2, 3 und 4 sind richtig"
+      ],
+      "answer": "nur 1, 3 und 4 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 3, 4. BaSO₄ ist säureunlöslich. Natrium färbt die Flamme gelb, Kalium fahlviolett."
+    },
+    {
+      "prompt": "Analytik: Welche Aussagen zum Löslichkeitsprodukt treffen zu?",
+      "statements": [
+        "Ist das Ionenprodukt größer als K_L, fällt ein Niederschlag aus.",
+        "Ein gleichioniger Zusatz erhöht die Löslichkeit.",
+        "Für CaF₂ gilt L = ∛(K_L / 4).",
+        "Die Löslichkeit von Salzen verschiedenen Typs kann man direkt über K_L vergleichen."
+      ],
+      "options": [
+        "nur 1 ist richtig",
+        "nur 3 ist richtig",
+        "nur 1 und 3 sind richtig",
+        "nur 1, 2 und 3 sind richtig",
+        "nur 1, 3 und 4 sind richtig"
+      ],
+      "answer": "nur 1 und 3 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 1, 3. Gleichioniger Zusatz senkt die Löslichkeit. Bei AB und AB₂ muss man L ausrechnen, statt K_L zu vergleichen."
+    },
+    {
+      "prompt": "Lewis-Formeln: Welche Hybridisierungen sind richtig angegeben?",
+      "statements": [
+        "B in BF₃: sp³",
+        "C in Ethin: sp",
+        "O in H₂O: sp²",
+        "N in NH₃: sp³",
+        "C in Graphit: sp²"
+      ],
+      "options": [
+        "nur 2 und 4 sind richtig",
+        "nur 2 und 5 sind richtig",
+        "nur 2, 4 und 5 sind richtig",
+        "nur 1, 2, 4 und 5 sind richtig",
+        "nur 2, 3, 4 und 5 sind richtig"
+      ],
+      "answer": "nur 2, 4 und 5 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 2, 4, 5. BF₃: drei Elektronenpaare → sp². H₂O: vier Elektronenpaare (2 bindend, 2 frei) → sp³."
+    },
+    {
+      "prompt": "Lewis-Formeln: Welche Aussagen zu Formalladungen treffen zu?",
+      "statements": [
+        "Im Ozon trägt das mittlere O-Atom die Formalladung −1.",
+        "Die Summe aller Formalladungen ist gleich der Ladung des Teilchens.",
+        "In CO trägt das C-Atom die Formalladung −1.",
+        "In NH₄⁺ trägt das N-Atom die Formalladung +1."
+      ],
+      "options": [
+        "nur 2 und 3 sind richtig",
+        "nur 2 und 4 sind richtig",
+        "nur 3 und 4 sind richtig",
+        "nur 2, 3 und 4 sind richtig",
+        "1 bis 4 = alle sind richtig"
+      ],
+      "answer": "nur 2, 3 und 4 sind richtig",
+      "fixedOrder": true,
+      "explanation": "Richtig: 2, 3, 4. Mittleres O in O₃: 6 − 2 − 3 = +1; das einfach gebundene äußere O trägt −1."
+    }
+  ]
+}

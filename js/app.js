@@ -148,8 +148,9 @@
   function staticQuestion(q) {
     return {
       prompt: q.prompt,
-      show: null,
-      options: shuffle(q.options),
+      // IMPP-Aussagenkombination: nummerierte Aussagen, Antworten in fester Reihenfolge
+      show: q.statements ? q.statements.map((s, i) => `(${i + 1}) ${s}`).join("\n") : null,
+      options: q.fixedOrder ? q.options.slice() : shuffle(q.options),
       answer: q.answer,
       optionsField: null,
       labelFor: null,
@@ -473,7 +474,7 @@
       ${quizTop(topic, `Frage ${index + 1} von ${questions.length}`, pct)}
       <div class="prompt">${esc(q.prompt)}</div>
       ${q.show && q.showField ? visualHtml(q.show, q.showField) : ""}
-      ${q.show && !q.showField ? `<div class="card">${esc(q.show)}</div>` : ""}
+      ${q.show && !q.showField ? `<div class="card" style="white-space:pre-line">${esc(q.show)}</div>` : ""}
       <div class="options ${q.optionsField ? "structures" : ""}">
         ${q.options.map((opt, i) => `
           <button class="option" data-i="${i}">
@@ -642,6 +643,7 @@
         <div class="card review-item">
           <div><strong>${esc(a.q.prompt)}</strong></div>
           ${a.q.show && a.q.showField ? visualHtml(a.q.show, a.q.showField, "medium", a.q.topicId) : ""}
+          ${a.q.show && !a.q.showField ? `<div class="muted" style="white-space:pre-line">${esc(a.q.show)}</div>` : ""}
           <div class="your">Deine Antwort: ${esc(a.chosenText != null ? a.chosenText : optionLabel(a.q, a.chosen))}</div>
           <div class="right">Richtig: ${esc(a.correctText != null ? a.correctText : optionLabel(a.q, a.q.answer))}</div>
           ${a.q.explanation ? `<div class="muted">${esc(a.q.explanation)}</div>` : ""}
@@ -941,7 +943,7 @@
         <div class="card review-item">
           <div><strong>${esc(a.q.prompt)}</strong></div>
           ${a.q.show && a.q.showField ? visualHtml(a.q.show, a.q.showField, "medium", a.q.topicId) : ""}
-          ${a.q.show && !a.q.showField ? `<div class="muted">${esc(a.q.show)}</div>` : ""}
+          ${a.q.show && !a.q.showField ? `<div class="muted" style="white-space:pre-line">${esc(a.q.show)}</div>` : ""}
           <div class="your">Deine Antwort: ${esc(a.chosenText)}</div>
           <div class="right">Richtig: ${esc(a.correctText)}</div>
           ${a.q.explanation ? `<div class="muted">${esc(a.q.explanation)}</div>` : ""}

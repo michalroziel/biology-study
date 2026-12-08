@@ -40,6 +40,16 @@
     "area": "chemie"
   },
   {
+    "id": "impp-chemistry",
+    "title": "IMPP-Training Chemie",
+    "description": "27 Aussagenkombinationen im IMPP-Stil zu allen Klausurthemen: MO, VSEPR, Säure-Base, Redox, Trivialnamen, Elemente, Verfahren, Komplexe und Analytik.",
+    "file": "data/impp-chemistry.json",
+    "icon": "🎯",
+    "color": "#e67700",
+    "short": "IMPP",
+    "area": "chemie"
+  },
+  {
     "id": "amino-acids",
     "title": "Aminosäuren",
     "description": "Namen, Codes, Seitenkettenklassen, Essentialität und Strukturen der 20 proteinogenen Aminosäuren.",
