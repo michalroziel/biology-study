@@ -2,7 +2,7 @@
   {
     "id": "general-chemistry",
     "title": "Allgemeine Chemie",
-    "description": "MO-Theorie, VSEPR, Säure-Base-Definitionen, Redox und Nernst, chemisches Rechnen und IMPP-Fragen. Mit MO-Schema zum Selbstbefüllen und Gleichungen zum Ausgleichen.",
+    "description": "MO-Theorie, VSEPR, Säure-Base-Definitionen, Redox und Nernst, chemisches Rechnen und Wissensfragen. Mit MO-Schema zum Selbstbefüllen und Gleichungen zum Ausgleichen.",
     "file": "data/general-chemistry.json",
     "icon": "⚛️",
     "color": "#c2255c",
@@ -40,13 +40,13 @@
     "area": "chemie"
   },
   {
-    "id": "impp-chemistry",
-    "title": "IMPP-Training Chemie",
-    "description": "27 Aussagenkombinationen im IMPP-Stil zu allen Klausurthemen: MO, VSEPR, Säure-Base, Redox, Trivialnamen, Elemente, Verfahren, Komplexe und Analytik.",
-    "file": "data/impp-chemistry.json",
+    "id": "combo-chemistry",
+    "title": "Kombinationsfragen Chemie",
+    "description": "27 Aussagenkombinationen zu allen Klausurthemen: MO, VSEPR, Säure-Base, Redox, Trivialnamen, Elemente, Verfahren, Komplexe und Analytik. Eigene Übungsfragen, keine offiziellen Prüfungsfragen.",
+    "file": "data/kombifragen-chemie.json",
     "icon": "🎯",
     "color": "#e67700",
-    "short": "IMPP",
+    "short": "Kombifragen",
     "area": "chemie"
   },
   {

@@ -148,7 +148,7 @@
   function staticQuestion(q) {
     return {
       prompt: q.prompt,
-      // IMPP-Aussagenkombination: nummerierte Aussagen, Antworten in fester Reihenfolge
+      // Aussagenkombination: nummerierte Aussagen, Antworten in fester Reihenfolge
       show: q.statements ? q.statements.map((s, i) => `(${i + 1}) ${s}`).join("\n") : null,
       options: q.fixedOrder ? q.options.slice() : shuffle(q.options),
       answer: q.answer,
@@ -667,7 +667,7 @@
 
   // ---------- Klausur-Simulation ----------
   // Ohne Rückmeldung während der Klausur, mit Timer, Fragenübersicht und
-  // Note nach dem IMPP-Schema (Bestehensgrenze 60 %).
+  // Beispiel-Notenschlüssel (Bestehensgrenze 60 %).
   let examTimer = null;
   let examTask = null; // { get, touched } der gerade angezeigten Aufgabe
 
@@ -707,7 +707,7 @@
             <label class="check"><input type="radio" name="count" value="${n}" ${val("count", "30") === n ? "checked" : ""}> ${n}</label>`).join("")}</div>
           <div class="group-title">Art</div>
           <div class="check-grid">
-            <label class="check"><input type="radio" name="kind" value="mc" ${val("kind", "mc") === "mc" ? "checked" : ""}> Nur Multiple Choice (wie im IMPP)</label>
+            <label class="check"><input type="radio" name="kind" value="mc" ${val("kind", "mc") === "mc" ? "checked" : ""}> Nur Multiple Choice</label>
             <label class="check"><input type="radio" name="kind" value="mixed" ${val("kind", "mc") === "mixed" ? "checked" : ""}> Mit Rechen- und Zuordnungsaufgaben</label>
           </div>
         </fieldset>
@@ -927,7 +927,7 @@
         </div>
       </div>
       <div class="grade-scale">${rows.map(([n, w, r]) => `<div class="${n === g.note ? "on" : ""}"><b>${n}</b><span>${w}</span><small>${r}</small></div>`).join("")}</div>
-      <p class="muted small">Notenschlüssel nach dem Schema des IMPP: bestanden ab 60 %, darüber in Vierteln bis 100 %. Deine Uni kann andere Grenzen verwenden.</p>
+      <p class="muted small">Beispiel-Notenschlüssel: bestanden ab 60 %, darüber in Vierteln bis 100 %. Deine Uni kann andere Grenzen verwenden. Die Simulation nutzt eigene Übungsfragen, keine offiziellen Prüfungsfragen.</p>
       <h2>Nach Thema</h2>
       <div class="topic-bars">${Object.entries(byTopic).map(([tid, t]) => {
         const e = (topicsIndex || []).find((x) => x.id === tid) || { title: tid };

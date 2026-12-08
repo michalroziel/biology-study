@@ -1,7 +1,7 @@
 {
   "id": "general-chemistry",
   "title": "Allgemeine Chemie",
-  "description": "MO-Theorie, VSEPR, Säure-Base-Definitionen, Redox und Nernst, chemisches Rechnen und IMPP-Fragen.",
+  "description": "MO-Theorie, VSEPR, Säure-Base-Definitionen, Redox und Nernst, chemisches Rechnen und Wissensfragen.",
   "fields": {
     "name": "Teilchen",
     "axe": "AXE-Typ",

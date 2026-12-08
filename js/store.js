@@ -112,7 +112,7 @@
     bump("rounds");
   }
 
-  // IMPP-Schema: Bestehensgrenze 60 %, darüber in Vierteln bis 100 %
+  // Beispiel-Schema: Bestehensgrenze 60 %, darüber in Vierteln bis 100 %
   function grade(pct) {
     if (pct >= 90) return { note: 1, word: "sehr gut" };
     if (pct >= 80) return { note: 2, word: "gut" };

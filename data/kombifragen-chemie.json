@@ -1,7 +1,7 @@
 {
-  "id": "impp-chemistry",
-  "title": "IMPP-Training Chemie",
-  "description": "Aussagenkombinationen im IMPP-Stil zu allen Klausurthemen: erst jede Aussage einzeln prüfen, dann die passende Kombination wählen.",
+  "id": "combo-chemistry",
+  "title": "Kombinationsfragen Chemie",
+  "description": "Aussagenkombinationen zu allen Klausurthemen: erst jede Aussage einzeln prüfen, dann die passende Kombination wählen. Eigene Übungsfragen, keine offiziellen Prüfungsfragen.",
   "questions": [
     {
       "prompt": "MO-Theorie: Welche Aussagen zu Sauerstoff-Teilchen treffen nach der MO-Theorie zu?",
