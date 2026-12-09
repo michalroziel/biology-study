@@ -548,7 +548,7 @@
     document.getElementById("after").innerHTML = `
       <div class="feedback ${ok ? "good" : "bad"}">
         <strong>${ok ? pick(PRAISE) : `Noch nicht ganz${sc ? ` (${esc(sc)})` : ""}.${
-          q.kind === "order" || q.kind === "numeric" || q.kind === "text" || q.kind === "balance" || q.kind === "mo" ? ` Richtig ist: ${esc(Tasks.correctText(q))}` : q.kind === "truefalse" ? " Die richtige Antwort ist jeweils umrandet." : q.kind === "cloze" ? " Die richtigen Wörter stehen grün neben den Lücken." : " Die richtigen Antworten stehen grün unter den Feldern."}`}</strong>
+          q.kind === "order" || q.kind === "numeric" || q.kind === "text" || q.kind === "balance" || q.kind === "mo" || q.kind === "ao" ? ` Richtig ist: ${esc(Tasks.correctText(q))}` : q.kind === "truefalse" ? " Die richtige Antwort ist jeweils umrandet." : q.kind === "cloze" ? " Die richtigen Wörter stehen grün neben den Lücken." : " Die richtigen Antworten stehen grün unter den Feldern."}`}</strong>
         ${q.explanation ? `<span>${esc(q.explanation)}</span>` : ""}
       </div>
       <div class="actions"><button class="btn" id="next">${last ? "Auswertung" : "Weiter"} (Enter)</button></div>

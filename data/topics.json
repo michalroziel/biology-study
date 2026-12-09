@@ -10,6 +10,16 @@
     "area": "chemie"
   },
   {
+    "id": "orbitals",
+    "title": "Orbitale & Hybridisierung",
+    "description": "Quantenzahlen, Orbitalformen, Elektronenkonfiguration mit Kästchenschema, Hybridisierung von sp bis sp³d² und σ- und π-Bindungen. Mit 3D-Orbitalen und Hybridisierung Schritt für Schritt.",
+    "file": "data/orbitals.json",
+    "icon": "🌀",
+    "color": "#7048e8",
+    "short": "Orbitale",
+    "area": "chemie"
+  },
+  {
     "id": "inorganic-chemistry",
     "title": "Anorganische Chemie",
     "description": "Trivialnamen (Königswasser & Co.), Besonderheiten von N, O, P, S und Brom, Graphit und Diamant, Haber-Bosch, Linde-Verfahren und Thermitschweißen.",

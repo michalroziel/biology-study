@@ -541,5 +541,112 @@
         "name"
       ]
     }
+  ],
+  "orbitals": [
+    {
+      "title": "Quantenzahlen",
+      "items": [
+        {
+          "name": "Hauptquantenzahl",
+          "formula": "n = 1, 2, 3 …",
+          "note": "Schale. Maximal 2n² Elektronen, n² Orbitale."
+        },
+        {
+          "name": "Nebenquantenzahl",
+          "formula": "l = 0 … n − 1  (s, p, d, f)",
+          "note": "Form des Orbitals, l = Zahl der Knotenebenen."
+        },
+        {
+          "name": "Magnetquantenzahl",
+          "formula": "m = −l … +l  →  2l + 1 Orbitale",
+          "note": "s: 1, p: 3, d: 5, f: 7 Orbitale."
+        },
+        {
+          "name": "Spin",
+          "formula": "s = +½ oder −½",
+          "note": "Pauli: höchstens 2 Elektronen pro Orbital, mit entgegengesetztem Spin."
+        },
+        {
+          "name": "Radiale Knoten",
+          "formula": "n − l − 1",
+          "note": "1s: 0, 2s: 1, 2p: 0, 3s: 2."
+        }
+      ]
+    },
+    {
+      "title": "Elektronenkonfiguration",
+      "items": [
+        {
+          "name": "Aufbauprinzip",
+          "formula": "1s 2s 2p 3s 3p 4s 3d 4p 5s 4d 5p",
+          "note": "Merkhilfe n + l; bei gleichem Wert zuerst kleineres n."
+        },
+        {
+          "name": "Hundsche Regel",
+          "formula": "entartete Orbitale erst einfach, dann doppelt",
+          "note": "N: 2p ↑ ↑ ↑ (drei ungepaarte Elektronen)."
+        },
+        {
+          "name": "Ausnahmen",
+          "formula": "Cr [Ar] 3d⁵ 4s¹ · Cu [Ar] 3d¹⁰ 4s¹",
+          "note": "Halb oder ganz gefüllte d-Schale ist günstiger."
+        },
+        {
+          "name": "Kationen der Übergangsmetalle",
+          "formula": "zuerst 4s, dann 3d abgeben",
+          "note": "Fe²⁺ [Ar] 3d⁶, Fe³⁺ [Ar] 3d⁵, Cu²⁺ [Ar] 3d⁹."
+        }
+      ]
+    },
+    {
+      "title": "Hybridisierung",
+      "items": [
+        {
+          "name": "Zahl der Hybridorbitale",
+          "formula": "σ-Bindungen + freie Elektronenpaare",
+          "note": "π-Bindungen zählen nicht, sie nutzen übrige p-Orbitale."
+        },
+        {
+          "name": "sp",
+          "formula": "2 Orbitale · linear · 180° · 50 % s",
+          "note": "Ethin, CO₂, HCN, BeCl₂ (Gas)."
+        },
+        {
+          "name": "sp²",
+          "formula": "3 Orbitale · trigonal-planar · 120° · 33 % s",
+          "note": "Ethen, BF₃, Benzol, Carbonyl-C."
+        },
+        {
+          "name": "sp³",
+          "formula": "4 Orbitale · tetraedrisch · 109,5° · 25 % s",
+          "note": "CH₄, NH₃ (107°), H₂O (104,5°)."
+        },
+        {
+          "name": "sp³d / sp³d²",
+          "formula": "5 Orbitale trigonal-bipyramidal · 6 Orbitale oktaedrisch",
+          "note": "PCl₅, SF₆ (klassisches Modell, d-Beteiligung umstritten)."
+        }
+      ]
+    },
+    {
+      "title": "σ und π",
+      "items": [
+        {
+          "name": "Einfach-, Doppel-, Dreifachbindung",
+          "formula": "1 σ · 1 σ + 1 π · 1 σ + 2 π",
+          "note": "Ethan 7 σ, Ethen 5 σ + 1 π, Ethin 3 σ + 2 π."
+        },
+        {
+          "name": "Drehbarkeit",
+          "formula": "σ: frei drehbar · π: nicht drehbar",
+          "note": "Deshalb cis-trans-Isomerie bei C=C."
+        },
+        {
+          "name": "C–C-Bindungslänge",
+          "formula": "154 pm (sp³) > 134 pm (sp²) > 120 pm (sp)",
+          "note": "Mehr s-Anteil und mehr Bindungen: kürzer."
+        }
+      ]
+    }
   ]
 }

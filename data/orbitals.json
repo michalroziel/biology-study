@@ -1,0 +1,862 @@
+{
+  "id": "orbitals",
+  "title": "Orbitale & Hybridisierung",
+  "description": "Atomorbitale, Quantenzahlen, Elektronenkonfiguration und Kästchenschema, Hybridisierung von sp bis sp³d² und σ- und π-Bindungen.",
+  "fields": {
+    "name": "Element",
+    "symbol": "Symbol",
+    "config": "Elektronenkonfiguration",
+    "unpaired": "ungepaarte Elektronen",
+    "block": "Block",
+    "note": "Hinweis"
+  },
+  "explain": "{name} ({symbol}): {config}, {block}, ungepaarte Elektronen: {unpaired}. {note}",
+  "questionTypes": [
+    {
+      "id": "orb-config",
+      "label": "Elektronenkonfiguration",
+      "prompt": "Welche Elektronenkonfiguration hat {name} ({symbol}) im Grundzustand?",
+      "answer": "config",
+      "preferSame": "block"
+    },
+    {
+      "id": "orb-reverse",
+      "label": "Element zur Konfiguration",
+      "prompt": "Welches Element hat im Grundzustand die Konfiguration {config}?",
+      "answer": "name",
+      "preferSame": "block"
+    },
+    {
+      "id": "orb-unpaired",
+      "label": "Ungepaarte Elektronen",
+      "prompt": "Wie viele ungepaarte Elektronen hat ein {name}-Atom ({symbol}) im Grundzustand?",
+      "answer": "unpaired"
+    },
+    {
+      "id": "orb-block",
+      "label": "s-, p- oder d-Block",
+      "prompt": "In welchem Block des Periodensystems steht {name} ({symbol})?",
+      "answer": "block"
+    }
+  ],
+  "items": [
+    {
+      "id": "h",
+      "name": "Wasserstoff",
+      "symbol": "H",
+      "config": "1s¹",
+      "unpaired": "1",
+      "block": "s-Block"
+    },
+    {
+      "id": "he",
+      "name": "Helium",
+      "symbol": "He",
+      "config": "1s²",
+      "unpaired": "0",
+      "block": "s-Block"
+    },
+    {
+      "id": "li",
+      "name": "Lithium",
+      "symbol": "Li",
+      "config": "[He] 2s¹",
+      "unpaired": "1",
+      "block": "s-Block"
+    },
+    {
+      "id": "be",
+      "name": "Beryllium",
+      "symbol": "Be",
+      "config": "[He] 2s²",
+      "unpaired": "0",
+      "block": "s-Block"
+    },
+    {
+      "id": "b",
+      "name": "Bor",
+      "symbol": "B",
+      "config": "[He] 2s² 2p¹",
+      "unpaired": "1",
+      "block": "p-Block"
+    },
+    {
+      "id": "c",
+      "name": "Kohlenstoff",
+      "symbol": "C",
+      "config": "[He] 2s² 2p²",
+      "unpaired": "2",
+      "block": "p-Block",
+      "note": "Im Grundzustand nur 2 ungepaarte Elektronen; für vier Bindungen braucht es Promotion und Hybridisierung."
+    },
+    {
+      "id": "n",
+      "name": "Stickstoff",
+      "symbol": "N",
+      "config": "[He] 2s² 2p³",
+      "unpaired": "3",
+      "block": "p-Block",
+      "note": "Drei ungepaarte Elektronen mit parallelem Spin (halb gefülltes p-Niveau)."
+    },
+    {
+      "id": "o",
+      "name": "Sauerstoff",
+      "symbol": "O",
+      "config": "[He] 2s² 2p⁴",
+      "unpaired": "2",
+      "block": "p-Block",
+      "note": "Zwei ungepaarte Elektronen (Hund), passt zu zwei Bindungen wie in H₂O."
+    },
+    {
+      "id": "f",
+      "name": "Fluor",
+      "symbol": "F",
+      "config": "[He] 2s² 2p⁵",
+      "unpaired": "1",
+      "block": "p-Block"
+    },
+    {
+      "id": "ne",
+      "name": "Neon",
+      "symbol": "Ne",
+      "config": "[He] 2s² 2p⁶",
+      "unpaired": "0",
+      "block": "p-Block"
+    },
+    {
+      "id": "na",
+      "name": "Natrium",
+      "symbol": "Na",
+      "config": "[Ne] 3s¹",
+      "unpaired": "1",
+      "block": "s-Block"
+    },
+    {
+      "id": "mg",
+      "name": "Magnesium",
+      "symbol": "Mg",
+      "config": "[Ne] 3s²",
+      "unpaired": "0",
+      "block": "s-Block"
+    },
+    {
+      "id": "al",
+      "name": "Aluminium",
+      "symbol": "Al",
+      "config": "[Ne] 3s² 3p¹",
+      "unpaired": "1",
+      "block": "p-Block"
+    },
+    {
+      "id": "si",
+      "name": "Silicium",
+      "symbol": "Si",
+      "config": "[Ne] 3s² 3p²",
+      "unpaired": "2",
+      "block": "p-Block"
+    },
+    {
+      "id": "p",
+      "name": "Phosphor",
+      "symbol": "P",
+      "config": "[Ne] 3s² 3p³",
+      "unpaired": "3",
+      "block": "p-Block"
+    },
+    {
+      "id": "s",
+      "name": "Schwefel",
+      "symbol": "S",
+      "config": "[Ne] 3s² 3p⁴",
+      "unpaired": "2",
+      "block": "p-Block"
+    },
+    {
+      "id": "cl",
+      "name": "Chlor",
+      "symbol": "Cl",
+      "config": "[Ne] 3s² 3p⁵",
+      "unpaired": "1",
+      "block": "p-Block"
+    },
+    {
+      "id": "ar",
+      "name": "Argon",
+      "symbol": "Ar",
+      "config": "[Ne] 3s² 3p⁶",
+      "unpaired": "0",
+      "block": "p-Block"
+    },
+    {
+      "id": "k",
+      "name": "Kalium",
+      "symbol": "K",
+      "config": "[Ar] 4s¹",
+      "unpaired": "1",
+      "block": "s-Block"
+    },
+    {
+      "id": "ca",
+      "name": "Calcium",
+      "symbol": "Ca",
+      "config": "[Ar] 4s²",
+      "unpaired": "0",
+      "block": "s-Block"
+    },
+    {
+      "id": "sc",
+      "name": "Scandium",
+      "symbol": "Sc",
+      "config": "[Ar] 3d¹ 4s²",
+      "unpaired": "1",
+      "block": "d-Block"
+    },
+    {
+      "id": "ti",
+      "name": "Titan",
+      "symbol": "Ti",
+      "config": "[Ar] 3d² 4s²",
+      "unpaired": "2",
+      "block": "d-Block"
+    },
+    {
+      "id": "v",
+      "name": "Vanadium",
+      "symbol": "V",
+      "config": "[Ar] 3d³ 4s²",
+      "unpaired": "3",
+      "block": "d-Block"
+    },
+    {
+      "id": "cr",
+      "name": "Chrom",
+      "symbol": "Cr",
+      "config": "[Ar] 3d⁵ 4s¹",
+      "unpaired": "6",
+      "block": "d-Block",
+      "note": "Ausnahme: 3d⁵ 4s¹ statt 3d⁴ 4s², halb gefüllte d-Schale ist günstiger."
+    },
+    {
+      "id": "mn",
+      "name": "Mangan",
+      "symbol": "Mn",
+      "config": "[Ar] 3d⁵ 4s²",
+      "unpaired": "5",
+      "block": "d-Block"
+    },
+    {
+      "id": "fe",
+      "name": "Eisen",
+      "symbol": "Fe",
+      "config": "[Ar] 3d⁶ 4s²",
+      "unpaired": "4",
+      "block": "d-Block",
+      "note": "Fe²⁺ = [Ar] 3d⁶, Fe³⁺ = [Ar] 3d⁵: zuerst gehen die 4s-Elektronen."
+    },
+    {
+      "id": "co",
+      "name": "Cobalt",
+      "symbol": "Co",
+      "config": "[Ar] 3d⁷ 4s²",
+      "unpaired": "3",
+      "block": "d-Block"
+    },
+    {
+      "id": "ni",
+      "name": "Nickel",
+      "symbol": "Ni",
+      "config": "[Ar] 3d⁸ 4s²",
+      "unpaired": "2",
+      "block": "d-Block"
+    },
+    {
+      "id": "cu",
+      "name": "Kupfer",
+      "symbol": "Cu",
+      "config": "[Ar] 3d¹⁰ 4s¹",
+      "unpaired": "1",
+      "block": "d-Block",
+      "note": "Ausnahme: 3d¹⁰ 4s¹ statt 3d⁹ 4s², voll besetzte d-Schale ist günstiger."
+    },
+    {
+      "id": "zn",
+      "name": "Zink",
+      "symbol": "Zn",
+      "config": "[Ar] 3d¹⁰ 4s²",
+      "unpaired": "0",
+      "block": "d-Block",
+      "note": "Zn²⁺ = [Ar] 3d¹⁰: diamagnetisch und farblos."
+    },
+    {
+      "id": "ga",
+      "name": "Gallium",
+      "symbol": "Ga",
+      "config": "[Ar] 3d¹⁰ 4s² 4p¹",
+      "unpaired": "1",
+      "block": "p-Block"
+    },
+    {
+      "id": "ge",
+      "name": "Germanium",
+      "symbol": "Ge",
+      "config": "[Ar] 3d¹⁰ 4s² 4p²",
+      "unpaired": "2",
+      "block": "p-Block"
+    },
+    {
+      "id": "as",
+      "name": "Arsen",
+      "symbol": "As",
+      "config": "[Ar] 3d¹⁰ 4s² 4p³",
+      "unpaired": "3",
+      "block": "p-Block"
+    },
+    {
+      "id": "se",
+      "name": "Selen",
+      "symbol": "Se",
+      "config": "[Ar] 3d¹⁰ 4s² 4p⁴",
+      "unpaired": "2",
+      "block": "p-Block"
+    },
+    {
+      "id": "br",
+      "name": "Brom",
+      "symbol": "Br",
+      "config": "[Ar] 3d¹⁰ 4s² 4p⁵",
+      "unpaired": "1",
+      "block": "p-Block"
+    },
+    {
+      "id": "kr",
+      "name": "Krypton",
+      "symbol": "Kr",
+      "config": "[Ar] 3d¹⁰ 4s² 4p⁶",
+      "unpaired": "0",
+      "block": "p-Block"
+    }
+  ],
+  "animations": [
+    {
+      "id": "orbitals",
+      "title": "Atomorbitale in 3D",
+      "type": "orbitals",
+      "description": "s-, p- und d-Orbitale zum Drehen, mit Vorzeichen der Wellenfunktion, Knotenebenen und Quantenzahlen."
+    },
+    {
+      "id": "hybridization",
+      "title": "Hybridisierung Schritt für Schritt",
+      "type": "hybridization",
+      "description": "Grundzustand, Promotion, Mischen und Bindung als Kästchenschema und in 3D: CH₄, NH₃, H₂O, BF₃, Ethen, Ethin, BeCl₂, PCl₅ und SF₆."
+    },
+    {
+      "id": "sigmapi",
+      "title": "σ- und π-Bindung",
+      "type": "sigmaPi",
+      "description": "Ethan, Ethen und Ethin in 3D. Verdrehe die C–C-Achse und sieh, warum die Doppelbindung nicht frei drehbar ist."
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Welche Kombination von Quantenzahlen ist NICHT möglich?",
+      "options": [
+        "n = 2, l = 2",
+        "n = 3, l = 2",
+        "n = 1, l = 0",
+        "n = 4, l = 3"
+      ],
+      "answer": "n = 2, l = 2",
+      "explanation": "l darf höchstens n − 1 sein. In der zweiten Schale gibt es also nur s- und p-Orbitale, keine 2d-Orbitale."
+    },
+    {
+      "prompt": "Was beschreibt die Nebenquantenzahl l?",
+      "options": [
+        "Die Form des Orbitals (s, p, d, f)",
+        "Die Größe und Energie der Schale",
+        "Die räumliche Ausrichtung des Orbitals",
+        "Die Spinrichtung des Elektrons"
+      ],
+      "answer": "Die Form des Orbitals (s, p, d, f)",
+      "explanation": "n: Schale (Größe, Energie), l: Form, m: Orientierung im Raum, s: Spin (+½ oder −½)."
+    },
+    {
+      "prompt": "Welche Aussage beschreibt das Pauli-Prinzip?",
+      "options": [
+        "In einem Atom stimmen zwei Elektronen nie in allen vier Quantenzahlen überein.",
+        "Entartete Orbitale werden zuerst einfach besetzt.",
+        "Orbitale werden in der Reihenfolge steigender Energie besetzt.",
+        "Elektronen halten sich bevorzugt in Kernnähe auf."
+      ],
+      "answer": "In einem Atom stimmen zwei Elektronen nie in allen vier Quantenzahlen überein.",
+      "explanation": "Daraus folgt: ein Orbital fasst höchstens zwei Elektronen mit entgegengesetztem Spin. Die zweite Antwort ist die Hundsche Regel, die dritte das Aufbauprinzip."
+    },
+    {
+      "prompt": "Wie viele Knotenebenen hat ein p-Orbital?",
+      "options": [
+        "1",
+        "0",
+        "2",
+        "3"
+      ],
+      "answer": "1",
+      "explanation": "Die Zahl der Knotenebenen (Winkelknoten) ist gleich l. p: l = 1, also eine Ebene durch den Kern. d-Orbitale haben zwei."
+    },
+    {
+      "prompt": "Warum wird bei Kalium zuerst das 4s- und nicht das 3d-Orbital besetzt?",
+      "options": [
+        "Bei K liegt 4s energetisch tiefer als 3d, weil s-Elektronen stärker zum Kern durchdringen.",
+        "3d-Orbitale gibt es erst ab der 4. Periode nicht mehr.",
+        "Das 4s-Orbital ist größer und bietet mehr Platz.",
+        "Nach dem Pauli-Prinzip muss jede Schale erst ein s-Elektron haben."
+      ],
+      "answer": "Bei K liegt 4s energetisch tiefer als 3d, weil s-Elektronen stärker zum Kern durchdringen.",
+      "explanation": "s-Orbitale haben Aufenthaltswahrscheinlichkeit nahe am Kern und werden weniger abgeschirmt. Deshalb gilt die Aufbaureihenfolge … 3p, 4s, 3d, 4p."
+    },
+    {
+      "prompt": "Welche Elektronenkonfiguration hat das Fe³⁺-Ion?",
+      "options": [
+        "[Ar] 3d⁵",
+        "[Ar] 3d³ 4s²",
+        "[Ar] 3d⁶",
+        "[Ar] 3d⁴ 4s¹"
+      ],
+      "answer": "[Ar] 3d⁵",
+      "explanation": "Fe = [Ar] 3d⁶ 4s². Bei Kationen der Übergangsmetalle gehen zuerst die 4s-Elektronen, dann ein 3d-Elektron: 3d⁵, halb gefüllt, 5 ungepaarte Elektronen."
+    },
+    {
+      "prompt": "Welches Teilchen ist paramagnetisch?",
+      "options": [
+        "Cu²⁺",
+        "Zn²⁺",
+        "Cu⁺",
+        "Ca²⁺"
+      ],
+      "answer": "Cu²⁺",
+      "explanation": "Cu²⁺ = [Ar] 3d⁹ hat ein ungepaartes Elektron. Zn²⁺ und Cu⁺ (3d¹⁰) und Ca²⁺ ([Ar]) sind diamagnetisch."
+    },
+    {
+      "prompt": "Was versteht man unter Hybridisierung?",
+      "options": [
+        "Rechnerisches Mischen von Atomorbitalen eines Atoms zu gleich vielen, gleichwertigen Hybridorbitalen",
+        "Die Überlappung von Orbitalen zweier Atome zu einer Bindung",
+        "Das Anheben eines Elektrons in ein höheres Orbital",
+        "Die Bildung bindender und antibindender Molekülorbitale"
+      ],
+      "answer": "Rechnerisches Mischen von Atomorbitalen eines Atoms zu gleich vielen, gleichwertigen Hybridorbitalen",
+      "explanation": "Aus n Atomorbitalen entstehen immer n Hybridorbitale. Die Promotion (dritte Antwort) ist nur ein Zwischenschritt, die vierte Antwort beschreibt die MO-Theorie."
+    },
+    {
+      "prompt": "Wie viel s-Anteil hat ein sp²-Hybridorbital?",
+      "options": [
+        "33 %",
+        "25 %",
+        "50 %",
+        "66 %"
+      ],
+      "answer": "33 %",
+      "explanation": "sp² = ein s- und zwei p-Orbitale, also ⅓ s-Charakter. sp: 50 %, sp³: 25 %."
+    },
+    {
+      "prompt": "Warum ist die C–H-Bindung in Ethin acider als in Ethan?",
+      "options": [
+        "Das sp-Orbital hat 50 % s-Anteil und hält das freie Elektronenpaar im Anion näher am Kern.",
+        "Ethin hat mehr H-Atome als Ethan.",
+        "Die π-Bindungen geben Elektronen an das H ab.",
+        "sp³-Kohlenstoff ist elektronegativer als sp-Kohlenstoff."
+      ],
+      "answer": "Das sp-Orbital hat 50 % s-Anteil und hält das freie Elektronenpaar im Anion näher am Kern.",
+      "explanation": "Mehr s-Charakter heißt höhere Elektronegativität des C. Das Acetylid-Anion ist dadurch stabiler (pKs Ethin ≈ 25, Ethan ≈ 50)."
+    },
+    {
+      "prompt": "Welche Hybridisierung hat das N-Atom im Ammonium-Ion NH₄⁺?",
+      "options": [
+        "sp³",
+        "sp²",
+        "sp",
+        "sp³d"
+      ],
+      "answer": "sp³",
+      "explanation": "Vier σ-Bindungen, kein freies Paar: tetraedrisch, sp³, isoelektronisch zu CH₄."
+    },
+    {
+      "prompt": "Welche Hybridisierung hat das C-Atom im Carbonyl-Kohlenstoff von Aceton?",
+      "options": [
+        "sp²",
+        "sp³",
+        "sp",
+        "sp³d"
+      ],
+      "answer": "sp²",
+      "explanation": "Drei σ-Bindungen (zwei C, ein O) und eine π-Bindung zum O: trigonal-planar, sp²."
+    },
+    {
+      "prompt": "Welche Aussage zur π-Bindung trifft zu?",
+      "options": [
+        "Sie entsteht durch seitliche Überlappung paralleler p-Orbitale.",
+        "Sie liegt auf der Verbindungsachse der beiden Kerne.",
+        "Sie kann ohne σ-Bindung zwischen zwei Atomen bestehen.",
+        "Sie ist rotationssymmetrisch zur Bindungsachse."
+      ],
+      "answer": "Sie entsteht durch seitliche Überlappung paralleler p-Orbitale.",
+      "explanation": "Die Elektronendichte liegt ober- und unterhalb der Kernverbindungsachse. Deshalb ist die Drehung um eine Doppelbindung gehindert."
+    },
+    {
+      "prompt": "Warum gibt es bei But-2-en cis- und trans-Isomere, bei Butan aber keine entsprechenden Isomere?",
+      "options": [
+        "Die π-Bindung verhindert die Drehung um die C=C-Achse.",
+        "Butan hat keine C–C-Bindung in der Mitte.",
+        "Die C-Atome in Butan sind sp²-hybridisiert.",
+        "σ-Bindungen sind starrer als π-Bindungen."
+      ],
+      "answer": "Die π-Bindung verhindert die Drehung um die C=C-Achse.",
+      "explanation": "Zum Drehen müsste die π-Bindung gebrochen werden (≈ 270 kJ/mol). Um eine C–C-Einfachbindung ist die Drehung bei Raumtemperatur praktisch frei."
+    },
+    {
+      "prompt": "Welches Molekül enthält ein sp-hybridisiertes Kohlenstoffatom?",
+      "options": [
+        "CO₂",
+        "CH₄",
+        "H₂C=O",
+        "C₆H₆"
+      ],
+      "answer": "CO₂",
+      "explanation": "Im CO₂ hat C zwei σ- und zwei π-Bindungen: linear, sp. Formaldehyd und Benzol: sp², Methan: sp³."
+    },
+    {
+      "prompt": "Welche Geometrie hat ein sp³d²-hybridisiertes Zentralatom ohne freie Elektronenpaare?",
+      "options": [
+        "oktaedrisch",
+        "trigonal-bipyramidal",
+        "quadratisch-planar",
+        "tetraedrisch"
+      ],
+      "answer": "oktaedrisch",
+      "explanation": "Sechs Hybridorbitale zeigen in die Ecken eines Oktaeders (Beispiel SF₆). Mit zwei freien Paaren (XeF₄) wird das Molekül quadratisch-planar."
+    },
+    {
+      "prompt": "Warum zeigt BF₃ Lewis-Säure-Eigenschaften?",
+      "options": [
+        "Am sp²-Bor bleibt ein leeres p-Orbital, das ein Elektronenpaar aufnehmen kann.",
+        "Bor hat ein freies Elektronenpaar.",
+        "Die B–F-Bindungen enthalten π-Bindungen, die Protonen abgeben.",
+        "BF₃ ist sp³-hybridisiert und tetraedrisch."
+      ],
+      "answer": "Am sp²-Bor bleibt ein leeres p-Orbital, das ein Elektronenpaar aufnehmen kann.",
+      "explanation": "Mit NH₃ bildet BF₃ das Addukt F₃B–NH₃, dabei wird B sp³-hybridisiert."
+    },
+    {
+      "prompt": "Welche Aussage über das Benzolmolekül trifft zu?",
+      "options": [
+        "Alle C-Atome sind sp²-hybridisiert, die sechs p-Elektronen sind über den Ring delokalisiert.",
+        "Benzol hat drei kurze und drei lange C–C-Bindungen.",
+        "Die C-Atome sind sp³-hybridisiert, deshalb ist der Ring gewellt.",
+        "Benzol enthält sechs π-Bindungen."
+      ],
+      "answer": "Alle C-Atome sind sp²-hybridisiert, die sechs p-Elektronen sind über den Ring delokalisiert.",
+      "explanation": "Alle C–C-Bindungen sind gleich lang (139 pm), der Ring ist planar. In Lewis-Schreibweise sind es drei π-Bindungen (Mesomerie)."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t-aofill",
+      "label": "Kästchenschema selbst befüllen",
+      "type": "aofill",
+      "species": [
+        "C",
+        "N",
+        "O",
+        "F",
+        "P",
+        "S",
+        "Cl",
+        "Cr",
+        "Mn",
+        "Fe",
+        "Fe2+",
+        "Fe3+",
+        "Cu",
+        "Cu+",
+        "Cu2+",
+        "Zn2+",
+        "Mn2+",
+        "Co2+",
+        "O2-",
+        "Cl-"
+      ]
+    },
+    {
+      "id": "t-sigmapi",
+      "label": "σ- und π-Bindungen zählen",
+      "type": "calc",
+      "generator": "sigmaPi",
+      "count": 5
+    },
+    {
+      "id": "t-quantum",
+      "label": "Quantenzahlen: Orbitale und Elektronen zählen",
+      "type": "calc",
+      "generator": "quantum",
+      "count": 5
+    },
+    {
+      "id": "t-orb-match",
+      "label": "Zuordnen: Orbitale und Hybride",
+      "type": "match",
+      "sets": [
+        {
+          "prompt": "Ordne die Quantenzahl ihrer Bedeutung zu.",
+          "pairs": [
+            [
+              "Hauptquantenzahl n",
+              "Schale, Größe und Energie"
+            ],
+            [
+              "Nebenquantenzahl l",
+              "Form des Orbitals"
+            ],
+            [
+              "Magnetquantenzahl m",
+              "Ausrichtung im Raum"
+            ],
+            [
+              "Spinquantenzahl s",
+              "+½ oder −½"
+            ]
+          ],
+          "explanation": "Zwei Elektronen eines Atoms unterscheiden sich in mindestens einer der vier Quantenzahlen (Pauli)."
+        },
+        {
+          "prompt": "Welche Geometrie haben die Hybridorbitale?",
+          "pairs": [
+            [
+              "sp",
+              "linear, 180°"
+            ],
+            [
+              "sp²",
+              "trigonal-planar, 120°"
+            ],
+            [
+              "sp³",
+              "tetraedrisch, 109,5°"
+            ],
+            [
+              "sp³d",
+              "trigonal-bipyramidal, 90° und 120°"
+            ],
+            [
+              "sp³d²",
+              "oktaedrisch, 90°"
+            ]
+          ],
+          "explanation": "Die Hybridorbitale weichen sich maximal aus, genau wie im VSEPR-Modell."
+        },
+        {
+          "prompt": "Wie ist das markierte Atom hybridisiert?",
+          "pairs": [
+            [
+              "N in NH₃",
+              "sp³"
+            ],
+            [
+              "O in H₂O",
+              "sp³"
+            ],
+            [
+              "B in BF₃",
+              "sp²"
+            ],
+            [
+              "C in H₂C=O",
+              "sp²"
+            ],
+            [
+              "C in HC≡N",
+              "sp"
+            ],
+            [
+              "mittleres C in Allen (H₂C=C=CH₂)",
+              "sp"
+            ],
+            [
+              "C in Benzol",
+              "sp²"
+            ],
+            [
+              "P in PCl₅",
+              "sp³d"
+            ]
+          ],
+          "choices": [
+            "sp",
+            "sp²",
+            "sp³",
+            "sp³d",
+            "sp³d²"
+          ],
+          "explanation": "Zahl der Hybridorbitale = σ-Bindungen + freie Elektronenpaare am Atom. π-Bindungen nutzen nicht hybridisierte p-Orbitale."
+        },
+        {
+          "prompt": "Welche Unterschale hat wie viele Orbitale?",
+          "pairs": [
+            [
+              "s",
+              "1 Orbital"
+            ],
+            [
+              "p",
+              "3 Orbitale"
+            ],
+            [
+              "d",
+              "5 Orbitale"
+            ],
+            [
+              "f",
+              "7 Orbitale"
+            ]
+          ],
+          "explanation": "2l + 1 Orbitale pro Unterschale."
+        }
+      ]
+    },
+    {
+      "id": "t-orb-order",
+      "label": "Ordnen",
+      "type": "order",
+      "sets": [
+        {
+          "prompt": "Ordne die Orbitale in der Reihenfolge, in der sie nach dem Aufbauprinzip besetzt werden.",
+          "steps": [
+            "1s",
+            "2s",
+            "2p",
+            "3s",
+            "3p",
+            "4s",
+            "3d",
+            "4p"
+          ],
+          "explanation": "Merkhilfe: n + l. Bei gleichem n + l zuerst das kleinere n (4s vor 3d, weil 4 + 0 < 3 + 2)."
+        },
+        {
+          "prompt": "Ordne nach steigendem s-Anteil des Hybridorbitals.",
+          "steps": [
+            "sp³ (25 %)",
+            "sp² (33 %)",
+            "sp (50 %)"
+          ],
+          "explanation": "Mehr s-Anteil: kürzere Bindung, höhere Elektronegativität des C-Atoms, acidere C–H-Bindung."
+        },
+        {
+          "prompt": "Ordne nach abnehmender C–C-Bindungslänge.",
+          "steps": [
+            "Ethan (154 pm)",
+            "Benzol (139 pm)",
+            "Ethen (134 pm)",
+            "Ethin (120 pm)"
+          ],
+          "explanation": "Mehr Bindungen zwischen den C-Atomen und mehr s-Anteil machen die Bindung kürzer."
+        },
+        {
+          "prompt": "Ordne die Schritte des Hybridisierungsmodells am Beispiel CH₄.",
+          "steps": [
+            "Grundzustand 2s² 2p²",
+            "Promotion zu 2s¹ 2p³",
+            "Mischen zu vier sp³-Orbitalen",
+            "Überlappung mit vier H-1s-Orbitalen"
+          ],
+          "explanation": "Die Promotion kostet Energie, die zwei zusätzlichen Bindungen bringen mehr zurück."
+        }
+      ]
+    },
+    {
+      "id": "t-orb-tf",
+      "label": "Richtig oder falsch?",
+      "type": "truefalse",
+      "count": 4,
+      "n": 5,
+      "statements": [
+        {
+          "s": "Ein Orbital kann höchstens zwei Elektronen aufnehmen.",
+          "a": true,
+          "why": "Pauli-Prinzip: die beiden müssen entgegengesetzten Spin haben."
+        },
+        {
+          "s": "Die drei 2p-Orbitale haben unterschiedliche Energien.",
+          "a": false,
+          "why": "Im freien Atom sind sie entartet (gleiche Energie)."
+        },
+        {
+          "s": "Ein 2s-Orbital hat eine kugelförmige Knotenfläche.",
+          "a": true,
+          "why": "Radiale Knoten: n − l − 1 = 1."
+        },
+        {
+          "s": "Nach der Hundschen Regel wird im 2p-Niveau des Stickstoffs zuerst ein Orbital doppelt besetzt.",
+          "a": false,
+          "why": "Zuerst jedes p-Orbital einfach mit parallelem Spin: N hat drei ungepaarte Elektronen."
+        },
+        {
+          "s": "Chrom hat die Konfiguration [Ar] 3d⁵ 4s¹.",
+          "a": true,
+          "why": "Ausnahme durch die günstige halb gefüllte d-Schale."
+        },
+        {
+          "s": "Bei Fe²⁺ sind die beiden 4s-Elektronen noch vorhanden.",
+          "a": false,
+          "why": "Fe²⁺ = [Ar] 3d⁶, die 4s-Elektronen werden zuerst abgegeben."
+        },
+        {
+          "s": "Aus vier Atomorbitalen entstehen bei der Hybridisierung vier Hybridorbitale.",
+          "a": true,
+          "why": "Die Zahl der Orbitale bleibt immer erhalten."
+        },
+        {
+          "s": "Eine Doppelbindung besteht aus zwei σ-Bindungen.",
+          "a": false,
+          "why": "Eine σ- und eine π-Bindung."
+        },
+        {
+          "s": "Die Drehung um eine C–C-Einfachbindung ist bei Raumtemperatur praktisch frei.",
+          "a": true,
+          "why": "Die σ-Bindung ist rotationssymmetrisch; die Barriere im Ethan beträgt nur etwa 12 kJ/mol."
+        },
+        {
+          "s": "Im Ethen-Molekül liegen alle sechs Atome in einer Ebene.",
+          "a": true,
+          "why": "Die p-Orbitale der π-Bindung müssen parallel stehen, das hält das Molekül planar."
+        },
+        {
+          "s": "Freie Elektronenpaare am Zentralatom zählen bei der Bestimmung der Hybridisierung nicht mit.",
+          "a": false,
+          "why": "Sie besetzen ebenfalls Hybridorbitale, z. B. NH₃: 3 σ + 1 freies Paar = sp³."
+        },
+        {
+          "s": "π-Bindungen nutzen nicht hybridisierte p-Orbitale.",
+          "a": true,
+          "why": "Deshalb ist ein C mit Doppelbindung sp², mit Dreifachbindung sp."
+        }
+      ]
+    },
+    {
+      "id": "t-orb-cloze",
+      "label": "Lückentexte",
+      "type": "cloze",
+      "sets": [
+        {
+          "text": "Im Methan mischen ein [[2s]]- und drei [[2p]]-Orbitale zu vier [[sp³]]-Hybridorbitalen. Sie zeigen in die Ecken eines [[Tetraeders]], der Bindungswinkel beträgt [[109,5]]°.",
+          "explanation": "Jedes sp³-Orbital überlappt mit einem H-1s-Orbital zu einer σ-Bindung."
+        },
+        {
+          "text": "Im Ethen ist jedes C-Atom [[sp²]]-hybridisiert. Das übrig gebliebene [[p]]-Orbital überlappt seitlich mit dem des Nachbaratoms zu einer [[π]]-Bindung. Die C=C-Doppelbindung besteht also aus einer [[σ]]- und einer π-Bindung.",
+          "explanation": "Deshalb ist die Doppelbindung nicht frei drehbar."
+        },
+        {
+          "text": "Nach dem [[Aufbauprinzip]] werden Orbitale nach steigender Energie besetzt, nach dem [[Pauli]]-Prinzip höchstens mit zwei Elektronen, und nach der [[Hund]]schen Regel werden entartete Orbitale zuerst einfach besetzt.",
+          "explanation": "Diese drei Regeln reichen, um das Kästchenschema der meisten Atome aufzustellen."
+        }
+      ]
+    }
+  ]
+}

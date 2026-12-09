@@ -10,6 +10,7 @@
  *   seq    Sequenz eintippen (DNA, mRNA, Peptid)             (generator)
  *   balance  Reaktionsgleichung ausgleichen, mit Live-Bilanz (sets mit left/right/coef)
  *   mofill   MO-Schema per Klick befüllen + Bindungsordnung (species)
+ *   aofill   Kästchenschema (Atomorbitale) per Klick befüllen + ungepaarte Elektronen (species, braucht js/orbitals.js)
  *
  * Tasks.makers(topic, spec) liefert Funktionen, die je eine Frage erzeugen.
  * Tasks.render / check / answerText / correctText werden von app.js genutzt. */
@@ -668,6 +669,45 @@
     };
   };
 
+  // σ- und π-Bindungen zählen: [Name, Formel, σ, π, Hinweis]
+  CALC.sigmaPi = () => {
+    const M = [
+      ["Ethan", "H₃C–CH₃", 7, 0, "6 C–H + 1 C–C, nur Einfachbindungen"],
+      ["Ethen", "H₂C=CH₂", 5, 1, "4 C–H + 1 C–C-σ, dazu 1 π in der Doppelbindung"],
+      ["Ethin", "HC≡CH", 3, 2, "2 C–H + 1 C–C-σ, die Dreifachbindung enthält 2 π"],
+      ["Kohlendioxid", "O=C=O", 2, 2, "jede C=O-Doppelbindung ist 1 σ + 1 π"],
+      ["Blausäure", "H–C≡N", 2, 2, "C–H + C–N-σ, C≡N enthält 2 π"],
+      ["Stickstoff", "N≡N", 1, 2, "Dreifachbindung = 1 σ + 2 π"],
+      ["Formaldehyd", "H₂C=O", 3, 1, "2 C–H + 1 C=O (σ + π)"],
+      ["Benzol", "C₆H₆", 12, 3, "6 C–C + 6 C–H σ-Bindungen, 3 π-Bindungen (delokalisiert, 6 π-Elektronen)"],
+      ["Essigsäure", "CH₃COOH", 7, 1, "3 C–H, C–C, C=O, C–O, O–H; nur die C=O enthält eine π-Bindung"],
+      ["Propen", "H₂C=CH–CH₃", 8, 1, "6 C–H + 2 C–C, eine Doppelbindung"],
+      ["Acrylnitril", "H₂C=CH–C≡N", 6, 3, "3 C–H + C=C-σ + C–C + C≡N-σ; π: 1 aus C=C, 2 aus C≡N"],
+      ["Harnstoff", "(H₂N)₂C=O", 7, 1, "4 N–H + 2 C–N + 1 C=O, nur C=O hat eine π-Bindung"],
+      ["Aceton", "(CH₃)₂C=O", 9, 1, "6 C–H + 2 C–C + 1 C=O"],
+      ["Allen", "H₂C=C=CH₂", 6, 2, "4 C–H + 2 C–C-σ, zwei Doppelbindungen (das mittlere C ist sp-hybridisiert)"]
+    ];
+    const m = pick(M), askPi = Math.random() < 0.5;
+    return {
+      prompt: `Wie viele ${askPi ? "π" : "σ"}-Bindungen hat ${m[0]} (${m[1]})?`,
+      answer: askPi ? m[3] : m[2], tolerance: { abs: 0.01 }, unit: "",
+      explanation: `${m[0]}: ${m[2]} σ und ${m[3]} π. ${m[4]}. Regel: jede Bindung enthält genau eine σ-Bindung, eine Doppelbindung zusätzlich 1 π, eine Dreifachbindung 2 π.`
+    };
+  };
+
+  // Quantenzahlen: Orbitale und Elektronen pro Schale bzw. Unterschale
+  CALC.quantum = () => {
+    const kind = pick(["shellE", "shellO", "subO", "subE", "lmax"]);
+    const n = pick([1, 2, 3, 4]);
+    const L = "spdf";
+    if (kind === "shellE") return { prompt: `Wie viele Elektronen passen maximal in die Schale mit n = ${n}?`, answer: 2 * n * n, tolerance: { abs: 0.01 }, unit: "", explanation: `Maximal 2n² Elektronen: 2 · ${n}² = ${2 * n * n}. Jedes der n² = ${n * n} Orbitale fasst 2 Elektronen (Pauli-Prinzip).` };
+    if (kind === "shellO") return { prompt: `Wie viele Orbitale gibt es in der Schale mit n = ${n}?`, answer: n * n, tolerance: { abs: 0.01 }, unit: "", explanation: `n² Orbitale: ${n}² = ${n * n} (l läuft von 0 bis ${n - 1}, jedes l hat 2l + 1 Orbitale: ${Array.from({ length: n }, (_, l) => 2 * l + 1).join(" + ")}).` };
+    if (kind === "lmax") return { prompt: `Welchen größten Wert kann die Nebenquantenzahl l in der Schale n = ${n} annehmen?`, answer: n - 1, tolerance: { abs: 0.01 }, unit: "", explanation: `l = 0 … n − 1, also höchstens ${n - 1} (${L.slice(0, n).split("").join(", ")}-Orbitale).` };
+    const l = pick([0, 1, 2, 3]);
+    if (kind === "subO") return { prompt: `Wie viele Orbitale hat eine ${L[l]}-Unterschale (l = ${l})?`, answer: 2 * l + 1, tolerance: { abs: 0.01 }, unit: "", explanation: `2l + 1 = ${2 * l + 1} Orbitale, die Magnetquantenzahl m läuft von −${l} bis +${l}.` };
+    return { prompt: `Wie viele Elektronen passen maximal in eine ${L[l]}-Unterschale?`, answer: 2 * (2 * l + 1), tolerance: { abs: 0.01 }, unit: "", explanation: `${2 * l + 1} Orbitale × 2 Elektronen = ${2 * (2 * l + 1)}.` };
+  };
+
   T.calc = (topic, spec) => Array.from({ length: spec.count || 5 }, () => () => {
     const gen = CALC[spec.generator];
     if (!gen) throw new Error(`Unbekannter Rechenaufgaben-Typ: ${spec.generator}`);
@@ -786,6 +826,40 @@
       explanation: (() => { const a = Chem.analyse(sp.set, Chem.occupancy(id)); return `${a.bond} bindende, ${a.anti} antibindende Elektronen → BO = ${de(a.order)}. ${sp.label} ist ${a.magnetic}. ${sp.set === "mix" ? "Bei Li₂ bis N₂ liegt π2p wegen der s-p-Mischung unter σ2p." : sp.set === "nomix" ? "Ab O₂ liegt σ2p unter π2p." : ""} Entartete Orbitale werden erst einfach, dann doppelt besetzt (Hundsche Regel).`; })()
     };
   });
+
+  // ---------- Kästchenschema (Atomorbitale) selbst befüllen ----------
+  T.aofill = (topic, spec) => (spec.species || []).map((id) => () => {
+    const sp = Orb.parseSpecies(id), L = Orb.layout(id);
+    const ion = sp.q !== 0;
+    const tm = sp.z >= 21 && sp.z <= 30;
+    const up = Orb.unpaired(id);
+    return {
+      kind: "ao",
+      prompt: `Fülle das Kästchenschema für ${ion ? `das Ion ${sp.label}` : `ein ${sp.name}-Atom (${sp.label})`} im Grundzustand aus${L.core ? ` (Rumpf [${L.core}] ist vorgegeben)` : ""} und gib die Zahl der ungepaarten Elektronen an.`,
+      species: id,
+      correct: Orb.correctBoxes(id),
+      unpaired: up,
+      explanation: `${sp.label}: ${Orb.configText(id)}. ${sp.z === 24 || sp.z === 29 ? "Ausnahme: ein halb bzw. ganz gefülltes 3d-Niveau ist besonders günstig, deshalb wandert ein 4s-Elektron in die 3d-Orbitale. " : ""}${ion && tm ? "Bei Übergangsmetall-Kationen werden zuerst die 4s-Elektronen abgegeben, dann 3d. " : ""}${sp.q < 0 ? "Das Anion hat zusätzliche Elektronen und damit Edelgaskonfiguration. " : ""}Hundsche Regel: entartete Orbitale erst einfach (mit parallelem Spin), dann doppelt besetzen. ${up === 1 ? "1 ungepaartes Elektron" : `${up} ungepaarte Elektronen`}${up ? " (paramagnetisch)" : " (diamagnetisch)"}.`
+    };
+  });
+
+  function aoWrong(q, occ) {
+    const L = Orb.layout(q.species), wrong = new Set();
+    let k = 0;
+    L.subs.forEach((sub) => {
+      const n = Orb.CAP[sub[1]] / 2;
+      const a = occ.slice(k, k + n).sort().join(), b = q.correct.slice(k, k + n).sort().join();
+      if (a !== b) wrong.add(sub);
+      k += n;
+    });
+    return wrong;
+  }
+  function aoText(id, occ) {
+    const L = Orb.layout(id);
+    let k = 0;
+    const parts = L.subs.map((sub) => { const n = Orb.CAP[sub[1]] / 2; const e = occ.slice(k, k + n).reduce((a, b) => a + b, 0); k += n; return e ? `${sub}${String(e).split("").map((d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]).join("")}` : ""; }).filter(Boolean);
+    return `${L.core ? `[${L.core}] ` : ""}${parts.join(" ")}`.trim();
+  }
 
   function eqText(q, coefs) {
     const term = (f, c) => `${c && c !== 1 ? c + " " : ""}${Chem.pretty(f)}`;
@@ -974,6 +1048,32 @@
       return () => ({ occ: occ.slice(), bo: el.querySelector("#mo-bo").value });
     }
 
+    if (q.kind === "ao") {
+      const occ = q.correct.map(() => 0);
+      el.innerHTML = `<div class="anim-stage mo-stage ao-stage"></div>
+        <p class="muted small">Klicke auf ein Kästchen: leer → ↑ → ↑↓ → leer. Die Unterschalen stehen nach steigender Energie (Aufbauprinzip). <b class="mo-count"></b></p>
+        <div class="numeric"><label for="ao-up">Ungepaarte Elektronen</label> <input type="text" inputmode="numeric" id="ao-up" autocomplete="off" placeholder="z. B. 2"></div>`;
+      const stage = el.querySelector(".ao-stage");
+      const draw = () => {
+        stage.innerHTML = Orb.aoSvg(q.species, occ, { clickable: !el.dataset.locked });
+        el.querySelector(".mo-count").textContent = `${occ.reduce((a, b) => a + b, 0)} Valenzelektronen verteilt`;
+      };
+      const bump = (i) => { occ[i] = (occ[i] + 1) % 3; draw(); };
+      stage.addEventListener("click", (e) => { const g = e.target.closest("[data-box]"); if (g && !el.dataset.locked) bump(Number(g.dataset.box)); });
+      stage.addEventListener("keydown", (e) => {
+        const g = e.target.closest("[data-box]");
+        if (!g || (e.key !== "Enter" && e.key !== " ")) return;
+        e.preventDefault(); e.stopPropagation();
+        const i = Number(g.dataset.box);
+        bump(i);
+        const again = stage.querySelector(`[data-box="${i}"]`);
+        if (again) again.focus();
+      });
+      el.querySelector("#ao-up").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); ctx.submit(); } });
+      draw();
+      return () => ({ occ: occ.slice(), up: el.querySelector("#ao-up").value });
+    }
+
     return () => null;
   }
 
@@ -997,6 +1097,7 @@
     if (q.kind === "match" || q.kind === "label" || q.kind === "truefalse" || q.kind === "cloze") return ans.every((s, i) => s === q.correct[i]);
     if (q.kind === "balance") return balanceOk(q, ans);
     if (q.kind === "mo") { const bo = parseNumber(ans.bo); return moCheck(q, ans.occ) && Math.abs(bo - q.bo) < 0.01; }
+    if (q.kind === "ao") return aoWrong(q, ans.occ).size === 0 && parseNumber(ans.up) === q.unpaired;
     if (q.kind === "text") return normText(q, ans) === normText(q, q.norm === "peptide3" ? q.answer.split("").map((x) => THREE[x]).join("-") : q.answer);
     if (q.kind === "numeric") {
       const v = parseNumber(ans);
@@ -1067,6 +1168,18 @@
       if (!okOcc) el.insertAdjacentHTML("beforeend", `<div class="small muted" style="margin-top:10px">So ist es richtig:</div><div class="anim-stage mo-stage">${Chem.moSvg(q.species, q.correct, { showAtoms: true })}</div>`);
       return;
     }
+    if (q.kind === "ao") {
+      el.dataset.locked = "1";
+      const wrong = aoWrong(q, ans.occ);
+      const up = el.querySelector("#ao-up");
+      up.disabled = true;
+      up.classList.add(parseNumber(ans.up) === q.unpaired ? "ok" : "bad");
+      const stage = el.querySelector(".ao-stage");
+      stage.innerHTML = Orb.aoSvg(q.species, ans.occ, { wrong });
+      stage.classList.add(wrong.size ? "bad" : "ok");
+      if (wrong.size) el.insertAdjacentHTML("beforeend", `<div class="small muted" style="margin-top:10px">So ist es richtig:</div><div class="anim-stage mo-stage">${Orb.aoSvg(q.species, q.correct)}</div>`);
+      return;
+    }
     if (q.kind === "numeric" || q.kind === "text") {
       const inp = el.querySelector("#num-in");
       inp.disabled = true;
@@ -1084,6 +1197,7 @@
     if (q.kind === "text") return ans || "–";
     if (q.kind === "balance") return eqText(q, ans);
     if (q.kind === "mo") return `${moText(q.species, ans.occ)}; BO ${ans.bo || "–"}`;
+    if (q.kind === "ao") return `${aoText(q.species, ans.occ)}; ungepaart ${ans.up || "–"}`;
     return String(ans);
   }
 
@@ -1096,6 +1210,7 @@
     if (q.kind === "cloze") return q.correct.join(", ");
     if (q.kind === "balance") return eqText(q, q.coef);
     if (q.kind === "mo") return `${moText(q.species, q.correct)}; Bindungsordnung ${de(q.bo)}`;
+    if (q.kind === "ao") return `${Orb.configText(q.species)}; ${q.unpaired} ungepaart`;
     if (q.kind === "text") return q.norm === "peptide3" ? q.answer.split("").map((x) => THREE[x]).join("-") : q.norm === "peptide" ? `${q.answer} (${q.answer.split("").map((x) => THREE[x]).join("-")})` : q.answer;
     return "";
   }
