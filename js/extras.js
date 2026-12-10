@@ -126,7 +126,7 @@
     app.innerHTML = `
       <a class="back" href="#/">← Startseite</a>
       <div class="topic-head"><span class="topic-icon" aria-hidden="true">📥</span><h1>Fehlerkiste</h1></div>
-      <p class="lead">Jede falsch beantwortete Frage landet hier in Fach 1. Beantwortest du sie richtig, rückt sie ein Fach weiter und kommt erst später wieder dran. Ein Fehler schickt sie zurück in Fach 1. Wer Fach 5 schafft, gilt als gelernt.</p>
+      <p class="lead">Jede falsch beantwortete Frage landet hier in Fach 1. Beantwortest du sie richtig, rückt sie ein Fach weiter und kommt erst später wieder dran. Ein Fehler schickt sie zurück in Fach 1. Wer Fach 5 schafft, gilt als gelernt. Für den Klausur-Endspurt mit neuen Fragen pro Tag und Klausurtermin: <a href="#/wiederholen">🔁 Wiederholen heute</a>.</p>
       <div class="leitner">${perBox.map((n, i) => `
         <div class="lb${n ? "" : " empty"}"><b>${n}</b><span>Fach ${i + 1}</span><small>${when[i + 1]}</small></div>`).join("")}</div>
       <div class="actions">
@@ -292,8 +292,8 @@
           <div class="flash-face front" id="face">${c.front}<div class="flip-hint">Antippen oder Leertaste zum Umdrehen</div></div>
         </div>
         <div class="actions flash-actions" id="rate" hidden>
-          <button class="btn secondary bad-btn" id="again">😕 Nochmal <kbd>1</kbd></button>
-          <button class="btn good-btn" id="known">✅ Gewusst <kbd>2</kbd></button>
+          <button class="btn secondary bad-btn" id="again">😕 Nochmal <kbd class="kbd-hint">1</kbd></button>
+          <button class="btn good-btn" id="known">✅ Gewusst <kbd class="kbd-hint">2</kbd></button>
         </div>`;
       A().drawVisuals(app);
       const flash = document.getElementById("flash");

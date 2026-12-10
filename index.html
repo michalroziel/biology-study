@@ -2,16 +2,17 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Pharma-Übungen</title>
   <meta name="description" content="Übungsfragen für das Pharmaziestudium: Aminosäuren, Zellbiologie, Methoden und Chemie.">
   <meta name="theme-color" content="#3b5bdb">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233b5bdb'/%3E%3Cpath d='M16 6l8 4.6v9.2L16 24.4 8 19.8v-9.2z' fill='none' stroke='white' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='15.2' r='2.6' fill='white'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/fonts.css?v=2026-12-09a">
+  <link rel="stylesheet" href="css/fonts.css?v=2026-12-10a">
   <script>try{var t=localStorage.getItem("ps-theme");if(t)document.documentElement.dataset.theme=JSON.parse(t)}catch(e){}</script>
-  <link rel="stylesheet" href="css/style.css?v=2026-12-09a">
-  <link rel="stylesheet" href="css/trainer.css?v=2026-12-09a">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-10a">
+  <link rel="stylesheet" href="css/trainer.css?v=2026-12-10a">
+  <link rel="stylesheet" href="css/mobile.css?v=2026-12-10a">
 </head>
 <body>
   <header class="site-header">
@@ -41,22 +42,49 @@
     <p class="muted">Lädt …</p>
   </main>
 
+  <nav class="tabbar" id="tabbar" aria-label="Hauptnavigation">
+    <a href="#/" data-tab="home"><span class="tab-i" aria-hidden="true">🏠</span><span>Start</span></a>
+    <a href="#/bereich/chemie" data-tab="chemie"><span class="tab-i" aria-hidden="true">⚗️</span><span>Chemie</span></a>
+    <a href="#/wiederholen" data-tab="wiederholen"><span class="tab-i" aria-hidden="true">🔁<b class="tab-badge" id="tab-due" hidden></b></span><span>Wiederholen</span></a>
+    <a href="#/bereich/bio" data-tab="bio"><span class="tab-i" aria-hidden="true">🧬</span><span>Biologie</span></a>
+    <button type="button" id="tab-more" data-tab="more" aria-expanded="false" aria-controls="more-sheet"><span class="tab-i" aria-hidden="true">☰</span><span>Mehr</span></button>
+  </nav>
+  <div class="sheet" id="more-sheet" hidden>
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Weitere Werkzeuge">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-grid">
+        <a href="#/klausur"><span>📝</span>Klausur</a>
+        <a href="#/fehlerkiste"><span>📥</span>Fehlerkiste</a>
+        <a href="#/karten"><span>🃏</span>Karteikarten</a>
+        <a href="#/formeln"><span>📐</span>Formeln</a>
+        <a href="#/pse"><span>🧱</span>Periodensystem</a>
+        <a href="#/gleichungen"><span>⚖️</span>Gleichungen</a>
+        <a href="#/nomenklatur"><span>🏷️</span>Nomenklatur</a>
+        <a href="#/suche"><span>🔍</span>Suche</a>
+        <a href="#/fortschritt"><span>📈</span>Fortschritt</a>
+      </div>
+    </div>
+  </div>
+
   <footer class="site-footer">
     <span>Übungen fürs Pharmaziestudium · Eigene Übungsfragen, keine offiziellen Prüfungsfragen. Ohne Gewähr, maßgeblich sind Vorlesung und Lehrbuch.</span>
-    <span class="small" style="display:block;margin-top:6px">Datenschutz: keine Anmeldung, keine Cookies, kein Tracking, keine externen Dienste. Dein Lernfortschritt wird nur lokal in deinem Browser gespeichert (localStorage) und nirgendwohin gesendet. Die Seite wird über GitHub Pages ausgeliefert; GitHub verarbeitet dabei technisch notwendige Zugriffsdaten wie die IP-Adresse (<a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">Datenschutzerklärung von GitHub</a>).</span>
+    <details class="privacy small"><summary>Datenschutz</summary><span>Keine Anmeldung, keine Cookies, kein Tracking, keine externen Dienste. Dein Lernfortschritt wird nur lokal in deinem Browser gespeichert (localStorage) und nirgendwohin gesendet. Die Seite wird über GitHub Pages ausgeliefert; GitHub verarbeitet dabei technisch notwendige Zugriffsdaten wie die IP-Adresse (<a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">Datenschutzerklärung von GitHub</a>).</span></details>
   </footer>
 
-  <script src="js/store.js?v=2026-12-09a"></script>
-  <script src="js/periodic.js?v=2026-12-09a"></script>
-  <script src="js/structure.js?v=2026-12-09a"></script>
-  <script src="js/cell.js?v=2026-12-09a"></script>
-  <script src="js/chem.js?v=2026-12-09a"></script>
-  <script src="js/animations.js?v=2026-12-09a"></script>
-  <script src="js/orbitals.js?v=2026-12-09a"></script>
-  <script src="js/tasks.js?v=2026-12-09a"></script>
-  <script src="js/equations.js?v=2026-12-09a"></script>
-  <script src="js/nomen.js?v=2026-12-09a"></script>
-  <script src="js/extras.js?v=2026-12-09a"></script>
-  <script src="js/app.js?v=2026-12-09a"></script>
+  <script src="js/store.js?v=2026-12-10a"></script>
+  <script src="js/periodic.js?v=2026-12-10a"></script>
+  <script src="js/structure.js?v=2026-12-10a"></script>
+  <script src="js/cell.js?v=2026-12-10a"></script>
+  <script src="js/chem.js?v=2026-12-10a"></script>
+  <script src="js/animations.js?v=2026-12-10a"></script>
+  <script src="js/orbitals.js?v=2026-12-10a"></script>
+  <script src="js/tasks.js?v=2026-12-10a"></script>
+  <script src="js/equations.js?v=2026-12-10a"></script>
+  <script src="js/nomen.js?v=2026-12-10a"></script>
+  <script src="js/extras.js?v=2026-12-10a"></script>
+  <script src="js/srs.js?v=2026-12-10a"></script>
+  <script src="js/app.js?v=2026-12-10a"></script>
+  <script src="js/ui.js?v=2026-12-10a"></script>
 </body>
 </html>

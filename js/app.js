@@ -37,7 +37,10 @@
   }
 
   async function getTopics() {
-    if (!topicsIndex) topicsIndex = await loadJson("data/topics.json");
+    if (!topicsIndex) {
+      topicsIndex = await loadJson("data/topics.json");
+      if (window.Store && Store.setTopicAreas) Store.setTopicAreas(Object.fromEntries(topicsIndex.map((t) => [t.id, t.area || "bio"])));
+    }
     return topicsIndex;
   }
 
@@ -162,7 +165,9 @@
   // erzeugen lässt (Fehlerkiste), und ihr Unterthema (Fortschritt).
   //   qt|Thema|Fragetyp|Eintrag   task|Thema|Aufgabe|Nr.   st|Thema|Nr.
   function tagged(make, topic, key, sub) {
-    return () => Object.assign(make(), { key, topicId: topic.id, sub });
+    const f = () => Object.assign(make(), { key, topicId: topic.id, sub });
+    f.key = key; // Schlüssel ohne die Frage zu erzeugen (Wiederholungsplan)
+    return f;
   }
 
   function buildPool(topic, typeIds) {
@@ -257,6 +262,8 @@
     const total = loaded.reduce((n, t) => n + (t ? countQuestions(t) : 0), 0);
     if (window.Store) Store.setTopicCount(topics.length);
     const anims = loaded.reduce((n, t) => n + (t && t.animations ? t.animations.length : 0), 0);
+    const nextArea = AREAS.find((a) => a.next);
+    const srsBanner = window.SRS && nextArea ? await SRS.banner(nextArea.id).catch(() => "") : "";
     app.innerHTML = `
       <section class="hero">
         ${HERO_ART}
@@ -268,6 +275,7 @@
           <div><b>${anims}</b>Animationen</div>
         </div>
       </section>
+      ${srsBanner}
       <div class="area-grid stagger">
         ${AREAS.map((a) => {
           const list = topics.filter((t) => (t.area || "bio") === a.id);
@@ -317,14 +325,17 @@
     document.documentElement.style.setProperty("--topic", area.color);
     const loaded = await Promise.all(topics.map((t) => getTopic(t.id).catch(() => null)));
     const other = AREAS.find((a) => a.id !== areaId);
+    const srsBanner = window.SRS ? await SRS.banner(areaId).catch(() => "") : "";
     app.innerHTML = `
       <a class="back" href="#/">← Startseite</a>
       <div class="topic-head"><span class="topic-icon" aria-hidden="true">${area.icon}</span><h1>${area.title}</h1></div>
+      ${srsBanner}
       <div class="tool-row area-tools">
         <a class="tool-link" href="#/klausur">📝 Klausur-Simulation</a>
         <a class="tool-link" href="#/fehlerkiste">📥 Fehlerkiste</a>
         ${areaId === "chemie" ? `<a class="tool-link" href="#/pse">🧱 Periodensystem</a>` : ""}
-        ${topics.map((t) => `<a class="tool-link" href="#/formeln/${esc(t.id)}">📐 Spickzettel ${esc(t.short || t.title)}</a>`).join("")}
+        <a class="tool-link" href="#/karten">🃏 Karteikarten</a>
+        <a class="tool-link" href="#/formeln">📐 Spickzettel</a>
       </div>
       ${areaId === "chemie" ? `
         <div class="trainer-grid stagger">
@@ -373,6 +384,33 @@
         <h1>${esc(topic.title)}</h1>
       </div>
       <p class="lead">${esc(topic.description || "")}</p>
+      <form id="setup" class="setup">
+        <fieldset class="setup-count">
+          <legend>Wie viele Fragen?</legend>
+          <div class="check-grid">${["10", "20", "40", "all"].map((n) => `
+            <label class="check"><input type="radio" name="count" value="${n}" ${count === n ? "checked" : ""}> ${n === "all" ? "Alle" : n}</label>
+          `).join("")}</div>
+        </fieldset>
+        <details class="types-box"${saved && saved.types.length < allTypeIds(topic).length ? " open" : ""}>
+          <summary><span><b>Fragetypen</b><small id="types-sum"></small></span><span class="chev" aria-hidden="true">▾</span></summary>
+          <div class="types-body">
+            <div class="small-links">
+              <button type="button" data-all="1">alle</button><button type="button" data-all="0">keine</button>
+            </div>
+            ${types.length ? `<div class="group-title">Fragen</div><div class="check-grid">${types.map((t) => `
+              <label class="check"><input type="checkbox" name="type" value="${esc(t.id)}" ${checked(t.id) ? "checked" : ""}> ${esc(t.label)}${meter(t.id)}</label>
+            `).join("")}</div>` : ""}
+            ${tasks.length ? `<div class="group-title">Interaktive Aufgaben</div><div class="check-grid">${tasks.map((t) => `
+              <label class="check"><input type="checkbox" name="type" value="${esc(t.id)}" ${checked(t.id) ? "checked" : ""}> ${esc(t.label)}${meter(t.id)}</label>
+            `).join("")}</div>` : ""}
+            ${Object.keys(prog).length ? `<p class="muted small legend-line">Der Balken zeigt, wie viel von deinen letzten 10 Antworten pro Fragetyp richtig war.</p>` : ""}
+          </div>
+        </details>
+        <div class="actions">
+          <button class="btn" type="submit">Quiz starten →</button>
+          ${weak.length ? `<button class="btn secondary" type="button" id="weak">🎯 Schwächen üben (${weak.length} ${weak.length === 1 ? "Typ" : "Typen"})</button>` : ""}
+        </div>
+      </form>
       ${(topic.animations || []).length ? `
         <h2>Animationen</h2>
         <div class="anim-list stagger">
@@ -382,32 +420,6 @@
               <span><h3>${esc(a.title)}</h3><p class="muted">${esc(a.description || "")}</p></span>
             </a>`).join("")}
         </div>` : ""}
-      <h2>Quiz</h2>
-      <form id="setup">
-        <fieldset>
-          <legend>Was möchtest du üben?</legend>
-          <div class="small-links">
-            <button type="button" data-all="1">alle</button><button type="button" data-all="0">keine</button>
-          </div>
-          ${types.length ? `<div class="group-title">Fragen</div><div class="check-grid">${types.map((t) => `
-            <label class="check"><input type="checkbox" name="type" value="${esc(t.id)}" ${checked(t.id) ? "checked" : ""}> ${esc(t.label)}${meter(t.id)}</label>
-          `).join("")}</div>` : ""}
-          ${tasks.length ? `<div class="group-title">Interaktive Aufgaben</div><div class="check-grid">${tasks.map((t) => `
-            <label class="check"><input type="checkbox" name="type" value="${esc(t.id)}" ${checked(t.id) ? "checked" : ""}> ${esc(t.label)}${meter(t.id)}</label>
-          `).join("")}</div>` : ""}
-          ${Object.keys(prog).length ? `<p class="muted small legend-line">Der Balken zeigt, wie viel von deinen letzten 10 Antworten pro Fragetyp richtig war.</p>` : ""}
-        </fieldset>
-        <fieldset>
-          <legend>Wie viele?</legend>
-          <div class="check-grid">${["10", "20", "40", "all"].map((n) => `
-            <label class="check"><input type="radio" name="count" value="${n}" ${count === n ? "checked" : ""}> ${n === "all" ? "Alle" : n}</label>
-          `).join("")}</div>
-        </fieldset>
-        <div class="actions">
-          <button class="btn" type="submit">Quiz starten →</button>
-          ${weak.length ? `<button class="btn secondary" type="button" id="weak">🎯 Schwächen üben (${weak.length} ${weak.length === 1 ? "Typ" : "Typen"})</button>` : ""}
-        </div>
-      </form>
       <div class="tool-row">
         <a class="tool-link" href="#/karten/${esc(id)}">🃏 Karteikarten</a>
         <a class="tool-link" href="#/formeln/${esc(id)}">📐 Spickzettel</a>
@@ -422,14 +434,22 @@
     });
 
     const form = document.getElementById("setup");
+    const sumTypes = () => {
+      const all = form.querySelectorAll('input[name="type"]');
+      const on = form.querySelectorAll('input[name="type"]:checked').length;
+      document.getElementById("types-sum").textContent = on === all.length ? `alle ${all.length} ausgewählt` : `${on} von ${all.length} ausgewählt`;
+    };
     form.querySelectorAll("[data-all]").forEach((b) => b.addEventListener("click", () => {
       form.querySelectorAll('input[name="type"]').forEach((c) => { c.checked = b.dataset.all === "1"; });
+      sumTypes();
     }));
+    form.addEventListener("change", sumTypes);
+    sumTypes();
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const typeIds = [...form.querySelectorAll('input[name="type"]:checked')].map((c) => c.value);
       const countValue = form.querySelector('input[name="count"]:checked').value;
-      if (!typeIds.length) { alertInline(form, "Bitte mindestens einen Fragetyp wählen."); return; }
+      if (!typeIds.length) { form.querySelector(".types-box").open = true; alertInline(form, "Bitte mindestens einen Fragetyp wählen."); return; }
       writeSettings(id, { types: typeIds, count: countValue });
       const pool = shuffle(buildPool(topic, typeIds));
       const n = countValue === "all" ? pool.length : Math.min(Number(countValue), pool.length);
@@ -500,7 +520,7 @@
     }));
     return `
       <a class="back" href="${esc(session.back)}">← Abbrechen</a>
-      <div class="quiz-top"><span>${label}${session.mode !== "topic" && q0TopicName() ? ` · <span class="q-topic">${esc(q0TopicName())}</span>` : ""}</span><span class="streak ${session.streak >= 2 ? "on" : ""}" id="streak">🔥 ${session.streak} in Folge</span></div>
+      <div class="quiz-top"><span>${label}${session.mode !== "topic" && q0TopicName() ? ` · <span class="q-topic">${esc(q0TopicName())}</span>` : ""}${(session.questions[session.index] || {}).srsNew ? ` <span class="chip srs-new">neu</span>` : ""}</span><span class="streak ${session.streak >= 2 ? "on" : ""}" id="streak">🔥 ${session.streak} in Folge</span></div>
       <div class="progress"><span style="width:${session.index ? prev : 0}%"></span></div>`;
   }
 
@@ -551,8 +571,9 @@
           q.kind === "order" || q.kind === "numeric" || q.kind === "text" || q.kind === "balance" || q.kind === "mo" || q.kind === "ao" ? ` Richtig ist: ${esc(Tasks.correctText(q))}` : q.kind === "truefalse" ? " Die richtige Antwort ist jeweils umrandet." : q.kind === "cloze" ? " Die richtigen Wörter stehen grün neben den Lücken." : " Die richtigen Antworten stehen grün unter den Feldern."}`}</strong>
         ${q.explanation ? `<span>${esc(q.explanation)}</span>` : ""}
       </div>
-      <div class="actions"><button class="btn" id="next">${last ? "Auswertung" : "Weiter"} (Enter)</button></div>
+      <div class="actions"><button class="btn" id="next">${last ? "Auswertung" : "Weiter"} <span class="kbd-hint">(Enter)</span></button>${unsureButton(q, ok)}</div>
     `;
+    bindUnsure(q);
     const next = document.getElementById("next");
     next.addEventListener("click", goNext);
     next.focus();
@@ -582,12 +603,34 @@
         ${q.explanation ? `<span>${esc(q.explanation)}</span>` : ""}
       </div>
       <div class="actions">
-        <button class="btn" id="next">${last ? "Auswertung" : "Weiter"} (Enter)</button>
+        <button class="btn" id="next">${last ? "Auswertung" : "Weiter"} <span class="kbd-hint">(Enter)</span></button>${unsureButton(q, ok)}
       </div>
     `;
+    bindUnsure(q);
     const next = document.getElementById("next");
     next.addEventListener("click", goNext);
     next.focus();
+  }
+
+  // Richtig, aber geraten? Dann kommt die Frage morgen wieder (Wiederholungsplan).
+  function unsureButton(q, ok) {
+    return ok && q.key && window.Store && Store.unsure ? `<button class="btn secondary unsure-btn" id="unsure" title="Richtig, aber nicht sicher: die Frage kommt morgen wieder">🤔 War geraten <kbd class="kbd-hint">U</kbd></button>` : "";
+  }
+  function bindUnsure(q) {
+    const b = document.getElementById("unsure");
+    if (!b) return;
+    b.addEventListener("click", () => {
+      if (b.disabled) return;
+      Store.unsure(q);
+      const a = session && session.answers[session.index];
+      if (a) a.unsure = true;
+      b.disabled = true;
+      b.classList.add("done");
+      b.innerHTML = "🤔 Kommt morgen wieder";
+      if (window.Extras) Extras.refreshHeader();
+      const next = document.getElementById("next");
+      if (next) next.focus();
+    });
   }
 
   const PRAISE = ["Richtig!", "Genau!", "Sehr gut!", "Stimmt!", "Perfekt!"];
@@ -614,9 +657,11 @@
     const pct = Math.round((right / answers.length) * 100);
     if (session.mode === "topic") writeBest(topic.id, pct);
     if (window.Store) Store.roundDone(pct, answers.length);
-    const boxNote = session.mode === "review"
-      ? `${right} ${right === 1 ? "Frage rückt" : "Fragen rücken"} ein Fach weiter${wrong.length ? `, ${wrong.length} ${wrong.length === 1 ? "geht" : "gehen"} zurück in Fach 1` : ""}.`
-      : wrong.length ? "Falsche Antworten liegen jetzt auch in der Fehlerkiste." : "";
+    const nUnsure = answers.filter((a) => a.unsure).length;
+    const unsureNote = nUnsure ? ` ${nUnsure} als geraten markiert, ${nUnsure === 1 ? "sie kommt" : "sie kommen"} morgen wieder.` : "";
+    const boxNote = (session.mode === "review" || session.mode === "daily"
+      ? `${right - nUnsure} ${right - nUnsure === 1 ? "Frage rückt" : "Fragen rücken"} im Plan weiter${wrong.length ? `, ${wrong.length} ${wrong.length === 1 ? "geht" : "gehen"} zurück in Fach 1` : ""}.`
+      : wrong.length ? "Falsche Antworten liegen jetzt auch in der Fehlerkiste." : "") + unsureNote;
     const R = 58, C = 2 * Math.PI * R;
     const verdict = pct === 100 ? "Alles richtig. Stark!" : pct >= 80 ? "Sehr gut!" : pct >= 50 ? "Gut, da geht noch was." : "Dranbleiben, Übung macht's.";
     app.innerHTML = `
@@ -636,7 +681,7 @@
       <div class="actions">
         ${wrong.length ? `<button class="btn" id="retry-wrong">Fehler wiederholen (${wrong.length})</button>` : ""}
         <a class="btn secondary" href="${esc(session.back)}">${session.mode === "topic" ? "Neue Runde" : "Zurück"}</a>
-        ${session.mode !== "review" && window.Store && Store.boxDue().length ? `<a class="btn secondary" href="#/fehlerkiste">📥 Fehlerkiste (${Store.boxDue().length} fällig)</a>` : ""}
+        ${session.mode !== "review" && session.mode !== "daily" && window.Store && Store.boxDue().length ? `<a class="btn secondary" href="#/fehlerkiste">📥 Fehlerkiste (${Store.boxDue().length} fällig)</a>` : ""}
       </div>
       ${wrong.length ? `<h2>Falsch beantwortet</h2>` : ""}
       ${wrong.map((a) => `
@@ -1039,6 +1084,7 @@
       else if (parts[0] === "gleichungen" && window.Equations) { setTopicColor({ color: "#c2255c" }); Equations.view(app, parts[1], parts[2] != null ? Number(parts[2]) : null); }
       else if (parts[0] === "nomenklatur" && window.Nomen) { setTopicColor({ color: "#0c8599" }); await Nomen.view(app); }
       else if (X && parts[0] === "fehlerkiste") await X.review();
+      else if (parts[0] === "wiederholen" && window.SRS) await SRS.view(parts[1] || (AREAS.find((a) => a.next) || AREAS[0]).id);
       else if (X && parts[0] === "karten") await X.cards(parts[1]);
       else if (X && parts[0] === "formeln") await X.formulas(parts[1]);
       else if (X && parts[0] === "pse") await X.pse(parts[1]);
@@ -1069,9 +1115,13 @@
     const nav = document.getElementById("nav");
     if (!nav) return;
     const topics = await getTopics().catch(() => []);
-    const tools = [["klausur", "📝", "Klausur"], ["karten", "🃏", "Karteikarten"], ["formeln", "📐", "Formeln"], ["pse", "🧱", "PSE"]];
-    const link = (t) => `<a href="#/t/${esc(t.id)}" ${t.id === activeId ? 'aria-current="page"' : ""}><span aria-hidden="true">${esc(t.icon || "")}</span> ${esc(t.short || t.title)}</a>`;
-    nav.innerHTML = AREAS.map((a) => topics.filter((t) => (t.area || "bio") === a.id).map(link).join("")).filter(Boolean).join(`<span class="nav-sep" aria-hidden="true"></span>`)
+    // Übersichtlich: Fächer statt aller Einzelthemen, danach die Werkzeuge
+    const topicArea = (topics.find((t) => t.id === activeId) || {}).area;
+    const chemTools = ["gleichungen", "nomenklatur"];
+    const areaActive = (a) => (activeId === "bereich" && location.hash.includes(`/bereich/${a.id}`)) || (topicArea || (topics.some((t) => t.id === activeId) ? "bio" : "")) === a.id || (a.id === "chemie" && chemTools.includes(activeId));
+    const tools = [["wiederholen", "🔁", "Wiederholen"], ["klausur", "📝", "Klausur"], ["fehlerkiste", "📥", "Fehlerkiste"], ["karten", "🃏", "Karteikarten"], ["formeln", "📐", "Formeln"], ["pse", "🧱", "PSE"], ["fortschritt", "📈", "Fortschritt"]];
+    nav.innerHTML = `<a href="#/" ${!activeId ? 'aria-current="page"' : ""}><span aria-hidden="true">🏠</span> Start</a>`
+      + AREAS.map((a) => `<a href="#/bereich/${a.id}" ${areaActive(a) ? 'aria-current="page"' : ""}><span aria-hidden="true">${a.icon}</span> ${a.title}</a>`).join("")
       + `<span class="nav-sep" aria-hidden="true"></span>`
       + tools.map(([r, i, l]) => `<a href="#/${r}" ${r === activeId ? 'aria-current="page"' : ""}><span aria-hidden="true">${i}</span> ${l}</a>`).join("");
     const cur = nav.querySelector('[aria-current="page"]');
@@ -1104,13 +1154,16 @@
     } else if (answered && e.key === "Enter") {
       e.preventDefault();
       goNext();
+    } else if (answered && (e.key === "u" || e.key === "U") && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) {
+      const b = document.getElementById("unsure");
+      if (b) b.click();
     }
   });
 
   // Schnittstelle für js/extras.js (Fehlerkiste, Karteikarten, Suche …)
   window.App = {
     el: app, esc, shuffle, getTopics, getTopic, buildPool, allTypeIds, subLabel, questionByKey,
-    startSession, visualHtml, drawVisuals, setTopicColor, topicEntry, countQuestions, readBest, enter, confetti,
+    startSession, visualHtml, areas: () => AREAS, drawVisuals, setTopicColor, topicEntry, countQuestions, readBest, enter, confetti,
     setCurrentTopic: (t) => { currentTopic = t; },
     cachedTopic: (id) => topicCache.get(id)
   };

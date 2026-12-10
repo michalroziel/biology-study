@@ -14,7 +14,9 @@
     badges: "ps-badges",     // { badgeId: Zeitpunkt }
     stats: "ps-stats",       // Zähler für die Abzeichen
     exams: "ps-exams",       // [{ at, pct, grade, n, topics, seconds }]
-    theme: "ps-theme"        // "dark" | "light" (fehlt = wie das System)
+    theme: "ps-theme",       // "dark" | "light" (fehlt = wie das System)
+    seen: "ps-seen",         // { key: 1 } schon einmal beantwortete Fragen
+    srs: "ps-srs"            // { newPerDay, exam: { area: "JJJJ-MM-TT" }, newDone: { Tag: Anzahl } }
   };
 
   function read(key, fallback) {
@@ -36,6 +38,55 @@
   // Richtig in Fach 5 → gelernt, die Frage verlässt die Kiste.
   const INTERVAL_DAYS = [0, 0, 1, 3, 7, 14];
   const LAST_BOX = 5;
+
+  // ---------- Wiederholungsplan (Spaced Repetition) ----------
+  // Neue Fragen aus „Wiederholen heute“ (q.srsNew) kommen auch bei richtiger
+  // Antwort in die Kiste (Fach 2, morgen wieder). „Unsicher“ hält eine Frage
+  // im Fach und holt sie morgen zurück. Mit Klausurtermin wird kein Termin
+  // hinter den Vortag der Klausur gelegt.
+  function srs() {
+    const c = read(K.srs, {});
+    return { newPerDay: c.newPerDay == null ? 10 : c.newPerDay, exam: c.exam || {}, newDone: c.newDone || {} };
+  }
+  function saveSrs(c) {
+    const keep = {}; // nur die letzten Tage aufheben
+    Object.keys(c.newDone).sort().slice(-14).forEach((d) => { keep[d] = c.newDone[d]; });
+    c.newDone = keep;
+    write(K.srs, c);
+  }
+  function setNewPerDay(n) { const c = srs(); c.newPerDay = Math.max(0, Math.min(50, Number(n) || 0)); saveSrs(c); }
+  function newDoneToday() { return srs().newDone[dayKey()] || 0; }
+  function examDate(area) { return srs().exam[area] || ""; }
+  function setExamDate(area, d) {
+    const c = srs();
+    if (d) c.exam[area] = d; else delete c.exam[area];
+    saveSrs(c);
+    if (!d) return;
+    const box = read(K.box, {}); // schon geplante Fragen vorziehen
+    for (const e of Object.values(box)) if (topicAreas[e.topic] === area) e.due = capDue(e.due, e.topic);
+    write(K.box, box);
+  }
+  // Heute ein paar neue Fragen zusätzlich erlauben (ändert das Tagesmaß nicht)
+  function grantNew(n) {
+    const c = srs();
+    const t = dayKey();
+    c.newDone[t] = (c.newDone[t] || 0) - n;
+    saveSrs(c);
+  }
+  function daysUntil(d) {
+    if (!d) return null;
+    const t = new Date(`${d}T00:00:00`).getTime();
+    return isNaN(t) ? null : Math.round((t - startOfToday()) / DAY);
+  }
+  let topicAreas = {};
+  function setTopicAreas(map) { topicAreas = map || {}; }
+  function capDue(due, topic) {
+    const d = daysUntil(examDate(topicAreas[topic]));
+    if (d == null || d < 2) return due;
+    return Math.min(due, startOfToday() + (d - 1) * DAY); // spätestens am Vortag der Klausur
+  }
+  function seen() { return read(K.seen, {}); }
+  let lastChange = null; // für „unsicher“: Zustand vor der letzten Antwort
 
   // ---------- Fortschritt ----------
   function record(q, ok) {
@@ -65,8 +116,16 @@
     }
 
     if (q.key) {
+      const sn = seen();
+      if (!sn[q.key]) { sn[q.key] = 1; write(K.seen, sn); }
+      if (q.srsNew) {
+        const c = srs();
+        c.newDone[today] = (c.newDone[today] || 0) + 1;
+        saveSrs(c);
+      }
       const box = read(K.box, {});
       const e = box[q.key];
+      lastChange = { key: q.key, prev: e ? { ...e } : null, graduated: false };
       if (!ok) {
         box[q.key] = {
           box: 1, due: now, prompt: String(q.prompt || "").slice(0, 220),
@@ -76,15 +135,38 @@
         if (e.box >= LAST_BOX) {
           delete box[q.key];
           st.graduated = (st.graduated || 0) + 1;
+          lastChange.graduated = true;
         } else {
           e.box += 1;
-          e.due = startOfToday() + INTERVAL_DAYS[e.box] * DAY;
+          e.due = capDue(startOfToday() + INTERVAL_DAYS[e.box] * DAY, e.topic);
         }
+      } else if (q.srsNew) {
+        box[q.key] = {
+          box: 2, due: capDue(startOfToday() + INTERVAL_DAYS[2] * DAY, q.topicId || ""), prompt: String(q.prompt || "").slice(0, 220),
+          topic: q.topicId || "", sub: q.sub || "", added: now, wrong: 0
+        };
       }
       write(K.box, box);
     }
     write(K.stats, st);
     checkBadges();
+  }
+
+  // Richtig, aber geraten: nicht aufrücken, morgen noch einmal fragen.
+  function unsure(q) {
+    if (!q || !q.key || !lastChange || lastChange.key !== q.key) return false;
+    const box = read(K.box, {});
+    const p = lastChange.prev;
+    const base = p || { box: 1, prompt: String(q.prompt || "").slice(0, 220), topic: q.topicId || "", sub: q.sub || "", added: Date.now(), wrong: 0 };
+    box[q.key] = { ...base, box: Math.max(1, base.box), due: startOfToday() + DAY, unsure: (base.unsure || 0) + 1 };
+    write(K.box, box);
+    if (lastChange.graduated) {
+      const st = stats();
+      st.graduated = Math.max(0, (st.graduated || 0) - 1);
+      write(K.stats, st);
+    }
+    lastChange = null;
+    return true;
   }
 
   function stats() { return read(K.stats, {}); }
@@ -251,7 +333,7 @@
   }
 
   window.Store = {
-    record, roundDone, examDone, exams, grade, bump, flag, addToSet, stats,
+    record, unsure, roundDone, examDone, exams, grade, bump, flag, addToSet, stats,
     progress, mastery,
     boxEntries, boxDue, boxRemove, boxClear, INTERVAL_DAYS, LAST_BOX,
     goal, setGoal, days, today, streak, goalDays, dayKey,
@@ -259,6 +341,7 @@
     onBadge: (fn) => { badgeListener = fn; },
     setTopicCount: (n) => { topicCount = n; },
     theme, setTheme,
+    srs, setNewPerDay, grantNew, newDoneToday, examDate, setExamDate, daysUntil, setTopicAreas, seen,
     exportData, importData, resetAll
   };
 })();

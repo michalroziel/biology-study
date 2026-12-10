@@ -247,7 +247,7 @@
         if (inp) inp.disabled = true;
         app.querySelector("#after").innerHTML = `
           <div class="feedback ${ok ? "good" : "bad"}"><strong>${ok ? "Richtig!" : "Leider falsch."} ${esc(it.plain ? it.f : P(it.f))} = ${esc(it.name)}</strong>${it.why ? `<span>${esc(it.why)}</span>` : ""}</div>
-          <div class="actions"><button class="btn" id="next">${i === qs.length - 1 ? "Auswertung" : "Weiter"} (Enter)</button></div>`;
+          <div class="actions"><button class="btn" id="next">${i === qs.length - 1 ? "Auswertung" : "Weiter"} <span class="kbd-hint">(Enter)</span></button></div>`;
         const nb = app.querySelector("#next");
         nb.addEventListener("click", () => { i++; show(); window.App && App.enter(); });
         nb.focus();
