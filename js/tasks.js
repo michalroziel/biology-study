@@ -1223,5 +1223,10 @@
     return "";
   }
 
-  window.Tasks = { makers, render, check, reveal, answerText, correctText, score, parseNumber };
+  // Rechenaufgaben, die ohne Papier und Taschenrechner gehen (kleine ganze Zahlen).
+  // Alle anderen Rechenaufgaben lässt der Modus „Ohne Rechnen“ weg.
+  const MENTAL = new Set(["bondOrder", "unpaired", "oxNumber", "valenceElectrons", "formalCharge", "sigmaPi", "quantum"]);
+  const needsPaper = (spec) => !!spec && spec.type === "calc" && !MENTAL.has(spec.generator);
+
+  window.Tasks = { makers, render, check, reveal, answerText, correctText, score, parseNumber, needsPaper };
 })();

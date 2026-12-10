@@ -34,7 +34,11 @@
   async function summary(area) {
     const topics = await areaTopics(area);
     const ids = new Set(topics.map((t) => t.id));
-    const all = S().boxEntries().filter((e) => ids.has(e.topic));
+    let all = S().boxEntries().filter((e) => ids.has(e.topic));
+    if (A().noCalc && A().noCalc()) { // „Ohne Rechnen“: Rechenaufgaben bleiben im Plan, werden aber nicht abgefragt
+      const paper = await Promise.all(all.map((e) => A().isPaperKey(e.key)));
+      all = all.filter((e, i) => !paper[i]);
+    }
     const now = Date.now();
     const due = all.filter((e) => e.due <= now);
     const cfg = S().srs();
@@ -128,8 +132,9 @@
     const other = Object.keys(NAMES).find((a) => a !== area);
 
     app.innerHTML = `
-      <a class="back" href="#/bereich/${esc(area)}">← ${esc(NAMES[area])}</a>
-      <div class="topic-head"><span class="topic-icon" aria-hidden="true">🔁</span><h1>Wiederholen heute <span class="muted">· ${esc(NAMES[area])}</span></h1></div>
+      <a class="back" href="#/">← Startseite</a>
+      <div class="topic-head"><span class="topic-icon" aria-hidden="true">🔁</span><h1>Wiederholen</h1></div>
+      <div class="seg area-seg" role="group" aria-label="Fach">${Object.keys(NAMES).map((a) => `<a class="seg-a${a === area ? " on" : ""}" href="#/wiederholen/${a}">${esc(NAMES[a])}</a>`).join("")}</div>
       <p class="lead">Jeden Tag kurz: was fällig ist, plus ein paar neue Fragen. Falsch Beantwortetes kommt sofort wieder, Richtiges nach 1, 3, 7 und 14 Tagen. Nach einer richtigen, aber geratenen Antwort tippst du auf <b>🤔 War geraten</b>, dann kommt die Frage morgen noch einmal.</p>
 
       <div class="srs-stats stagger">
@@ -155,6 +160,7 @@
       <div class="card srs-settings">
         <label class="srs-row"><span><b>Klausurtermin ${esc(NAMES[area])}</b><small>Davor wird nichts hinter den Vortag geplant.</small></span>
           <span class="srs-date"><input type="date" id="srs-exam" min="${todayStr}" value="${esc(s.exam)}">${s.exam ? `<button class="linkish" id="srs-exam-clear" type="button">entfernen</button>` : ""}</span></label>
+        ${A().calcToggle ? A().calcToggle() : ""}
         <div class="srs-row"><span><b>Neue Fragen pro Tag</b><small>${seenQ} von ${totalQ} ${esc(NAMES[area])}-Aufgaben schon einmal gesehen</small></span>
           <span class="seg" role="group" aria-label="Neue Fragen pro Tag">${[0, 5, 10, 15, 20, 30].map((n) => `<button type="button" class="seg-a${n === s.newPerDay ? " on" : ""}" data-new="${n}">${n}</button>`).join("")}</span></div>
       </div>
@@ -171,7 +177,7 @@
           <span class="srs-t"><b>${esc(t.title)}</b><small>${dueT ? `<span class="hot">${dueT} fällig</span> · ` : ""}${inPlan.length} im Plan · ${seenT}/${g.makers.length} gesehen</small>
             <span class="bar"><i style="width:${p}%"></i></span></span></a>`;
       }).join("")}</div>
-      <p class="muted small area-switch">Alle Fächer zusammen: <a href="#/fehlerkiste">📥 Fehlerkiste</a> · <a href="#/wiederholen/${other}">🔁 ${esc(NAMES[other])} wiederholen</a></p>
+      <p class="muted small area-switch"><a href="#/fehlerkiste">📋 Alle Wiederholungsfragen ansehen (${S().boxEntries().length})</a></p>
     `;
 
     document.getElementById("srs-go").addEventListener("click", () => start(area));
@@ -182,6 +188,7 @@
       view(area);
     });
     app.querySelectorAll("[data-new]").forEach((b) => b.addEventListener("click", () => { S().setNewPerDay(Number(b.dataset.new)); view(area); }));
+    if (A().bindCalcToggle) A().bindCalcToggle(app, () => view(area));
     const ex = document.getElementById("srs-exam");
     ex.addEventListener("change", () => { S().setExamDate(area, ex.value); view(area); });
     const clr = document.getElementById("srs-exam-clear");

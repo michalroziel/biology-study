@@ -133,3 +133,56 @@
 @media (hover: none) and (pointer: coarse) {
   .kbd-hint { display: none !important; }
 }
+
+/* Karteikarten: Filter über der Karte, Knöpfe immer erreichbar */
+.deck-filter { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 12px; }
+.flash-bar { position: sticky; bottom: 0; z-index: 5; padding: 10px 0 12px; margin-top: 6px;
+  background: linear-gradient(to top, var(--bg) 70%, transparent); }
+.flash-bar .actions { margin-top: 0; }
+.flash-bar [hidden] { display: none !important; }
+.flash-bar .btn { min-height: 48px; }
+@media (max-width: 720px) {
+  .flash-bar { bottom: calc(64px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 600px) {
+  .flash-face { min-height: 220px; }
+}
+
+/* Schalter „Ohne Rechnen“ */
+.calc-toggle { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; margin: 0 0 14px; border-radius: var(--radius-sm);
+  background: var(--surface); border: 1px solid var(--border); cursor: pointer; }
+fieldset .calc-toggle, .srs-settings .calc-toggle { margin: 12px 0 0; background: var(--surface-2); }
+.srs-settings .calc-toggle { margin: 0; }
+.calc-toggle b { display: block; }
+.calc-toggle small { display: block; color: var(--muted); font-size: 0.84rem; line-height: 1.4; }
+.switch { appearance: none; -webkit-appearance: none; flex: none; width: 44px; height: 26px; margin: 2px 0 0; border-radius: 13px;
+  background: var(--border); position: relative; cursor: pointer; transition: background 0.2s; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: transform 0.2s var(--ease); }
+.switch:checked { background: var(--topic, var(--accent)); }
+.switch:checked::after { transform: translateX(18px); }
+.switch:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent); outline-offset: 2px; }
+.check.off { opacity: 0.45; text-decoration: line-through; cursor: not-allowed; }
+
+/* Neue Struktur (2026-12-10b) */
+.area-seg { margin: 2px 0 14px; }
+.area-seg .seg-a { padding: 7px 16px; }
+.tool-grid.compact { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.trainer-grid + .tool-grid { margin-top: 0; }
+.more-tools { margin: 14px 0 0; text-align: center; }
+.more-tools a { display: inline-block; padding: 10px 14px; border-radius: 999px; color: var(--muted); font-weight: 600; font-size: 0.9rem; text-decoration: none; }
+.more-tools a:hover { color: var(--text); background: var(--bg-2); }
+#sheet-settings .calc-toggle { margin: 12px 0 0; background: var(--bg-2); border: 0; }
+@media (max-width: 600px) {
+  .tool-grid.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tool-grid.compact .tool-card { flex-direction: row; align-items: center; padding: 12px; }
+  .tool-grid.compact .tool-icon { width: 36px; height: 36px; font-size: 1.1rem; }
+  .more-tools { display: none; }
+}
+.tool-grid.compact { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.tool-grid.compact .tool-card > span:last-child { min-width: 0; }
+.tool-grid.compact .tool-card b { overflow-wrap: anywhere; hyphens: auto; }
+@media (max-width: 600px) {
+  .tool-grid.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tool-grid.compact .tool-card b { font-size: 0.92rem; }
+}

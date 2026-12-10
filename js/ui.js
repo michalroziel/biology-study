@@ -9,7 +9,7 @@
   const moreBtn = document.getElementById("tab-more");
   if (!bar) return;
 
-  const MORE = ["klausur", "fehlerkiste", "karten", "formeln", "pse", "suche", "fortschritt"];
+  const MORE = ["klausur", "fehlerkiste", "karten", "formeln", "pse", "suche", "fortschritt", "werkzeuge"];
   const CHEM_TOOLS = ["gleichungen", "nomenklatur"];
 
   async function areaOfTopic(id) {
@@ -56,6 +56,11 @@
   function openSheet(open) {
     if (!sheet) return;
     if (open) {
+      const set = document.getElementById("sheet-settings");
+      if (set && window.App && App.calcToggle) {
+        set.innerHTML = App.calcToggle();
+        App.bindCalcToggle(set, () => { openSheet(false); window.dispatchEvent(new HashChangeEvent("hashchange")); });
+      }
       sheet.hidden = false;
       requestAnimationFrame(() => sheet.classList.add("open"));
       const first = sheet.querySelector("a");

@@ -93,18 +93,34 @@
     return `<div class="today stagger">
       <a class="today-card" href="#/fortschritt">${ringSvg(t, g, 46)}<span><b>${t} / ${g}</b><small>${t >= g ? "Tagesziel geschafft 🎉" : "Antworten heute"}</small></span></a>
       <a class="today-card" href="#/fortschritt"><span class="today-icon">🔥</span><span><b>${plural(st, "Tag", "Tage")}</b><small>${st ? "in Folge geübt" : "Heute anfangen?"}</small></span></a>
-      <a class="today-card${due ? " hot" : ""}" href="#/fehlerkiste"><span class="today-icon">📥</span><span><b>${due ? `${due} fällig` : total ? "nichts fällig" : "leer"}</b><small>Fehlerkiste${total ? ` · ${total} insgesamt` : ""}</small></span></a>
+      <a class="today-card" href="#/klausur"><span class="today-icon">📝</span><span><b>Klausur</b><small>Simulation mit Note</small></span></a>
     </div>`;
   }
 
   const TOOLS = [
     ["#/klausur", "📝", "Klausur-Simulation", "Gemischte Fragen mit Timer und Note"],
-    ["#/fehlerkiste", "📥", "Fehlerkiste", "Falsche Fragen nach ein paar Tagen wiederholen"],
+    ["#/wiederholen", "🔁", "Wiederholen", "Fällige und neue Fragen, mit Klausurtermin"],
     ["#/karten", "🃏", "Karteikarten", "Begriffe, Elemente und Wissensfragen"],
     ["#/formeln", "📐", "Formelsammlung", "Spickzettel pro Thema, zum Ausdrucken"],
     ["#/pse", "🧱", "Periodensystem", "Interaktiv, mit Infos und Quiz"],
-    ["#/fortschritt", "📈", "Fortschritt", "Schwächen, Lerntage und Abzeichen"]
+    ["#/gleichungen", "⚖️", "Gleichungen", "Reaktions- und Redoxgleichungen ausgleichen"],
+    ["#/nomenklatur", "🏷️", "Nomenklatur", "Name aus Formel und umgekehrt"],
+    ["#/suche", "🔍", "Suche", "Alle Fragen, Begriffe und Formeln durchsuchen"],
+    ["#/fortschritt", "📈", "Fortschritt", "Schwächen, Lerntage, Abzeichen, Sicherung"],
+    ["#/fehlerkiste", "📋", "Alle Wiederholungsfragen", "Liste aller Fragen im Plan, nach Thema"]
   ];
+  // Eine Seite für alle Werkzeuge (statt vieler Menüpunkte)
+  async function tools() {
+    A().setTopicColor(null);
+    A().el.innerHTML = `
+      <a class="back" href="#/">← Startseite</a>
+      <div class="topic-head"><span class="topic-icon" aria-hidden="true">🧰</span><h1>Werkzeuge</h1></div>
+      <div class="tool-grid stagger">${TOOLS.map(([h, i, t, d]) => `
+        <a class="tool-card" href="${h}"><span class="tool-icon" aria-hidden="true">${i}</span><span><b>${t}</b><small>${d}</small></span></a>`).join("")}</div>
+      <h2 class="section-title">Einstellungen</h2>
+      ${A().calcToggle ? A().calcToggle() : ""}`;
+    if (A().bindCalcToggle) A().bindCalcToggle(A().el);
+  }
   function toolGrid() {
     return `<h2 class="section-title">Lernwerkzeuge</h2><div class="tool-grid stagger">${TOOLS.map(([h, i, t, d]) => `
       <a class="tool-card" href="${h}"><span class="tool-icon" aria-hidden="true">${i}</span><span><b>${t}</b><small>${d}</small></span></a>`).join("")}</div>`;
@@ -124,9 +140,9 @@
     all.sort((a, b) => a.due - b.due).forEach((e) => { (byTopic[e.topic] = byTopic[e.topic] || []).push(e); });
     const app = A().el;
     app.innerHTML = `
-      <a class="back" href="#/">← Startseite</a>
-      <div class="topic-head"><span class="topic-icon" aria-hidden="true">📥</span><h1>Fehlerkiste</h1></div>
-      <p class="lead">Jede falsch beantwortete Frage landet hier in Fach 1. Beantwortest du sie richtig, rückt sie ein Fach weiter und kommt erst später wieder dran. Ein Fehler schickt sie zurück in Fach 1. Wer Fach 5 schafft, gilt als gelernt. Für den Klausur-Endspurt mit neuen Fragen pro Tag und Klausurtermin: <a href="#/wiederholen">🔁 Wiederholen heute</a>.</p>
+      <a class="back" href="#/wiederholen">← Wiederholen</a>
+      <div class="topic-head"><span class="topic-icon" aria-hidden="true">📋</span><h1>Alle Wiederholungsfragen</h1></div>
+      <p class="lead">Alle Fächer zusammen. Falsch beantwortete Fragen starten in Fach 1, richtige rücken weiter und kommen später wieder. Wer Fach 5 schafft, gilt als gelernt. Hier kannst du einzelne Fragen auch herausnehmen.</p>
       <div class="leitner">${perBox.map((n, i) => `
         <div class="lb${n ? "" : " empty"}"><b>${n}</b><span>Fach ${i + 1}</span><small>${when[i + 1]}</small></div>`).join("")}</div>
       <div class="actions">
@@ -153,12 +169,14 @@
       refreshHeader();
     }));
     const start = async (list) => {
-      const keys = A().shuffle(list.map((e) => e.key)).slice(0, 40);
+      const paper = await Promise.all(list.map((e) => A().isPaperKey(e.key)));
+      const keys = A().shuffle(list.filter((e, i) => !paper[i]).map((e) => e.key)).slice(0, 40);
+      if (!keys.length) { document.getElementById("box-msg").innerHTML = `<div class="feedback good"><strong>Hier liegen nur Rechenaufgaben, und „Ohne Rechnen“ ist an.</strong></div>`; return; }
       const qs = (await Promise.all(keys.map((k) => A().questionByKey(k).catch(() => null))));
       keys.forEach((k, i) => { if (!qs[i]) S.boxRemove(k); }); // Frage gibt es nicht mehr
       const ok = qs.filter(Boolean);
       if (!ok.length) { document.getElementById("box-msg").innerHTML = `<div class="feedback bad"><strong>Diese Fragen gibt es nicht mehr.</strong></div>`; return; }
-      A().startSession({ id: "box", title: "Fehlerkiste" }, ok, { mode: "review", back: "#/fehlerkiste", backLabel: "Fehlerkiste" });
+      A().startSession({ id: "box", title: "Wiederholen" }, ok, { mode: "review", back: "#/fehlerkiste", backLabel: "Alle Wiederholungsfragen" });
     };
     document.getElementById("go-due").addEventListener("click", () => start(due));
     document.getElementById("go-all").addEventListener("click", () => start(all));
@@ -244,26 +262,16 @@
     }
     if (!color) A().setTopicColor(null);
     const groups = [...new Set(deck.map((c) => c.group))];
-    const gName = { items: "Begriffe", questions: "Wissensfragen", elements: "Elemente" };
-    const st = cardState();
-    app.innerHTML = `
-      <a class="back" href="${esc(back)}">← ${esc(deckId === "elemente" ? "Karteikarten" : title)}</a>
-      <h1>Karteikarten: ${esc(title)}</h1>
-      <form id="deck-form" class="deck-form">
-        ${groups.length > 1 ? groups.map((g) => `<label class="check"><input type="checkbox" name="g" value="${g}" checked> ${gName[g]} (${deck.filter((c) => c.group === g).length})</label>`).join("") : ""}
-        <label class="check"><input type="checkbox" name="unknown"> Nur nicht gewusste (${deck.filter((c) => !st[c.key] || st[c.key].l !== 1).length})</label>
-        <button class="btn" type="submit">Los geht's →</button>
-      </form>`;
-    const form = document.getElementById("deck-form");
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const gs = groups.length > 1 ? [...form.querySelectorAll('input[name="g"]:checked')].map((c) => c.value) : groups;
-      const onlyUnknown = form.querySelector('input[name="unknown"]').checked;
-      let list = deck.filter((c) => gs.includes(c.group));
-      if (onlyUnknown) list = list.filter((c) => !st[c.key] || st[c.key].l !== 1);
-      if (!list.length) { form.insertAdjacentHTML("beforeend", `<div class="feedback good"><strong>Keine Karten übrig. Alles gewusst!</strong></div>`); return; }
-      runCards(A().shuffle(list), title, back);
-    });
+    // Direkt loslegen: nicht gewusste Karten zuerst. Filter stehen über der Karte.
+    const start = (opt) => {
+      const st = cardState();
+      const isUnknown = (c) => !st[c.key] || st[c.key].l !== 1;
+      let list = deck.filter((c) => opt.group === "all" || c.group === opt.group);
+      if (opt.unknown) list = list.filter(isUnknown);
+      list = A().shuffle(list.filter(isUnknown)).concat(A().shuffle(list.filter((c) => !isUnknown(c))));
+      runCards(list, title, back, { groups, opt, deck, isUnknown, restart: start });
+    };
+    start({ group: "all", unknown: false });
   }
 
   function deckTile(href, icon, title, n, known, color) {
@@ -274,9 +282,29 @@
       <div class="bar"><span style="width:${p}%"></span></div></a>`;
   }
 
-  function runCards(queue, title, back) {
+  const G_NAME = { items: "Begriffe", questions: "Wissensfragen", elements: "Elemente" };
+  let cardKeyOff = null;
+  function runCards(queue, title, back, f) {
     const app = A().el;
     const total = queue.length;
+    if (cardKeyOff) { cardKeyOff(); cardKeyOff = null; }
+    const filterBar = () => !f ? "" : `
+        <div class="deck-filter">
+          ${f.groups.length > 1 ? `<span class="seg" role="group" aria-label="Kartenart">${["all", ...f.groups].map((g) => `<button type="button" class="${f.opt.group === g ? "on" : ""}" data-g="${g}">${g === "all" ? "Alle" : G_NAME[g]}</button>`).join("")}</span>` : ""}
+          <label class="check"><input type="checkbox" id="only-unknown" ${f.opt.unknown ? "checked" : ""}> Nur nicht gewusste (${f.deck.filter((c) => (f.opt.group === "all" || c.group === f.opt.group) && f.isUnknown(c)).length})</label>
+        </div>`;
+    const bindFilter = () => {
+      if (!f) return;
+      app.querySelectorAll("[data-g]").forEach((b) => b.addEventListener("click", () => f.restart({ ...f.opt, group: b.dataset.g })));
+      const u = document.getElementById("only-unknown");
+      if (u) u.addEventListener("change", () => f.restart({ ...f.opt, unknown: u.checked }));
+    };
+    if (!total) {
+      app.innerHTML = `<a class="back" href="${esc(back)}">← ${esc(title)}</a><h1>Karteikarten: ${esc(title)}</h1>${filterBar()}
+        <div class="empty-state"><div class="big-emoji">🎉</div><p>${f && f.deck.length ? "Keine Karten übrig: alles gewusst." : "Zu diesem Thema gibt es keine Karteikarten."}</p></div>`;
+      bindFilter();
+      return;
+    }
     let done = 0, firstTry = 0;
     const seen = new Set();
     let flipped = false;
@@ -286,18 +314,24 @@
       flipped = false;
       app.innerHTML = `
         <a class="back" href="${esc(back)}">← Beenden</a>
+        ${done === 0 && queue.length === total ? filterBar() : ""}
         <div class="quiz-top"><span>Karte ${Math.min(done + 1, total)} von ${total}${queue.length > total - done ? ` · ${queue.length - (total - done)} Wiederholung${queue.length - (total - done) > 1 ? "en" : ""}` : ""}</span><span>${firstTry} gewusst</span></div>
         <div class="progress"><span style="width:${Math.round((done / total) * 100)}%"></span></div>
         <div class="flash" id="flash" tabindex="0" role="button" aria-label="Karte umdrehen">
-          <div class="flash-face front" id="face">${c.front}<div class="flip-hint">Antippen oder Leertaste zum Umdrehen</div></div>
+          <div class="flash-face front" id="face">${c.front}<div class="flip-hint">Antippen zum Umdrehen</div></div>
         </div>
-        <div class="actions flash-actions" id="rate" hidden>
-          <button class="btn secondary bad-btn" id="again">😕 Nochmal <kbd class="kbd-hint">1</kbd></button>
-          <button class="btn good-btn" id="known">✅ Gewusst <kbd class="kbd-hint">2</kbd></button>
+        <div class="flash-bar">
+          <div class="actions flash-actions" id="turn"><button class="btn" id="turn-btn">🔄 Umdrehen <kbd class="kbd-hint">Leertaste</kbd></button></div>
+          <div class="actions flash-actions" id="rate" hidden>
+            <button class="btn secondary bad-btn" id="again">😕 Nochmal <kbd class="kbd-hint">1</kbd></button>
+            <button class="btn good-btn" id="known">✅ Gewusst <kbd class="kbd-hint">2</kbd></button>
+          </div>
         </div>`;
       A().drawVisuals(app);
+      bindFilter();
       const flash = document.getElementById("flash");
-      flash.addEventListener("click", flip);
+      flash.addEventListener("click", (e) => { if (!e.target.closest("a, button, input")) flip(); });
+      document.getElementById("turn-btn").addEventListener("click", flip);
       document.getElementById("again").addEventListener("click", () => rate(false));
       document.getElementById("known").addEventListener("click", () => rate(true));
     };
@@ -309,14 +343,15 @@
       flipped = !flipped;
       f.dataset.busy = "1";
       face.classList.add("turn-out");
+      document.getElementById("rate").hidden = false;
+      document.getElementById("turn").hidden = true;
       setTimeout(() => {
         const c = queue[0];
         face.className = `flash-face ${flipped ? "back" : "front"} turn-in`;
-        face.innerHTML = flipped ? c.back : `${c.front}<div class="flip-hint">Antippen oder Leertaste zum Umdrehen</div>`;
+        face.innerHTML = flipped ? c.back : `${c.front}<div class="flip-hint">Antippen zum Umdrehen</div>`;
         if (flipped) A().drawVisuals(face);
-        setTimeout(() => { face.classList.remove("turn-in"); delete f.dataset.busy; }, 220);
-      }, 180);
-      document.getElementById("rate").hidden = false;
+        setTimeout(() => { face.classList.remove("turn-in"); delete f.dataset.busy; }, 160);
+      }, 120);
     };
     const rate = (known) => {
       if (!flipped) return;
@@ -340,12 +375,15 @@
       document.getElementById("again-deck").addEventListener("click", (e) => { e.preventDefault(); window.dispatchEvent(new HashChangeEvent("hashchange")); });
       if (pct >= 80) A().confetti();
     };
-    onKey((e) => {
+    const keys = (e) => {
       if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || !document.getElementById("flash")) return;
       if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); }
       else if (e.key === "1") rate(false);
       else if (e.key === "2") rate(true);
-    });
+    };
+    document.addEventListener("keydown", keys);
+    cardKeyOff = () => document.removeEventListener("keydown", keys);
+    cleanup.push(() => { if (cardKeyOff) { cardKeyOff(); cardKeyOff = null; } });
     show();
   }
 
@@ -676,7 +714,7 @@
         <div class="stat">${ringSvg(t, g, 54)}<span><b>${t} / ${g}</b><small>heute</small></span></div>
         <div class="stat"><span class="stat-icon">🔥</span><span><b>${S.streak()}</b><small>Tage in Folge</small></span></div>
         <div class="stat"><span class="stat-icon">✍️</span><span><b>${(st.answers || 0).toLocaleString("de-DE")}</b><small>Antworten, ${quote} % richtig</small></span></div>
-        <div class="stat"><span class="stat-icon">📦</span><span><b>${st.graduated || 0}</b><small>aus der Fehlerkiste gelernt</small></span></div>
+        <div class="stat"><span class="stat-icon">📦</span><span><b>${st.graduated || 0}</b><small>im Wiederholungsplan gelernt</small></span></div>
       </div>
       <div class="goal-set"><span>Tagesziel:</span>${[10, 20, 30, 50, 100].map((n) => `<button type="button" class="chip-btn${n === g ? " on" : ""}" data-goal="${n}">${n}</button>`).join("")}<span class="muted small">Antworten pro Tag</span></div>
       <h2>Lerntage</h2>
@@ -727,7 +765,7 @@
     });
   }
 
-  window.Extras = { leave, refreshHeader, todayStrip, toolGrid, review, cards, formulas, pse, search, stats, toast };
+  window.Extras = { leave, refreshHeader, todayStrip, toolGrid, tools, review, cards, formulas, pse, search, stats, toast };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initHeader);
   else initHeader();
 })();

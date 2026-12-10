@@ -176,7 +176,9 @@
       if (!typeIds.includes(qt.id)) continue;
       for (const item of topic.items) if (!qt.onlyWith || item[qt.onlyWith] != null) pool.push(tagged(() => questionFromType(topic, qt, item), topic, `qt|${topic.id}|${qt.id}|${item.id}`, qt.id));
     }
+    const skipPaper = noCalc();
     for (const spec of topic.tasks || []) {
+      if (skipPaper && Tasks.needsPaper(spec)) continue; // Modus „Ohne Rechnen“
       if (typeIds.includes(spec.id) && window.Tasks) {
         Tasks.makers(topic, spec).forEach((make, i) => pool.push(tagged(make, topic, `task|${topic.id}|${spec.id}|${i}`, spec.id)));
       }
@@ -185,6 +187,28 @@
       topic.questions.forEach((q, i) => pool.push(tagged(() => staticQuestion(q), topic, `st|${topic.id}|${i}`, "__static")));
     }
     return pool;
+  }
+
+  // ---------- Modus „Ohne Rechnen“ ----------
+  // Lässt Rechenaufgaben weg, für die man Papier oder Taschenrechner bräuchte.
+  function noCalc() { return !!(window.Store && Store.noCalc && Store.noCalc() && window.Tasks && Tasks.needsPaper); }
+  function calcToggle() {
+    return `<label class="calc-toggle"><input type="checkbox" class="switch" data-nocalc ${noCalc() ? "checked" : ""}>
+      <span><b>🧮 Ohne Rechnen</b><small>Aufgaben, für die du Papier oder Taschenrechner brauchst, werden ausgelassen. Kopfrechnen mit kleinen Zahlen (Bindungsordnung, Oxidationszahlen …) bleibt.</small></span></label>`;
+  }
+  function bindCalcToggle(root, after) {
+    root.querySelectorAll("[data-nocalc]").forEach((c) => c.addEventListener("change", () => {
+      Store.setNoCalc(c.checked);
+      if (after) after(c.checked);
+    }));
+  }
+  // Gehört der Schlüssel zu einer Rechenaufgabe, die der Modus auslässt?
+  async function isPaperKey(key) {
+    if (!noCalc() || !key.startsWith("task|")) return false;
+    const [, tid, specId] = key.split("|");
+    const topic = await getTopic(tid).catch(() => null);
+    const spec = topic && (topic.tasks || []).find((t) => t.id === specId);
+    return !!spec && Tasks.needsPaper(spec);
   }
 
   function allTypeIds(topic) {
@@ -292,7 +316,7 @@
         }).join("")}
       </div>
       ${window.Extras ? Extras.todayStrip() : ""}
-      ${window.Extras ? Extras.toolGrid() : ""}
+      <p class="more-tools"><a href="#/werkzeuge">🧰 Alle Werkzeuge: Karteikarten, Formeln, Periodensystem, Suche, Fortschritt <span aria-hidden="true">→</span></a></p>
     `;
   }
 
@@ -330,19 +354,20 @@
       <a class="back" href="#/">← Startseite</a>
       <div class="topic-head"><span class="topic-icon" aria-hidden="true">${area.icon}</span><h1>${area.title}</h1></div>
       ${srsBanner}
-      <div class="tool-row area-tools">
-        <a class="tool-link" href="#/klausur">📝 Klausur-Simulation</a>
-        <a class="tool-link" href="#/fehlerkiste">📥 Fehlerkiste</a>
-        ${areaId === "chemie" ? `<a class="tool-link" href="#/pse">🧱 Periodensystem</a>` : ""}
-        <a class="tool-link" href="#/karten">🃏 Karteikarten</a>
-        <a class="tool-link" href="#/formeln">📐 Spickzettel</a>
-      </div>
+      <h2 class="section-title">Themen</h2>
+      <div class="topic-grid stagger">${topics.map((t, i) => topicCard(t, loaded[i])).join("")}</div>
+      <h2 class="section-title">Üben und Nachschlagen</h2>
       ${areaId === "chemie" ? `
         <div class="trainer-grid stagger">
           <a class="trainer-card" href="#/gleichungen" style="--c:#c2255c"><span class="tool-icon" aria-hidden="true">⚖️</span><span><b>Gleichungen ausgleichen</b><small>Reaktions- und Redoxgleichungen Schritt für Schritt: Oxidationszahlen, Teilgleichungen, Elektronenausgleich</small></span></a>
           <a class="trainer-card" href="#/nomenklatur" style="--c:#0c8599"><span class="tool-icon" aria-hidden="true">🏷️</span><span><b>Nomenklatur-Trainer</b><small>Name aus der Formel ableiten und umgekehrt: Salze, Säuren, Molekülverbindungen, Komplexe, Trivialnamen</small></span></a>
         </div>` : ""}
-      <div class="topic-grid stagger">${topics.map((t, i) => topicCard(t, loaded[i])).join("")}</div>
+      <div class="tool-grid compact stagger">
+        <a class="tool-card" href="#/klausur"><span class="tool-icon" aria-hidden="true">📝</span><span><b>Klausur-Simulation</b><small>Gemischt, mit Timer und Note</small></span></a>
+        <a class="tool-card" href="#/karten"><span class="tool-icon" aria-hidden="true">🃏</span><span><b>Karteikarten</b><small>Begriffe und Wissensfragen</small></span></a>
+        <a class="tool-card" href="#/formeln"><span class="tool-icon" aria-hidden="true">📐</span><span><b>Spickzettel</b><small>Formeln pro Thema</small></span></a>
+        ${areaId === "chemie" ? `<a class="tool-card" href="#/pse"><span class="tool-icon" aria-hidden="true">🧱</span><span><b>Periodensystem</b><small>Mit Infos und Quiz</small></span></a>` : ""}
+      </div>
       <p class="muted small area-switch">Zur <a href="#/bereich/${other.id}">${other.icon} ${other.title}</a> wechseln</p>
     `;
   }
@@ -365,7 +390,8 @@
     const saved = readSettings(id);
     const types = (topic.questionTypes || []).map((qt) => ({ id: qt.id, label: qt.label }));
     if (topic.questions && topic.questions.length) types.push({ id: "__static", label: `Wissensfragen (${topic.questions.length})` });
-    const tasks = (topic.tasks || []).map((t) => ({ id: t.id, label: t.label }));
+    const tasks = (topic.tasks || []).map((t) => ({ id: t.id, label: t.label, paper: window.Tasks && Tasks.needsPaper && Tasks.needsPaper(t) }));
+    const hidePaper = noCalc();
     const checked = (tid) => !saved || saved.types.includes(tid);
     const count = saved ? saved.count : "10";
     const prog = window.Store ? Store.progress(id) : {};
@@ -401,11 +427,12 @@
               <label class="check"><input type="checkbox" name="type" value="${esc(t.id)}" ${checked(t.id) ? "checked" : ""}> ${esc(t.label)}${meter(t.id)}</label>
             `).join("")}</div>` : ""}
             ${tasks.length ? `<div class="group-title">Interaktive Aufgaben</div><div class="check-grid">${tasks.map((t) => `
-              <label class="check"><input type="checkbox" name="type" value="${esc(t.id)}" ${checked(t.id) ? "checked" : ""}> ${esc(t.label)}${meter(t.id)}</label>
+              <label class="check${t.paper && hidePaper ? " off" : ""}"${t.paper && hidePaper ? ` title="Ausgelassen: „Ohne Rechnen“ ist an"` : ""}><input type="checkbox" name="type" value="${esc(t.id)}" ${checked(t.id) ? "checked" : ""}${t.paper && hidePaper ? " disabled" : ""}> ${t.paper ? "🧮 " : ""}${esc(t.label)}${meter(t.id)}</label>
             `).join("")}</div>` : ""}
             ${Object.keys(prog).length ? `<p class="muted small legend-line">Der Balken zeigt, wie viel von deinen letzten 10 Antworten pro Fragetyp richtig war.</p>` : ""}
           </div>
         </details>
+        ${tasks.some((t) => t.paper) ? calcToggle() : ""}
         <div class="actions">
           <button class="btn" type="submit">Quiz starten →</button>
           ${weak.length ? `<button class="btn secondary" type="button" id="weak">🎯 Schwächen üben (${weak.length} ${weak.length === 1 ? "Typ" : "Typen"})</button>` : ""}
@@ -424,7 +451,6 @@
         <a class="tool-link" href="#/karten/${esc(id)}">🃏 Karteikarten</a>
         <a class="tool-link" href="#/formeln/${esc(id)}">📐 Spickzettel</a>
         ${(topic.items || []).length ? `<a class="tool-link" href="#/t/${esc(id)}/overview">📋 Übersichtstabelle</a>` : ""}
-        <a class="tool-link" href="#/fortschritt">📈 Fortschritt</a>
       </div>
     `;
     const weakBtn = document.getElementById("weak");
@@ -435,9 +461,9 @@
 
     const form = document.getElementById("setup");
     const sumTypes = () => {
-      const all = form.querySelectorAll('input[name="type"]');
-      const on = form.querySelectorAll('input[name="type"]:checked').length;
-      document.getElementById("types-sum").textContent = on === all.length ? `alle ${all.length} ausgewählt` : `${on} von ${all.length} ausgewählt`;
+      const all = form.querySelectorAll('input[name="type"]:not(:disabled)');
+      const on = form.querySelectorAll('input[name="type"]:checked:not(:disabled)').length;
+      form.querySelector("#types-sum").textContent = on === all.length ? `alle ${all.length} ausgewählt` : `${on} von ${all.length} ausgewählt`;
     };
     form.querySelectorAll("[data-all]").forEach((b) => b.addEventListener("click", () => {
       form.querySelectorAll('input[name="type"]').forEach((c) => { c.checked = b.dataset.all === "1"; });
@@ -445,13 +471,15 @@
     }));
     form.addEventListener("change", sumTypes);
     sumTypes();
+    bindCalcToggle(form, () => viewSetup(id));
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      const typeIds = [...form.querySelectorAll('input[name="type"]:checked')].map((c) => c.value);
+      const typeIds = [...form.querySelectorAll('input[name="type"]:checked:not(:disabled)')].map((c) => c.value);
       const countValue = form.querySelector('input[name="count"]:checked').value;
       if (!typeIds.length) { form.querySelector(".types-box").open = true; alertInline(form, "Bitte mindestens einen Fragetyp wählen."); return; }
-      writeSettings(id, { types: typeIds, count: countValue });
+      writeSettings(id, { types: [...form.querySelectorAll('input[name="type"]:checked')].map((c) => c.value), count: countValue });
       const pool = shuffle(buildPool(topic, typeIds));
+      if (!pool.length) { alertInline(form, "Für diese Auswahl gibt es keine Aufgaben ohne Rechnen. Schalte „Ohne Rechnen“ aus oder wähle andere Fragetypen."); return; }
       const n = countValue === "all" ? pool.length : Math.min(Number(countValue), pool.length);
       startSession(topic, pool.slice(0, n).map((make) => make()));
     });
@@ -661,7 +689,7 @@
     const unsureNote = nUnsure ? ` ${nUnsure} als geraten markiert, ${nUnsure === 1 ? "sie kommt" : "sie kommen"} morgen wieder.` : "";
     const boxNote = (session.mode === "review" || session.mode === "daily"
       ? `${right - nUnsure} ${right - nUnsure === 1 ? "Frage rückt" : "Fragen rücken"} im Plan weiter${wrong.length ? `, ${wrong.length} ${wrong.length === 1 ? "geht" : "gehen"} zurück in Fach 1` : ""}.`
-      : wrong.length ? "Falsche Antworten liegen jetzt auch in der Fehlerkiste." : "") + unsureNote;
+      : wrong.length ? "Falsche Antworten kommen in deinen Wiederholungsplan." : "") + unsureNote;
     const R = 58, C = 2 * Math.PI * R;
     const verdict = pct === 100 ? "Alles richtig. Stark!" : pct >= 80 ? "Sehr gut!" : pct >= 50 ? "Gut, da geht noch was." : "Dranbleiben, Übung macht's.";
     app.innerHTML = `
@@ -681,7 +709,7 @@
       <div class="actions">
         ${wrong.length ? `<button class="btn" id="retry-wrong">Fehler wiederholen (${wrong.length})</button>` : ""}
         <a class="btn secondary" href="${esc(session.back)}">${session.mode === "topic" ? "Neue Runde" : "Zurück"}</a>
-        ${session.mode !== "review" && session.mode !== "daily" && window.Store && Store.boxDue().length ? `<a class="btn secondary" href="#/fehlerkiste">📥 Fehlerkiste (${Store.boxDue().length} fällig)</a>` : ""}
+        ${session.mode !== "review" && session.mode !== "daily" && window.Store && Store.boxDue().length ? `<a class="btn secondary" href="#/wiederholen">🔁 Wiederholen (${Store.boxDue().length} fällig)</a>` : ""}
       </div>
       ${wrong.length ? `<h2>Falsch beantwortet</h2>` : ""}
       ${wrong.map((a) => `
@@ -739,7 +767,7 @@
     app.innerHTML = `
       <a class="back" href="#/">← Startseite</a>
       <div class="topic-head"><span class="topic-icon" aria-hidden="true">📝</span><h1>Klausur-Simulation</h1></div>
-      <p class="lead">Gemischte Fragen aus mehreren Themen, mit Zeitlimit und ohne Rückmeldung zwischendurch. Am Ende gibt es eine Note und eine Auswertung pro Thema. Falsche Antworten landen in der Fehlerkiste.</p>
+      <p class="lead">Gemischte Fragen aus mehreren Themen, mit Zeitlimit und ohne Rückmeldung zwischendurch. Am Ende gibt es eine Note und eine Auswertung pro Thema. Falsche Antworten kommen in den Wiederholungsplan (🔁 Wiederholen).</p>
       <form id="exam-setup">
         <fieldset>
           <legend>Themen</legend>
@@ -755,6 +783,7 @@
             <label class="check"><input type="radio" name="kind" value="mc" ${val("kind", "mc") === "mc" ? "checked" : ""}> Nur Multiple Choice</label>
             <label class="check"><input type="radio" name="kind" value="mixed" ${val("kind", "mc") === "mixed" ? "checked" : ""}> Mit Rechen- und Zuordnungsaufgaben</label>
           </div>
+          ${calcToggle()}
         </fieldset>
         <fieldset>
           <legend>Zeit</legend>
@@ -778,6 +807,7 @@
         </table></div>` : ""}
     `;
     const form = document.getElementById("exam-setup");
+    bindCalcToggle(form);
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const chosen = [...form.querySelectorAll('input[name="topic"]:checked')].map((c) => c.value);
@@ -981,7 +1011,7 @@
       }).join("")}</div>
       <div class="actions">
         <a class="btn" href="#/klausur">Neue Klausur</a>
-        ${wrong.some((a) => a.answered) ? `<a class="btn secondary" href="#/fehlerkiste">📥 Fehlerkiste (${wrong.filter((a) => a.answered).length} neu)</a>` : ""}
+        ${wrong.some((a) => a.answered) ? `<a class="btn secondary" href="#/wiederholen">🔁 Wiederholen (${wrong.filter((a) => a.answered).length} neu im Plan)</a>` : ""}
       </div>
       ${wrong.length ? `<h2>Falsch oder offen (${wrong.length})</h2>` : ""}
       ${wrong.map((a) => `
@@ -1084,6 +1114,7 @@
       else if (parts[0] === "gleichungen" && window.Equations) { setTopicColor({ color: "#c2255c" }); Equations.view(app, parts[1], parts[2] != null ? Number(parts[2]) : null); }
       else if (parts[0] === "nomenklatur" && window.Nomen) { setTopicColor({ color: "#0c8599" }); await Nomen.view(app); }
       else if (X && parts[0] === "fehlerkiste") await X.review();
+      else if (X && parts[0] === "werkzeuge") await X.tools();
       else if (parts[0] === "wiederholen" && window.SRS) await SRS.view(parts[1] || (AREAS.find((a) => a.next) || AREAS[0]).id);
       else if (X && parts[0] === "karten") await X.cards(parts[1]);
       else if (X && parts[0] === "formeln") await X.formulas(parts[1]);
@@ -1119,7 +1150,9 @@
     const topicArea = (topics.find((t) => t.id === activeId) || {}).area;
     const chemTools = ["gleichungen", "nomenklatur"];
     const areaActive = (a) => (activeId === "bereich" && location.hash.includes(`/bereich/${a.id}`)) || (topicArea || (topics.some((t) => t.id === activeId) ? "bio" : "")) === a.id || (a.id === "chemie" && chemTools.includes(activeId));
-    const tools = [["wiederholen", "🔁", "Wiederholen"], ["klausur", "📝", "Klausur"], ["fehlerkiste", "📥", "Fehlerkiste"], ["karten", "🃏", "Karteikarten"], ["formeln", "📐", "Formeln"], ["pse", "🧱", "PSE"], ["fortschritt", "📈", "Fortschritt"]];
+    const tools = [["wiederholen", "🔁", "Wiederholen"], ["klausur", "📝", "Klausur"], ["werkzeuge", "🧰", "Werkzeuge"]];
+    const toolIds = ["karten", "formeln", "pse", "suche", "fortschritt", "fehlerkiste"]; // gehören zu „Werkzeuge“
+    if (toolIds.includes(activeId)) activeId = "werkzeuge";
     nav.innerHTML = `<a href="#/" ${!activeId ? 'aria-current="page"' : ""}><span aria-hidden="true">🏠</span> Start</a>`
       + AREAS.map((a) => `<a href="#/bereich/${a.id}" ${areaActive(a) ? 'aria-current="page"' : ""}><span aria-hidden="true">${a.icon}</span> ${a.title}</a>`).join("")
       + `<span class="nav-sep" aria-hidden="true"></span>`
@@ -1163,7 +1196,7 @@
   // Schnittstelle für js/extras.js (Fehlerkiste, Karteikarten, Suche …)
   window.App = {
     el: app, esc, shuffle, getTopics, getTopic, buildPool, allTypeIds, subLabel, questionByKey,
-    startSession, visualHtml, areas: () => AREAS, drawVisuals, setTopicColor, topicEntry, countQuestions, readBest, enter, confetti,
+    startSession, visualHtml, areas: () => AREAS, calcToggle, bindCalcToggle, isPaperKey, noCalc, drawVisuals, setTopicColor, topicEntry, countQuestions, readBest, enter, confetti,
     setCurrentTopic: (t) => { currentTopic = t; },
     cachedTopic: (id) => topicCache.get(id)
   };

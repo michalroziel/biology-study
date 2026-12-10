@@ -16,6 +16,7 @@
     exams: "ps-exams",       // [{ at, pct, grade, n, topics, seconds }]
     theme: "ps-theme",       // "dark" | "light" (fehlt = wie das System)
     seen: "ps-seen",         // { key: 1 } schon einmal beantwortete Fragen
+    noCalc: "ps-nocalc",     // true = Aufgaben mit Papier/Taschenrechner auslassen
     srs: "ps-srs"            // { newPerDay, exam: { area: "JJJJ-MM-TT" }, newDone: { Tag: Anzahl } }
   };
 
@@ -86,6 +87,8 @@
     return Math.min(due, startOfToday() + (d - 1) * DAY); // spätestens am Vortag der Klausur
   }
   function seen() { return read(K.seen, {}); }
+  function noCalc() { return read(K.noCalc, false) === true; }
+  function setNoCalc(v) { write(K.noCalc, !!v); }
   let lastChange = null; // für „unsicher“: Zustand vor der letzten Antwort
 
   // ---------- Fortschritt ----------
@@ -267,7 +270,7 @@
     { id: "streak7", icon: "📅", title: "Eine Woche", desc: "7 Tage in Folge geübt", test: (s, x) => x.streak >= 7 },
     { id: "streak30", icon: "🏆", title: "Ein Monat", desc: "30 Tage in Folge geübt", test: (s, x) => x.streak >= 30 },
     { id: "all", icon: "🧭", title: "Allrounder", desc: "In jedem Thema mindestens eine Frage beantwortet", test: (s, x) => x.topicCount > 0 && (s.topics || []).length >= x.topicCount },
-    { id: "box10", icon: "📦", title: "Aufgeräumt", desc: "10 Fragen aus der Fehlerkiste endgültig gelernt", test: (s) => s.graduated >= 10 },
+    { id: "box10", icon: "📦", title: "Aufgeräumt", desc: "10 Wiederholungsfragen endgültig gelernt (Fach 5 geschafft)", test: (s) => s.graduated >= 10 },
     { id: "exam", icon: "📝", title: "Bestanden", desc: "Eine Klausur-Simulation mit mindestens 60 % bestanden", test: (s) => s.examPassed },
     { id: "exam1", icon: "🎓", title: "Note 1", desc: "Klausur-Simulation (ab 20 Fragen) mit Note 1", test: (s) => s.examTop },
     { id: "cards", icon: "🃏", title: "Kartenprofi", desc: "100 Karteikarten durchgearbeitet", test: (s) => s.cards >= 100 },
@@ -341,7 +344,7 @@
     onBadge: (fn) => { badgeListener = fn; },
     setTopicCount: (n) => { topicCount = n; },
     theme, setTheme,
-    srs, setNewPerDay, grantNew, newDoneToday, examDate, setExamDate, daysUntil, setTopicAreas, seen,
+    srs, setNewPerDay, grantNew, newDoneToday, examDate, setExamDate, daysUntil, setTopicAreas, seen, noCalc, setNoCalc,
     exportData, importData, resetAll
   };
 })();
