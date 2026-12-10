@@ -1,0 +1,653 @@
+{
+ "id": "bioelements",
+ "title": "Bioelemente & Namensrätsel",
+ "description": "Elementsymbole in Namen finden und die biologische Bedeutung der Elemente kennen: Mengen- und Spurenelemente, Mangel, Vergiftung, Arzneistoffe.",
+ "fields": {
+  "name": "Element",
+  "symbol": "Symbol",
+  "cls": "Einordnung",
+  "role": "Bedeutung",
+  "deficiency": "Mangel",
+  "toxicity": "Vergiftung / Überschuss",
+  "note": "Hinweis"
+ },
+ "explain": "{name} ({symbol}), {cls}: {role}. {note}",
+ "names": [
+  "Frank-Walter Steinmeier",
+  "Joachim Gauck",
+  "Christian Wulff",
+  "Johannes Rau",
+  "Roman Herzog",
+  "Walter Scheel",
+  "Gustav Heinemann",
+  "Theodor Heuss",
+  "Angela Merkel",
+  "Olaf Scholz",
+  "Friedrich Merz",
+  "Helmut Kohl",
+  "Willy Brandt",
+  "Konrad Adenauer",
+  "Helmut Schmidt",
+  "Anke Rehlinger",
+  "Tobias Hans",
+  "Annegret Kramp-Karrenbauer",
+  "Oskar Lafontaine",
+  "Heiko Maas",
+  "Peter Altmaier",
+  "Marie Curie",
+  "Albert Einstein",
+  "Lise Meitner",
+  "Otto Hahn",
+  "Robert Koch",
+  "Paul Ehrlich",
+  "Justus Liebig",
+  "Fritz Haber",
+  "Carl Bosch",
+  "Alexander Fleming",
+  "Niels Bohr",
+  "Linus Pauling",
+  "Rosalind Franklin",
+  "Gregor Mendel",
+  "Charles Darwin",
+  "Isaac Newton",
+  "Robert Bunsen",
+  "Antoine Lavoisier",
+  "Max Planck",
+  "Werner Heisenberg",
+  "Hans Krebs",
+  "Emil Fischer",
+  "Walther Nernst",
+  "Wolfgang Pauli"
+ ],
+ "items": [
+  {
+   "id": "h",
+   "symbol": "H",
+   "name": "Wasserstoff",
+   "cls": "Grundelement der Biomoleküle",
+   "role": "Bestandteil von Wasser und allen Biomolekülen; H⁺ bestimmt den pH-Wert",
+   "note": "H⁺-Gradient an der inneren Mitochondrienmembran treibt die ATP-Synthase an."
+  },
+  {
+   "id": "c",
+   "symbol": "C",
+   "name": "Kohlenstoff",
+   "cls": "Grundelement der Biomoleküle",
+   "role": "Grundgerüst aller organischen Biomoleküle",
+   "note": "Vier Bindungen, stabile C–C-Ketten und Ringe. CO (Kohlenmonoxid) blockiert Hämoglobin."
+  },
+  {
+   "id": "n",
+   "symbol": "N",
+   "name": "Stickstoff",
+   "cls": "Grundelement der Biomoleküle",
+   "role": "in Aminosäuren, Proteinen und Nukleinbasen",
+   "note": "Ausscheidung als Harnstoff. NO ist ein Signalmolekül (Gefäßerweiterung, Nitrate bei Angina pectoris)."
+  },
+  {
+   "id": "o",
+   "symbol": "O",
+   "name": "Sauerstoff",
+   "cls": "Grundelement der Biomoleküle",
+   "role": "Endakzeptor der Atmungskette (Zellatmung)",
+   "deficiency": "Hypoxie: Zyanose, Bewusstlosigkeit",
+   "toxicity": "reaktive Sauerstoffspezies (oxidativer Stress); O₂-Toxizität bei hohem Partialdruck",
+   "note": "Wird an Fe²⁺ im Häm gebunden transportiert."
+  },
+  {
+   "id": "na",
+   "symbol": "Na",
+   "name": "Natrium",
+   "cls": "Mengenelement",
+   "role": "wichtigstes extrazelluläres Kation: Osmolarität, Aktionspotenzial",
+   "deficiency": "Hyponatriämie: Verwirrtheit, Krämpfe, Hirnödem",
+   "toxicity": "Hypernatriämie; hohe Kochsalzzufuhr fördert Bluthochdruck",
+   "note": "Na⁺/K⁺-ATPase pumpt 3 Na⁺ hinaus und 2 K⁺ hinein."
+  },
+  {
+   "id": "k",
+   "symbol": "K",
+   "name": "Kalium",
+   "cls": "Mengenelement",
+   "role": "wichtigstes intrazelluläres Kation: Ruhemembranpotenzial",
+   "deficiency": "Hypokaliämie: Muskelschwäche, Obstipation, Herzrhythmusstörungen",
+   "toxicity": "Hyperkaliämie: Herzrhythmusstörungen bis Herzstillstand",
+   "note": "Schleifen- und Thiaziddiuretika senken K⁺, kaliumsparende Diuretika und ACE-Hemmer erhöhen es."
+  },
+  {
+   "id": "ca",
+   "symbol": "Ca",
+   "name": "Calcium",
+   "cls": "Mengenelement",
+   "role": "Knochen und Zähne (Hydroxylapatit), Blutgerinnung, Muskelkontraktion",
+   "deficiency": "Hypokalzämie: Tetanie (Muskelkrämpfe); langfristig Osteoporose",
+   "toxicity": "Hyperkalzämie: Nierensteine, Herzrhythmusstörungen",
+   "note": "Ca²⁺ ist Second Messenger; Gerinnungsfaktor IV. Citrat und EDTA hemmen die Gerinnung, weil sie Ca²⁺ komplexieren."
+  },
+  {
+   "id": "mg",
+   "symbol": "Mg",
+   "name": "Magnesium",
+   "cls": "Mengenelement",
+   "role": "Cofaktor ATP-abhängiger Enzyme (Mg-ATP), Zentralatom im Chlorophyll",
+   "deficiency": "Wadenkrämpfe, Herzrhythmusstörungen",
+   "toxicity": "Hypermagnesiämie: Muskelschwäche, Blutdruckabfall; Mg-Salze wirken abführend",
+   "note": "Physiologischer Calcium-Antagonist."
+  },
+  {
+   "id": "cl",
+   "symbol": "Cl",
+   "name": "Chlor",
+   "cls": "Mengenelement",
+   "role": "wichtigstes extrazelluläres Anion; Magensäure (HCl)",
+   "deficiency": "hypochlorämische Alkalose (z. B. nach starkem Erbrechen)",
+   "toxicity": "Chlorgas verätzt die Atemwege (Lungenödem)",
+   "note": "Im Körper als Chlorid Cl⁻."
+  },
+  {
+   "id": "p",
+   "symbol": "P",
+   "name": "Phosphor",
+   "cls": "Mengenelement",
+   "role": "in ATP, im DNA/RNA-Rückgrat, in Phospholipiden und im Knochen",
+   "deficiency": "Hypophosphatämie: Muskelschwäche, Knochenerweichung",
+   "toxicity": "weißer Phosphor sehr giftig; Organophosphate hemmen die Acetylcholinesterase",
+   "note": "Phosphatpuffer H₂PO₄⁻/HPO₄²⁻ (pKs ≈ 7,2) puffert im Zellinneren."
+  },
+  {
+   "id": "s",
+   "symbol": "S",
+   "name": "Schwefel",
+   "cls": "Mengenelement",
+   "role": "in Cystein und Methionin; Disulfidbrücken stabilisieren Proteine",
+   "toxicity": "H₂S hemmt die Cytochrom-c-Oxidase (riecht nach faulen Eiern)",
+   "note": "Auch in Coenzym A, Liponsäure, Biotin und Glutathion."
+  },
+  {
+   "id": "fe",
+   "symbol": "Fe",
+   "name": "Eisen",
+   "cls": "essenzielles Spurenelement",
+   "role": "Zentralatom im Häm: Sauerstofftransport (Hämoglobin, Myoglobin), Cytochrome",
+   "deficiency": "Eisenmangelanämie (mikrozytär, hypochrom): Müdigkeit, Blässe",
+   "toxicity": "Hämochromatose: Eisenablagerung in Leber, Herz, Pankreas („Bronzediabetes“)",
+   "note": "Im Häm als Fe²⁺. Antidot bei Eisenvergiftung: Deferoxamin."
+  },
+  {
+   "id": "zn",
+   "symbol": "Zn",
+   "name": "Zink",
+   "cls": "essenzielles Spurenelement",
+   "role": "Cofaktor vieler Enzyme (Carboanhydrase, Alkoholdehydrogenase), Zinkfinger",
+   "deficiency": "Wundheilungsstörungen, Haarausfall, Geschmacksstörungen, Infektanfälligkeit",
+   "toxicity": "Übelkeit; hohe Dosen über lange Zeit verursachen Kupfermangel",
+   "note": "Zink stabilisiert auch die Speicherform des Insulins (Hexamer)."
+  },
+  {
+   "id": "cu",
+   "symbol": "Cu",
+   "name": "Kupfer",
+   "cls": "essenzielles Spurenelement",
+   "role": "Cofaktor der Cytochrom-c-Oxidase und Superoxiddismutase; Eisenstoffwechsel",
+   "deficiency": "Anämie, Neutropenie, Bindegewebsschwäche (Menkes-Syndrom)",
+   "toxicity": "Morbus Wilson: Kupfer in Leber und Gehirn, Kayser-Fleischer-Kornealring",
+   "note": "Transport im Blut über Coeruloplasmin. Therapie bei Morbus Wilson: D-Penicillamin (Chelator)."
+  },
+  {
+   "id": "mn",
+   "symbol": "Mn",
+   "name": "Mangan",
+   "cls": "essenzielles Spurenelement",
+   "role": "Cofaktor der mitochondrialen Superoxiddismutase, Arginase, Pyruvatcarboxylase",
+   "toxicity": "Manganismus: Parkinson-ähnliche Symptome (z. B. bei Schweißern)",
+   "note": "Mangel kommt beim Menschen praktisch nicht vor."
+  },
+  {
+   "id": "co",
+   "symbol": "Co",
+   "name": "Cobalt",
+   "cls": "essenzielles Spurenelement",
+   "role": "Zentralatom von Vitamin B₁₂ (Cobalamin)",
+   "deficiency": "als Vitamin-B₁₂-Mangel: perniziöse (megaloblastäre) Anämie, Neuropathie",
+   "toxicity": "Kardiomyopathie, Kontaktallergie",
+   "note": "Der Mensch braucht Cobalt nur in Form von Vitamin B₁₂ (Intrinsic Factor zur Aufnahme)."
+  },
+  {
+   "id": "mo",
+   "symbol": "Mo",
+   "name": "Molybdän",
+   "cls": "essenzielles Spurenelement",
+   "role": "Cofaktor von Xanthinoxidase und Sulfitoxidase (Molybdopterin)",
+   "note": "Xanthinoxidase bildet Harnsäure; Allopurinol hemmt sie."
+  },
+  {
+   "id": "se",
+   "symbol": "Se",
+   "name": "Selen",
+   "cls": "essenzielles Spurenelement",
+   "role": "Selenocystein in der Glutathionperoxidase und in den Deiodasen (Schilddrüse)",
+   "deficiency": "Keshan-Krankheit (Kardiomyopathie), Schilddrüsenstörungen",
+   "toxicity": "Selenose: Knoblauchgeruch des Atems, Haar- und Nagelausfall",
+   "note": "Selenocystein gilt als 21. proteinogene Aminosäure (UGA-Codon)."
+  },
+  {
+   "id": "i",
+   "symbol": "I",
+   "name": "Iod",
+   "cls": "essenzielles Spurenelement",
+   "role": "Bestandteil der Schilddrüsenhormone T₃ und T₄",
+   "deficiency": "Struma (Kropf), Hypothyreose; beim Kind Kretinismus",
+   "toxicity": "iodinduzierte Hyperthyreose",
+   "note": "Iodtabletten (KI) blockieren nach Reaktorunfällen die Aufnahme von radioaktivem ¹³¹I."
+  },
+  {
+   "id": "f",
+   "symbol": "F",
+   "name": "Fluor",
+   "cls": "Spurenelement, Essenzialität umstritten",
+   "role": "Kariesprophylaxe: Fluorapatit härtet den Zahnschmelz",
+   "deficiency": "erhöhte Kariesanfälligkeit",
+   "toxicity": "Dentalfluorose (Flecken im Zahnschmelz), Skelettfluorose",
+   "note": "Im Körper als Fluorid F⁻. Flusssäure (HF) verätzt tief und bindet Calcium."
+  },
+  {
+   "id": "cr",
+   "symbol": "Cr",
+   "name": "Chrom",
+   "cls": "Spurenelement, Essenzialität umstritten",
+   "role": "Cr(III) wird eine Rolle bei der Insulinwirkung zugeschrieben",
+   "toxicity": "Cr(VI) (Chromat) ist krebserregend (Lunge) und ein Kontaktallergen",
+   "note": "Essenzialität beim Menschen umstritten; Cr(III) ist wenig giftig, Cr(VI) sehr."
+  },
+  {
+   "id": "ni",
+   "symbol": "Ni",
+   "name": "Nickel",
+   "cls": "Spurenelement, Essenzialität umstritten",
+   "role": "beim Menschen keine gesicherte Funktion (bei Bakterien Cofaktor der Urease)",
+   "toxicity": "häufigstes Kontaktallergen (Schmuck); Nickelverbindungen sind krebserregend",
+   "note": "Urease von Helicobacter pylori enthält Nickel."
+  },
+  {
+   "id": "li",
+   "symbol": "Li",
+   "name": "Lithium",
+   "cls": "Arzneistoff oder Diagnostikum",
+   "role": "Phasenprophylaxe der bipolaren Störung (Lithiumsalze)",
+   "toxicity": "geringe therapeutische Breite: Tremor, Polyurie, Hypothyreose, Verwirrtheit",
+   "note": "Spiegelkontrollen nötig; Diuretika und NSAR erhöhen den Lithiumspiegel."
+  },
+  {
+   "id": "pt",
+   "symbol": "Pt",
+   "name": "Platin",
+   "cls": "Arzneistoff oder Diagnostikum",
+   "role": "Cisplatin und Carboplatin: Zytostatika, vernetzen DNA",
+   "toxicity": "Cisplatin: nephrotoxisch, ototoxisch, starkes Erbrechen",
+   "note": "Cisplatin ist cis-[PtCl₂(NH₃)₂], ein quadratisch-planarer Komplex; das trans-Isomer ist unwirksam."
+  },
+  {
+   "id": "ag",
+   "symbol": "Ag",
+   "name": "Silber",
+   "cls": "Arzneistoff oder Diagnostikum",
+   "role": "Ag⁺-Ionen wirken antimikrobiell (Wundauflagen, Silbernitrat-Ätzstift)",
+   "toxicity": "Argyrie: irreversible grau-blaue Verfärbung der Haut",
+   "note": "Ag⁺ bindet an SH-Gruppen von Bakterienproteinen."
+  },
+  {
+   "id": "au",
+   "symbol": "Au",
+   "name": "Gold",
+   "cls": "Arzneistoff oder Diagnostikum",
+   "role": "Goldverbindungen (z. B. Auranofin) früher als Basistherapeutikum bei Rheuma",
+   "toxicity": "Haut- und Nierenschäden, Blutbildveränderungen",
+   "note": "Heute kaum noch verwendet."
+  },
+  {
+   "id": "bi",
+   "symbol": "Bi",
+   "name": "Bismut",
+   "cls": "Arzneistoff oder Diagnostikum",
+   "role": "Bismutsalze schützen die Magenschleimhaut (Helicobacter-Eradikation)",
+   "toxicity": "Enzephalopathie; Schwarzfärbung von Zunge und Stuhl",
+   "note": "Teil der Bismut-Quadrupeltherapie."
+  },
+  {
+   "id": "ba",
+   "symbol": "Ba",
+   "name": "Barium",
+   "cls": "Arzneistoff oder Diagnostikum",
+   "role": "Bariumsulfat (BaSO₄) ist Röntgenkontrastmittel",
+   "toxicity": "lösliche Ba²⁺-Salze: Hypokaliämie, Muskellähmung",
+   "note": "BaSO₄ ist praktisch unlöslich (kleines Löslichkeitsprodukt) und deshalb ungiftig."
+  },
+  {
+   "id": "gd",
+   "symbol": "Gd",
+   "name": "Gadolinium",
+   "cls": "Arzneistoff oder Diagnostikum",
+   "role": "Gd³⁺-Chelatkomplexe sind MRT-Kontrastmittel (paramagnetisch)",
+   "toxicity": "freies Gd³⁺ ist giftig; nephrogene systemische Fibrose bei Niereninsuffizienz",
+   "note": "Gd³⁺ hat 7 ungepaarte 4f-Elektronen, deshalb stark paramagnetisch."
+  },
+  {
+   "id": "tc",
+   "symbol": "Tc",
+   "name": "Technetium",
+   "cls": "Arzneistoff oder Diagnostikum",
+   "role": "⁹⁹ᵐTc ist das wichtigste Radiodiagnostikum (Szintigrafie)",
+   "note": "Kurze Halbwertszeit (ca. 6 h), reiner γ-Strahler."
+  },
+  {
+   "id": "al",
+   "symbol": "Al",
+   "name": "Aluminium",
+   "cls": "Arzneistoff oder Diagnostikum",
+   "role": "Aluminiumhydroxid als Antazidum; Adjuvans in Impfstoffen",
+   "toxicity": "bei Niereninsuffizienz Anreicherung: Enzephalopathie, Osteomalazie",
+   "note": "Al(OH)₃ ist amphoter und neutralisiert Magensäure."
+  },
+  {
+   "id": "pb",
+   "symbol": "Pb",
+   "name": "Blei",
+   "cls": "toxisch, ohne biologischen Nutzen",
+   "role": "kein biologischer Nutzen; früher in Wasserrohren, Farben und Benzin",
+   "toxicity": "hemmt die Hämsynthese: Anämie mit basophiler Tüpfelung, Bleisaum, Koliken, Neurotoxizität",
+   "note": "Hemmt δ-Aminolävulinsäure-Dehydratase und Ferrochelatase. Antidote: Ca-Na₂-EDTA, DMSA."
+  },
+  {
+   "id": "hg",
+   "symbol": "Hg",
+   "name": "Quecksilber",
+   "cls": "toxisch, ohne biologischen Nutzen",
+   "role": "kein biologischer Nutzen; früher in Thermometern und Amalgamfüllungen",
+   "toxicity": "bindet an SH-Gruppen: Tremor, Erethismus, Nierenschäden (Minamata-Krankheit)",
+   "note": "Methylquecksilber reichert sich in Fischen an. Antidot: DMPS."
+  },
+  {
+   "id": "cd",
+   "symbol": "Cd",
+   "name": "Cadmium",
+   "cls": "toxisch, ohne biologischen Nutzen",
+   "role": "kein biologischer Nutzen; Quelle u. a. Zigarettenrauch",
+   "toxicity": "Nierenschäden und Knochenerweichung (Itai-Itai-Krankheit), krebserregend",
+   "note": "Reichert sich in der Niere an (Halbwertszeit Jahrzehnte)."
+  },
+  {
+   "id": "as",
+   "symbol": "As",
+   "name": "Arsen",
+   "cls": "toxisch, ohne biologischen Nutzen",
+   "role": "kein biologischer Nutzen (As₂O₃ aber als Zytostatikum bei Promyelozytenleukämie)",
+   "toxicity": "blockiert SH-Enzyme (Pyruvatdehydrogenase): Hautveränderungen, Mees-Nagelbänder, Krebs",
+   "note": "As(III) ist giftiger als As(V). Antidot: DMPS."
+  },
+  {
+   "id": "tl",
+   "symbol": "Tl",
+   "name": "Thallium",
+   "cls": "toxisch, ohne biologischen Nutzen",
+   "role": "kein biologischer Nutzen (früher Rattengift)",
+   "toxicity": "Haarausfall, schmerzhafte Polyneuropathie, Mees-Nagelbänder",
+   "note": "Tl⁺ ähnelt K⁺ und wird wie Kalium aufgenommen. Antidot: Berliner Blau."
+  }
+ ],
+ "questionTypes": [
+  {
+   "id": "el-symbol",
+   "label": "Symbol → Element",
+   "prompt": "Welches Element hat das Symbol {symbol}?",
+   "answer": "name"
+  },
+  {
+   "id": "el-role",
+   "label": "Element → biologische Bedeutung",
+   "prompt": "Welche biologische Bedeutung hat {name} ({symbol})?",
+   "answer": "role",
+   "distinctBy": "role"
+  },
+  {
+   "id": "el-from-role",
+   "label": "Bedeutung → Element",
+   "prompt": "Welches Element ist gemeint: {role}?",
+   "answer": "name",
+   "preferSame": "cls"
+  },
+  {
+   "id": "el-def",
+   "label": "Mangelerscheinungen",
+   "prompt": "Wozu führt ein Mangel an {name} ({symbol})?",
+   "answer": "deficiency",
+   "onlyWith": "deficiency"
+  },
+  {
+   "id": "el-tox",
+   "label": "Vergiftung und Überschuss",
+   "prompt": "Was ist typisch für eine Vergiftung mit bzw. einen Überschuss an {name} ({symbol})?",
+   "answer": "toxicity",
+   "onlyWith": "toxicity"
+  },
+  {
+   "id": "el-from-tox",
+   "label": "Vergiftungsbild → Element",
+   "prompt": "Welches Element passt zu diesem Bild: {toxicity}?",
+   "answer": "name",
+   "onlyWith": "toxicity",
+   "preferSame": "cls"
+  },
+  {
+   "id": "el-class",
+   "label": "Mengen-, Spuren- oder Giftelement?",
+   "prompt": "Wie wird {name} ({symbol}) biologisch eingeordnet?",
+   "answer": "cls",
+   "allOptions": true
+  }
+ ],
+ "tasks": [
+  {
+   "id": "t-spot",
+   "label": "Symbole im Namen finden",
+   "type": "namespot",
+   "min": 5
+  },
+  {
+   "id": "t-hunt",
+   "label": "Welche Elemente stecken im Namen?",
+   "type": "namehunt"
+  },
+  {
+   "id": "t-namebio",
+   "label": "Name → Elemente → Bedeutung",
+   "type": "namebio",
+   "field": "role",
+   "prompt": "Ordne jedem Element seine biologische Bedeutung zu."
+  },
+  {
+   "id": "t-nametox",
+   "label": "Name → Elemente → Vergiftung",
+   "type": "namebio",
+   "field": "toxicity",
+   "prompt": "Welches Vergiftungs- bzw. Überschussbild gehört zu welchem Element?"
+  },
+  {
+   "id": "t-classify",
+   "label": "Elemente einsortieren",
+   "type": "match",
+   "prompt": "Ordne die Elemente ein.",
+   "count": 6,
+   "fromItems": {
+    "left": "name",
+    "right": "cls",
+    "n": 5,
+    "allChoices": true
+   }
+  },
+  {
+   "id": "t-tf",
+   "label": "Richtig oder falsch?",
+   "type": "truefalse",
+   "count": 4,
+   "n": 4,
+   "statements": [
+    {
+     "s": "Eisen liegt im Häm als Fe²⁺ vor.",
+     "a": true,
+     "why": "Nur Fe²⁺-Häm bindet O₂; Fe³⁺ (Methämoglobin) nicht."
+    },
+    {
+     "s": "Cobalt ist das Zentralatom von Vitamin B₁₂.",
+     "a": true,
+     "why": "Cobalamin enthält Co im Corrin-Ring."
+    },
+    {
+     "s": "Magnesium ist das Zentralatom des Häms.",
+     "a": false,
+     "why": "Mg²⁺ sitzt im Chlorophyll, im Häm sitzt Eisen."
+    },
+    {
+     "s": "Iod ist Bestandteil der Schilddrüsenhormone T₃ und T₄.",
+     "a": true,
+     "why": "T₄ enthält vier, T₃ drei Iodatome."
+    },
+    {
+     "s": "Selen ist Bestandteil der Glutathionperoxidase.",
+     "a": true,
+     "why": "als Selenocystein im aktiven Zentrum."
+    },
+    {
+     "s": "Bariumsulfat ist als Kontrastmittel giftig, weil Ba²⁺ frei wird.",
+     "a": false,
+     "why": "BaSO₄ ist praktisch unlöslich und deshalb ungiftig; lösliche Bariumsalze sind giftig."
+    },
+    {
+     "s": "Morbus Wilson ist eine Kupferspeicherkrankheit.",
+     "a": true,
+     "why": "Kupfer lagert sich in Leber und Gehirn ab (Kayser-Fleischer-Ring)."
+    },
+    {
+     "s": "Hämochromatose bedeutet Eisenmangel.",
+     "a": false,
+     "why": "Hämochromatose ist eine Eisenüberladung."
+    },
+    {
+     "s": "Blei hemmt die Hämsynthese.",
+     "a": true,
+     "why": "δ-ALA-Dehydratase und Ferrochelatase werden gehemmt."
+    },
+    {
+     "s": "Kalium ist das wichtigste extrazelluläre Kation.",
+     "a": false,
+     "why": "Extrazellulär dominiert Na⁺, intrazellulär K⁺."
+    },
+    {
+     "s": "Lithiumsalze haben eine große therapeutische Breite.",
+     "a": false,
+     "why": "Die therapeutische Breite ist gering, deshalb Spiegelkontrollen."
+    },
+    {
+     "s": "Zink ist Cofaktor der Carboanhydrase.",
+     "a": true,
+     "why": "Zn²⁺ aktiviert dort ein Wassermolekül."
+    },
+    {
+     "s": "Thallium-Vergiftung führt typischerweise zu Haarausfall.",
+     "a": true,
+     "why": "Alopezie und Polyneuropathie sind typisch."
+    },
+    {
+     "s": "Fluorid wird in den Zahnschmelz als Fluorapatit eingebaut.",
+     "a": true,
+     "why": "Fluorapatit ist säurebeständiger als Hydroxylapatit."
+    },
+    {
+     "s": "Cr(VI)-Verbindungen sind weniger giftig als Cr(III)-Verbindungen.",
+     "a": false,
+     "why": "Umgekehrt: Chromat (Cr(VI)) ist krebserregend, Cr(III) wenig giftig."
+    },
+    {
+     "s": "Molybdän ist Cofaktor der Xanthinoxidase.",
+     "a": true,
+     "why": "Xanthinoxidase bildet Harnsäure."
+    }
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "prompt": "Im Namen „Albert Einstein“ steckt das Symbol Te. Was stimmt für dieses Element nicht?",
+   "options": [
+    "Es ist ein essenzielles Spurenelement des Menschen.",
+    "Es heißt Tellur.",
+    "Es steht in der 16. Gruppe (Chalkogene), wie Sauerstoff, Schwefel und Selen.",
+    "Es ist ein Halbmetall."
+   ],
+   "answer": "Es ist ein essenzielles Spurenelement des Menschen.",
+   "explanation": "Tellur hat keine biologische Funktion. Das essenzielle Chalkogen unter den Spurenelementen ist Selen."
+  },
+  {
+   "prompt": "Ein Name enthält die Buchstabenfolge „co“. Welches Vitamin hängt mit diesem Element zusammen?",
+   "options": [
+    "Vitamin B₁₂",
+    "Vitamin C",
+    "Vitamin K",
+    "Vitamin D"
+   ],
+   "answer": "Vitamin B₁₂",
+   "explanation": "Co = Cobalt, Zentralatom des Cobalamins (Vitamin B₁₂). Mangel: perniziöse Anämie."
+  },
+  {
+   "prompt": "Im Namen „Gregor Mendel“ steckt Mn. Welches Enzym braucht dieses Element?",
+   "options": [
+    "mitochondriale Superoxiddismutase",
+    "Carboanhydrase",
+    "Xanthinoxidase",
+    "Glutathionperoxidase"
+   ],
+   "answer": "mitochondriale Superoxiddismutase",
+   "explanation": "Mn-SOD in den Mitochondrien; Carboanhydrase braucht Zn, Xanthinoxidase Mo, Glutathionperoxidase Se."
+  },
+  {
+   "prompt": "Welches Antidot passt zur Thallium-Vergiftung?",
+   "options": [
+    "Berliner Blau",
+    "Deferoxamin",
+    "D-Penicillamin",
+    "Naloxon"
+   ],
+   "answer": "Berliner Blau",
+   "explanation": "Berliner Blau bindet Tl⁺ im Darm. Deferoxamin: Eisen, D-Penicillamin: Kupfer (Morbus Wilson), Naloxon: Opioide."
+  },
+  {
+   "prompt": "Welche Mangelerscheinung gehört zu Iod?",
+   "options": [
+    "Struma (Kropf)",
+    "mikrozytäre Anämie",
+    "Tetanie",
+    "Keshan-Krankheit"
+   ],
+   "answer": "Struma (Kropf)",
+   "explanation": "Iodmangel → zu wenig T₃/T₄ → TSH steigt → Schilddrüse wächst. Mikrozytäre Anämie: Eisen, Tetanie: Calcium, Keshan: Selen."
+  },
+  {
+   "prompt": "Wie sind Natrium und Kalium an der Zellmembran verteilt?",
+   "options": [
+    "Na⁺ vor allem außen, K⁺ vor allem innen",
+    "K⁺ vor allem außen, Na⁺ vor allem innen",
+    "beide überwiegend außen",
+    "beide innen und außen gleich konzentriert"
+   ],
+   "answer": "Na⁺ vor allem außen, K⁺ vor allem innen",
+   "explanation": "Die Na⁺/K⁺-ATPase hält Na⁺ extrazellulär hoch und K⁺ intrazellulär hoch."
+  }
+ ],
+ "animations": [
+  {
+   "id": "names",
+   "title": "Namen-Zerleger",
+   "type": "nameExplorer",
+   "description": "Tippe einen beliebigen Namen ein: alle versteckten Elementsymbole, eine vollständige Zerlegung (falls möglich) und die biologische Bedeutung der Elemente."
+  }
+ ]
+}

@@ -11,6 +11,9 @@
  *   balance  Reaktionsgleichung ausgleichen, mit Live-Bilanz (sets mit left/right/coef)
  *   mofill   MO-Schema per Klick befüllen + Bindungsordnung (species)
  *   aofill   Kästchenschema (Atomorbitale) per Klick befüllen + ungepaarte Elektronen (species, braucht js/orbitals.js)
+ *   namespot Elementsymbole in einem Namen antippen          (names, min; braucht js/names.js)
+ *   namehunt welche Elemente stecken im Namen? (Mehrfachauswahl)
+ *   namebio  Symbole aus dem Namen → biologische Bedeutung   (field: role/deficiency/toxicity)
  *
  * Tasks.makers(topic, spec) liefert Funktionen, die je eine Frage erzeugen.
  * Tasks.render / check / answerText / correctText werden von app.js genutzt. */
@@ -843,6 +846,73 @@
     };
   });
 
+  // ---------- Namensrätsel (Thema bioelements, braucht js/names.js) ----------
+  const NC = () => window.NameChem;
+  const namesOf = (topic, spec) => spec.names || topic.names || [];
+  const elName = (s) => { const e = NC().element(s); return e ? e.name : s; };
+  // bevorzugt zweibuchstabige Symbole (die sind das eigentliche Rätsel)
+  const twoFirst = (list, sym) => shuffle(list).sort((a, b) => sym(b).length - sym(a).length);
+
+  T.namespot = (topic, spec) => namesOf(topic, spec)
+    .filter((n) => { const d = NC().distinct(n); return d.length >= (spec.min || 5) && d.some((s) => s.length === 2); })
+    .map((name) => () => {
+      const all = NC().distinct(name), min = spec.min || 5;
+      const bio = all.filter((s) => NC().bioItem(topic, s));
+      return {
+        kind: "spot",
+        prompt: `Finde im Namen „${name}“ mindestens ${min} verschiedene Elementsymbole, davon mindestens eins mit zwei Buchstaben.`,
+        name, all, min, needTwo: true,
+        explanation: `Alle Symbole in „${name}“: ${all.map((s) => `${s} (${elName(s)})`).join(", ")}. Biologisch wichtig davon: ${bio.map((s) => `${s} = ${NC().bioItem(topic, s).name}`).join(", ") || "keins"}.`
+      };
+    });
+
+  T.namehunt = (topic, spec) => namesOf(topic, spec)
+    .filter((n) => (topic.items || []).filter((i) => NC().distinct(n).includes(i.symbol)).length >= 2)
+    .map((name) => () => {
+      const found = NC().distinct(name);
+      const inName = (i) => found.includes(i.symbol);
+      const present = twoFirst((topic.items || []).filter(inName), (i) => i.symbol).slice(0, randInt(2, 3));
+      // Ablenker: bevorzugt Symbole, deren Anfangsbuchstabe im Namen vorkommt
+      const low = name.toLowerCase();
+      const absent = shuffle((topic.items || []).filter((i) => !inName(i))).sort((a, b) => (low.includes(b.symbol[0].toLowerCase()) ? 1 : 0) - (low.includes(a.symbol[0].toLowerCase()) ? 1 : 0)).slice(0, 6 - present.length);
+      const opts = shuffle(present.concat(absent));
+      return {
+        kind: "multi",
+        prompt: `Welche dieser Elemente stecken mit ihrem Symbol im Namen „${name}“? (Groß- und Kleinschreibung egal, nur innerhalb eines Wortes.) Wähle alle passenden.`,
+        options: opts.map((i) => i.name),
+        correct: opts.filter(inName).map((i) => i.name),
+        explanation: opts.map((i) => `${i.name} = ${i.symbol}: ${inName(i) ? "steckt drin" : "nicht drin"}`).join("; ") + `. Alle Symbole im Namen: ${found.join(", ")}.`
+      };
+    });
+
+  T.namebio = (topic, spec) => {
+    const field = spec.field || "role";
+    const usable = (n) => (topic.items || []).filter((i) => i[field] && NC().distinct(n).includes(i.symbol));
+    return namesOf(topic, spec).filter((n) => usable(n).length >= 3 && usable(n).some((i) => i.symbol.length === 2)).map((name) => () => {
+      const chosen = [];
+      for (const it of twoFirst(usable(name), (i) => i.symbol)) {
+        if (chosen.length >= (spec.n || 4)) break;
+        if (!chosen.some((c) => c[field] === it[field])) chosen.push(it);
+      }
+      const correct = chosen.map((i) => i[field]);
+      const extra = shuffle([...new Set((topic.items || []).map((i) => i[field]).filter((v) => v && !correct.includes(v)))]).slice(0, 2);
+      return {
+        kind: "match",
+        prompt: `Im Namen „${name}“ stecken unter anderem die Symbole ${chosen.map((i) => i.symbol).join(", ")}. ${spec.prompt || ""}`.trim(),
+        lefts: chosen.map((i) => ({ text: i.symbol })),
+        correct,
+        choices: shuffle(correct.concat(extra)),
+        explanation: chosen.map((i) => `${i.symbol} = ${i.name}: ${i[field]}`).join(". ") + "."
+      };
+    });
+  };
+
+  function spotEval(q, ans) {
+    const uniq = [...new Set(ans)];
+    const good = uniq.filter((s) => q.all.includes(s)), bad = uniq.filter((s) => !q.all.includes(s));
+    return { good, bad, ok: !bad.length && good.length >= q.min && (!q.needTwo || good.some((s) => s.length === 2)) };
+  }
+
   function aoWrong(q, occ) {
     const L = Orb.layout(q.species), wrong = new Set();
     let k = 0;
@@ -1074,6 +1144,55 @@
       return () => ({ occ: occ.slice(), up: el.querySelector("#ao-up").value });
     }
 
+    if (q.kind === "spot") {
+      const L = NC().letters(q.name);
+      const groups = new Map(); // Startbuchstabe → Länge 1 oder 2
+      el.innerHTML = `<p class="muted small">Tippe einen Buchstaben einmal für ein einbuchstabiges Symbol, ein zweites Mal für ihn und den nächsten Buchstaben, ein drittes Mal zum Entfernen.</p>
+        <div class="spot-name spot-play"></div><div class="spot-found"></div>`;
+      const row = el.querySelector(".spot-name"), found = el.querySelector(".spot-found");
+      const symAt = (i, len) => NC().canon(L.slice(i, i + len).map((x) => x.ch).join(""));
+      const draw = () => {
+        const cover = new Set();
+        groups.forEach((len, i) => { for (let k = 0; k < len; k++) cover.add(i + k); });
+        row.innerHTML = NC().lettersHtml(L, (i) => `${cover.has(i) ? "in" : ""} ${groups.has(i) ? "start" : ""}`, (i) => `role="button" tabindex="0" aria-label="Buchstabe ${esc(L[i].ch)}"`);
+        const list = [...groups].sort((a, b) => a[0] - b[0]);
+        found.innerHTML = list.length
+          ? list.map(([i, len]) => `<button type="button" class="ne-chip" data-i="${i}" title="entfernen"><b>${esc(symAt(i, len))}</b> ×</button>`).join("") + `<span class="muted small">${new Set(list.map(([i, len]) => symAt(i, len))).size} markiert</span>`
+          : `<span class="muted small">Noch nichts markiert.</span>`;
+      };
+      const tap = (i) => {
+        if (el.dataset.locked) return;
+        const cur = groups.get(i);
+        if (!cur) groups.set(i, 1);
+        else if (cur === 1 && L[i + 1] && L[i + 1].word === L[i].word) groups.set(i, 2);
+        else groups.delete(i);
+        draw();
+      };
+      row.addEventListener("click", (e) => { const t = e.target.closest("[data-i]"); if (t) tap(Number(t.dataset.i)); });
+      row.addEventListener("keydown", (e) => {
+        const t = e.target.closest("[data-i]");
+        if (!t || (e.key !== "Enter" && e.key !== " ")) return;
+        e.preventDefault(); e.stopPropagation();
+        tap(Number(t.dataset.i));
+        const again = row.querySelector(`[data-i="${t.dataset.i}"]`);
+        if (again) again.focus();
+      });
+      found.addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b && !el.dataset.locked) { groups.delete(Number(b.dataset.i)); draw(); } });
+      draw();
+      return () => [...groups].sort((a, b) => a[0] - b[0]).map(([i, len]) => symAt(i, len));
+    }
+
+    if (q.kind === "multi") {
+      el.innerHTML = `<div class="multi-opts">${q.options.map((o) => `<button type="button" class="multi-opt" aria-pressed="false">${esc(o)}</button>`).join("")}</div>`;
+      el.addEventListener("click", (e) => {
+        const b = e.target.closest(".multi-opt");
+        if (!b || b.disabled) return;
+        b.classList.toggle("on");
+        b.setAttribute("aria-pressed", b.classList.contains("on"));
+      });
+      return () => [...el.querySelectorAll(".multi-opt.on")].map((b) => b.textContent);
+    }
+
     return () => null;
   }
 
@@ -1098,6 +1217,8 @@
     if (q.kind === "balance") return balanceOk(q, ans);
     if (q.kind === "mo") { const bo = parseNumber(ans.bo); return moCheck(q, ans.occ) && Math.abs(bo - q.bo) < 0.01; }
     if (q.kind === "ao") return aoWrong(q, ans.occ).size === 0 && parseNumber(ans.up) === q.unpaired;
+    if (q.kind === "spot") return spotEval(q, ans).ok;
+    if (q.kind === "multi") return ans.length === q.correct.length && ans.every((a) => q.correct.includes(a));
     if (q.kind === "text") return normText(q, ans) === normText(q, q.norm === "peptide3" ? q.answer.split("").map((x) => THREE[x]).join("-") : q.answer);
     if (q.kind === "numeric") {
       const v = parseNumber(ans);
@@ -1180,6 +1301,25 @@
       if (wrong.size) el.insertAdjacentHTML("beforeend", `<div class="small muted" style="margin-top:10px">So ist es richtig:</div><div class="anim-stage mo-stage">${Orb.aoSvg(q.species, q.correct)}</div>`);
       return;
     }
+    if (q.kind === "spot") {
+      el.dataset.locked = "1";
+      const r = spotEval(q, ans);
+      el.querySelector(".spot-play").classList.add(r.ok ? "ok" : "bad");
+      el.querySelector(".spot-found").innerHTML = [...new Set(ans)].map((s) => q.all.includes(s)
+        ? `<span class="ne-chip ok"><b>${esc(s)}</b> ${esc(elName(s))}</span>`
+        : `<span class="ne-chip bad"><b>${esc(s)}</b> kein Element</span>`).join("") || `<span class="muted small">Nichts markiert.</span>`;
+      el.insertAdjacentHTML("beforeend", `<div class="small muted" style="margin-top:10px">Alle Symbole im Namen:</div><div class="ne-chips">${q.all.map((s) => `<span class="ne-chip ${ans.includes(s) ? "on" : ""}"><b>${esc(s)}</b> ${esc(elName(s))}</span>`).join("")}</div>`);
+      return;
+    }
+    if (q.kind === "multi") {
+      el.querySelectorAll(".multi-opt").forEach((b) => {
+        b.disabled = true;
+        const should = q.correct.includes(b.textContent), on = b.classList.contains("on");
+        b.classList.add(should === on ? "ok" : "bad");
+        if (should) b.classList.add("right");
+      });
+      return;
+    }
     if (q.kind === "numeric" || q.kind === "text") {
       const inp = el.querySelector("#num-in");
       inp.disabled = true;
@@ -1198,6 +1338,7 @@
     if (q.kind === "balance") return eqText(q, ans);
     if (q.kind === "mo") return `${moText(q.species, ans.occ)}; BO ${ans.bo || "–"}`;
     if (q.kind === "ao") return `${aoText(q.species, ans.occ)}; ungepaart ${ans.up || "–"}`;
+    if (q.kind === "spot" || q.kind === "multi") return ans.join(", ") || "–";
     return String(ans);
   }
 
@@ -1211,6 +1352,8 @@
     if (q.kind === "balance") return eqText(q, q.coef);
     if (q.kind === "mo") return `${moText(q.species, q.correct)}; Bindungsordnung ${de(q.bo)}`;
     if (q.kind === "ao") return `${Orb.configText(q.species)}; ${q.unpaired} ungepaart`;
+    if (q.kind === "spot") return `mindestens ${q.min} aus: ${q.all.join(", ")}`;
+    if (q.kind === "multi") return q.correct.join(", ");
     if (q.kind === "text") return q.norm === "peptide3" ? q.answer.split("").map((x) => THREE[x]).join("-") : q.norm === "peptide" ? `${q.answer} (${q.answer.split("").map((x) => THREE[x]).join("-")})` : q.answer;
     return "";
   }
@@ -1220,6 +1363,8 @@
       const right = ans.filter((s, i) => s === q.correct[i]).length;
       return `${right} von ${q.correct.length} richtig`;
     }
+    if (q.kind === "spot") { const r = spotEval(q, ans); return `${r.good.length} von mindestens ${q.min} Symbolen gefunden${r.bad.length ? `, ${r.bad.length} falsch` : ""}`; }
+    if (q.kind === "multi") { const right = q.options.filter((o) => q.correct.includes(o) === ans.includes(o)).length; return `${right} von ${q.options.length} richtig eingeordnet`; }
     return "";
   }
 

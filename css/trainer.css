@@ -136,3 +136,50 @@
   .srs-icon { display: none; }
   .fc-bar { height: 64px; }
 }
+
+/* ---------- Namensrätsel (Bioelemente) ---------- */
+.spot-name { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 10px 0; padding: 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); }
+.spot-name.ok { border-color: var(--good); background: var(--good-bg); }
+.spot-name.bad { border-color: var(--bad); background: var(--bad-bg); }
+.spot-l { min-width: 34px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; border: 1.5px solid var(--border); background: var(--bg, transparent); font: 700 1.25rem "Inter", system-ui, sans-serif; text-transform: none; user-select: none; }
+.spot-play .spot-l { cursor: pointer; touch-action: manipulation; }
+.spot-play .spot-l:hover { border-color: var(--topic); }
+.spot-l.in, .spot-l.on { background: var(--topic); border-color: var(--topic); color: #fff; }
+.spot-l.start { box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25); }
+.spot-gap { width: 14px; }
+.spot-found, .ne-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+.ne-chip { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 5px 12px; font: 500 0.9rem "Inter", system-ui, sans-serif; cursor: pointer; }
+span.ne-chip { cursor: default; }
+.ne-chip b { font-weight: 800; }
+.ne-chip.on { outline: 2px solid var(--topic); outline-offset: 1px; }
+.ne-chip.ok { border-color: var(--good); background: var(--good-bg); }
+.ne-chip.bad { border-color: var(--bad); background: var(--bad-bg); }
+.ne-chip.cls-grund { background: #e7f5ff; border-color: #74c0fc; color: #1864ab; }
+.ne-chip.cls-menge { background: #ebfbee; border-color: #69db7c; color: #2b8a3e; }
+.ne-chip.cls-spur { background: #fff9db; border-color: #ffd43b; color: #8a6500; }
+.ne-chip.cls-arznei { background: #f3f0ff; border-color: #b197fc; color: #5f3dc4; }
+.ne-chip.cls-gift { background: #fff5f5; border-color: #ff8787; color: #c92a2a; }
+[data-theme="dark"] .ne-chip[class*="cls-"] { background: transparent; }
+[data-theme="dark"] .ne-chip.cls-grund { color: #74c0fc; }
+[data-theme="dark"] .ne-chip.cls-menge { color: #69db7c; }
+[data-theme="dark"] .ne-chip.cls-spur { color: #ffd43b; }
+[data-theme="dark"] .ne-chip.cls-arznei { color: #b197fc; }
+[data-theme="dark"] .ne-chip.cls-gift { color: #ff8787; }
+.ne-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.ne-legend .ne-chip { cursor: default; padding: 2px 9px; font-size: 0.78rem; }
+.name-input-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.name-input-row input { flex: 1 1 220px; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: 600 1.05rem "Inter", system-ui, sans-serif; }
+.ne-split { margin: 4px 0 8px; letter-spacing: 0.02em; }
+.bad-text { color: var(--bad); }
+.multi-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.multi-opt { min-height: 48px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); border-radius: 12px; padding: 8px 12px; font: 600 1rem "Inter", system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+.multi-opt.on { background: var(--topic); border-color: var(--topic); color: #fff; }
+.multi-opt:disabled { cursor: default; }
+.multi-opt.ok { border-color: var(--good); }
+.multi-opt.bad { border-color: var(--bad); background: var(--bad-bg); color: var(--text); }
+.multi-opt.right { outline: 2px solid var(--good); outline-offset: 2px; }
+@media (max-width: 720px) {
+  .spot-l { min-width: 30px; height: 42px; font-size: 1.1rem; }
+  .spot-name { gap: 3px; padding: 8px; }
+  .multi-opts { grid-template-columns: 1fr 1fr; }
+}

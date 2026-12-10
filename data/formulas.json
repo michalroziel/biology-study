@@ -648,5 +648,107 @@
         }
       ]
     }
+  ],
+  "bioelements": [
+    {
+      "title": "Einordnung",
+      "items": [
+        {
+          "name": "Grundelemente",
+          "formula": "C, H, O, N",
+          "note": "Bausteine aller Biomoleküle."
+        },
+        {
+          "name": "Mengenelemente",
+          "formula": "Na, K, Ca, Mg, Cl, P, S",
+          "note": "Bedarf über 50 mg pro Tag."
+        },
+        {
+          "name": "Essenzielle Spurenelemente",
+          "formula": "Fe, Zn, Cu, Mn, Co, Mo, Se, I",
+          "note": "Fe, Zn, Cu, Mn, Mo, Se als Enzym-Cofaktoren; I für die Schilddrüse; Co nur als Vitamin B₁₂."
+        },
+        {
+          "name": "Umstritten",
+          "formula": "F, Cr, Ni",
+          "note": "F: Kariesprophylaxe; Cr(III) Insulinwirkung?; Ni beim Menschen ohne gesicherte Funktion."
+        },
+        {
+          "name": "Arznei & Diagnostik",
+          "formula": "Li, Pt, Ag, Au, Bi, Ba, Gd, Tc, Al",
+          "note": "Lithium (bipolar), Cisplatin, Silber antimikrobiell, Bismut (Magen), BaSO₄ (Röntgen), Gd (MRT), ⁹⁹ᵐTc (Szintigrafie), Al(OH)₃ (Antazidum)."
+        },
+        {
+          "name": "Giftig",
+          "formula": "Pb, Hg, Cd, As, Tl",
+          "note": "Blei: Hämsynthese; Hg/As: SH-Gruppen; Cd: Niere, Knochen; Tl: Haarausfall."
+        }
+      ]
+    },
+    {
+      "title": "Mangel & Überschuss",
+      "items": [
+        {
+          "name": "Eisen",
+          "formula": "Mangel: mikrozytäre Anämie",
+          "note": "Überschuss: Hämochromatose. Antidot: Deferoxamin."
+        },
+        {
+          "name": "Kupfer",
+          "formula": "Überschuss: Morbus Wilson",
+          "note": "Kayser-Fleischer-Ring; Therapie D-Penicillamin. Mangel: Menkes-Syndrom."
+        },
+        {
+          "name": "Iod",
+          "formula": "Mangel: Struma, Hypothyreose",
+          "note": "Bestandteil von T₃/T₄."
+        },
+        {
+          "name": "Selen",
+          "formula": "Mangel: Keshan-Krankheit",
+          "note": "Glutathionperoxidase, Deiodasen."
+        },
+        {
+          "name": "Zink",
+          "formula": "Mangel: Wundheilung, Haare, Geschmack",
+          "note": "Carboanhydrase, Zinkfinger."
+        },
+        {
+          "name": "Cobalt",
+          "formula": "Mangel (B₁₂): perniziöse Anämie",
+          "note": "Zentralatom des Cobalamins."
+        },
+        {
+          "name": "Kalium",
+          "formula": "Hypo-/Hyperkaliämie: Herzrhythmusstörungen",
+          "note": "Intrazellulär hoch, Na⁺ extrazellulär."
+        },
+        {
+          "name": "Calcium",
+          "formula": "Mangel: Tetanie",
+          "note": "Knochen, Gerinnung, Muskelkontraktion."
+        }
+      ]
+    },
+    {
+      "title": "Namensrätsel: so gehst du vor",
+      "items": [
+        {
+          "name": "1. Zweibuchstabige Symbole",
+          "formula": "Name Buchstabenpaar für Buchstabenpaar lesen",
+          "note": "Großbuchstabe + Kleinbuchstabe: Fe, Na, Ca, Co, Se, Mn, Li …"
+        },
+        {
+          "name": "2. Einbuchstabige Symbole",
+          "formula": "H B C N O F P S K V Y I W U",
+          "note": "Nicht vergessen: I (Iod), K (Kalium), S (Schwefel)."
+        },
+        {
+          "name": "3. Bioelemente herausziehen",
+          "formula": "Mengen-, Spuren-, Gift- und Arzneielemente",
+          "note": "Zu jedem: Funktion, Mangel, Vergiftung."
+        }
+      ]
+    }
   ]
 }

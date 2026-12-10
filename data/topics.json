@@ -50,6 +50,16 @@
     "area": "chemie"
   },
   {
+    "id": "bioelements",
+    "title": "Bioelemente & Namensrätsel",
+    "description": "Elementsymbole in Namen finden (z. B. „Oskar Lafontaine“ → Os, K, Ar, La …) und die biologische Bedeutung der Elemente: Mengen- und Spurenelemente, Mangel, Vergiftung, Arzneistoffe.",
+    "file": "data/bioelements.json",
+    "icon": "🧩",
+    "color": "#2f9e44",
+    "short": "Bioelemente",
+    "area": "chemie"
+  },
+  {
     "id": "combo-chemistry",
     "title": "Kombinationsfragen Chemie",
     "description": "27 Aussagenkombinationen zu allen Klausurthemen: MO, VSEPR, Säure-Base, Redox, Trivialnamen, Elemente, Verfahren, Komplexe und Analytik. Eigene Übungsfragen, keine offiziellen Prüfungsfragen.",
