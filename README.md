@@ -1,4 +1,4 @@
-# biology-study
+# pharma-study
 
 Statische Übungsseite fürs Pharmaziestudium (reines HTML/CSS/JS, kein Build-Schritt), gedacht für GitHub Pages.
 Erstes Thema: die 20 proteinogenen Aminosäuren.
