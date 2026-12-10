@@ -741,7 +741,7 @@
       const blob = new Blob([JSON.stringify(S.exportData(), null, 1)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `pharma-uebungen-${S.dayKey()}.json`;
+      a.download = `pharma-study-${S.dayKey()}.json`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       msg(true, "Sicherungsdatei heruntergeladen.");

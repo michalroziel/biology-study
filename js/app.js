@@ -1,4 +1,4 @@
-/* Pharma-Übungen: kleine Quiz-Engine ohne Build-Schritt.
+/* Pharma Study: kleine Quiz-Engine ohne Build-Schritt.
  * Themen stehen in data/topics.json, die Fakten und Fragetypen pro Thema
  * in einer eigenen JSON-Datei (siehe README). */
 (function () {
